@@ -38,6 +38,7 @@ body { margin:0 }
 .mw button.icon:hover:enabled { background:transparent;color:var(--ds-text) }
 .mw button.icon:active:enabled { background:transparent;color:var(--ds-blue) }
 .mw :disabled { opacity:.65;cursor:default }
+.mw .setup select:disabled { opacity:1;background:#f1f1f1;color:#77797c;border-color:#d1d4d4;-webkit-appearance:none;-moz-appearance:none;appearance:none }
 .mw button:focus-visible,.mw select:focus-visible,.mw textarea:focus-visible { border-color:var(--ds-blue);box-shadow:0 0 0 1px rgb(54 142 196 / 22%);outline:0 }
 .mw input:focus-visible { outline:1px solid var(--ds-blue);outline-offset:1px }
 .mw input { width:15px;height:15px;accent-color:var(--ds-cyan);vertical-align:middle;margin:0 }
@@ -380,9 +381,10 @@ function cloud(waf, service, context) {
     },
     drawing: {
       path: "v1/modeler/dsdrw/dsdrw:Drawing/", mask: "dsmvdrw:DrawingMask.Details",
-      attributes: "dsdrw:DrawingEnterpriseAttributes", valid: () => true,
-      // Schema dsdrw_Drawing_PATCH: attributi enterprise al primo livello.
-      patch: (stamp, value) => ({ cestamp: stamp, [attribute]: value })
+      // Chiave verificata sul tenant: la GET restituisce dsdrw:EnterpriseAttributes
+      // (l'OpenAPI riporta dsdrw:DrawingEnterpriseAttributes, non usata dal servizio).
+      attributes: "dsdrw:EnterpriseAttributes", valid: () => true,
+      patch: (stamp, value) => ({ cestamp: stamp, "dsdrw:EnterpriseAttributes": { [attribute]: value } })
     }
   };
   function item(id, kind) {
