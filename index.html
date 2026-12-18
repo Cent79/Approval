@@ -235,11 +235,11 @@ function _forOf(target, body, check) {
       pact,
       reject;
     _cycle2();
-    if (iterator.return) {
+    if (iterator["return"]) {
       var _fixup = function _fixup(value) {
         try {
           if (!step.done) {
-            iterator.return();
+            iterator["return"]();
           }
         } catch (e) {}
         return value;
@@ -278,10 +278,10 @@ function _finallyRethrows(body, finalizer) {
   return finalizer(false, result);
 }
 function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e.return; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
 function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
@@ -454,23 +454,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               function _temp28(_result1) {
                 if (_exit6) return _result1;
                 function _temp26() {
-                  return Promise.resolve(check("Verifica cambio di stato")).then(function (final) {
+                  return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
                     function _temp24() {
                       return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
-                        return restored.state === before.state && restored.watermark === before.watermark ? result("ROLLED_BACK", message(failure) + " Valore originale ripristinato e verificato.") : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, final) ? result("ROLLBACK_FAILED", message(failure) + " Ripristino rifiutato. " + message(rollbackError)) : result("REVIEW", "Ripristino non confermato. Verifica stato e attributo prima di intervenire.");
+                        return restored.state === before.state && restored.watermark === before.watermark ? result("ROLLED_BACK", message(failure) + " Valore originale ripristinato e verificato.") : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " Ripristino rifiutato. " + message(rollbackError)) : result("REVIEW", "Ripristino non confermato. Verifica stato e attributo prima di intervenire.");
                       });
                     }
-                    if (final.state === target && final.watermark === desired) return result("COMPLETED", failure ? "Stato e watermark confermati dopo errore REST." : "Stato e watermark verificati.");
-                    if ((failure === null || failure === void 0 ? void 0 : failure.rejected) !== true || !same(final, updated)) return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati. Nessun ripristino.");
+                    if (_final.state === target && _final.watermark === desired) return result("COMPLETED", failure ? "Stato e watermark confermati dopo errore REST." : "Stato e watermark verificati.");
+                    if ((failure === null || failure === void 0 ? void 0 : failure.rejected) !== true || !same(_final, updated)) return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati. Nessun ripristino.");
                     if (before.watermark === desired) return result("FAILED", message(failure) + " Watermark già corretto, nessuna modifica.");
                     phase = "Ripristino";
                     log("ROLLBACK", {
                       original: before.watermark,
-                      stamp: final.stamp
+                      stamp: _final.stamp
                     });
                     var rollbackError;
                     var _temp23 = _catch(function () {
-                      return Promise.resolve(api.write(id, before.watermark, final.stamp)).then(function () {});
+                      return Promise.resolve(api.write(id, before.watermark, _final.stamp)).then(function () {});
                     }, function (e) {
                       rollbackError = e;
                       log("ROLLBACK_ERROR", {
@@ -1216,7 +1216,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var icons = {
       product: ["component", "M12 3.5 19.5 7.7v8.6L12 20.5 4.5 16.3V7.7L12 3.5Z M12 3.5v8.6m0 0L4.5 7.7m7.5 4.4 7.5-4.4M12 12.1v8.4"],
       drop: ["download", "M12 2v13 M7 10l5 5 5-5 M3 14v6h18v-6"],
-      export: ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
+      "export": ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
       refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
       promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
     };

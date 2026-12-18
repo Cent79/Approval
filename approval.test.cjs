@@ -358,10 +358,12 @@ test("current platform only", () => {
 
 // 3DDashboard compila lo script con Rhino: la sintassi successiva a ES5 blocca il caricamento
 // ("This Web App cannot be loaded", WidgetCompilerException). index.html va generato con build.cjs.
-test("index.html script contains no post-ES5 syntax", () => {
+test("index.html script contains no syntax rejected by Rhino 1.7R3", () => {
   const code = script.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '""');
   for (const [name, pattern] of [["arrow function", /=>/], ["async/await", /\basync\s+function\b|\bawait\b/],
     ["optional chaining", /\?\.(?!\d)/], ["template literal", /`/], ["let/const", /\b(let|const)\s/],
-    ["spread or rest", /\.\.\.[A-Za-z_$[{(]/]])
+    ["spread or rest", /\.\.\.[A-Za-z_$[{(]/],
+    // Rhino 1.7R3 segue ES3: parole riservate non ammesse come nomi di proprietà.
+    ["reserved word as property", /\.\s*(return|catch|finally|default|delete|new|in|class|throw|continue)\b|[{,]\s*(default|return|catch|class|new|delete)\s*:/]])
     assert.doesNotMatch(code, pattern, name);
 });

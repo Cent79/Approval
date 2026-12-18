@@ -1,7 +1,8 @@
 // Genera index.html da src/index.src.html.
 // 3DDashboard compila lo script del widget con Rhino, che non accetta la sintassi moderna
-// (async/await, ?., arrow function, template literal, spread...). Lo script viene quindi
-// convertito in ES5 con Babel e verificato con un parser ES5 prima di scrivere index.html.
+// (async/await, ?., arrow function, template literal, spread...) né parole riservate come nomi
+// di proprietà (x.return, x.catch). Lo script viene convertito con Babel e verificato con un
+// parser ES3 prima di scrivere index.html. Versione di Rhino rilevata sul tenant: 1.7R3.
 // Uso: npm install && npm run build
 "use strict";
 const fs = require("node:fs");
@@ -21,10 +22,14 @@ const { code } = babel.transformSync(script, {
   sourceType: "script",
   presets: [["@babel/preset-env", { targets: { ie: "11" }, modules: false,
     exclude: ["transform-async-to-generator", "transform-regenerator"] }]],
-  plugins: [["transform-async-to-promises", { inlineHelpers: true }]]
+  plugins: [["transform-async-to-promises", { inlineHelpers: true }],
+    // Rhino 1.7R3 (usato da 3DDashboard) segue ES3: niente parole riservate come nomi di proprietà.
+    "@babel/plugin-transform-member-expression-literals",
+    "@babel/plugin-transform-property-literals",
+    "@babel/plugin-transform-reserved-words"]
 });
 // Rhino rifiuta tutto ciò che non è ES5: la build si ferma se il risultato non lo è.
-acorn.parse(code, { ecmaVersion: 5, sourceType: "script" });
+acorn.parse(code, { ecmaVersion: 3, sourceType: "script" });
 if (code.includes("]]>")) throw Error("Lo script generato contiene ]]> e romperebbe il CDATA");
 
 const header = "// File generato da build.cjs a partire da src/index.src.html. Non modificare a mano.\n";
