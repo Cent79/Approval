@@ -28,8 +28,13 @@ html,body { height:100%;margin:0 }
 .mw .hint,.mw small { color:var(--ds-gray);font:11px/15px Arial,sans-serif }
 /* Barra comandi come in Content Explorer: icone 22px a destra, conteggio a sinistra. */
 .mw .bar,.mw .confirm,.mw footer { display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:4px 8px }
-.mw .bar { min-height:38px;border-bottom:1px solid var(--ds-outline-dark) }
-.mw .bar .count { color:var(--ds-gray);padding-left:4px }
+/* Barra comandi come Content Explorer: solo icone 22px, senza bordi, separatori verticali. */
+.mw .bar { min-height:34px;padding:2px 6px;gap:2px }
+.mw .bar .tool { width:28px;height:28px;padding:0;border:0;border-radius:0;background:transparent;color:#368ec4 }
+.mw .bar .tool:hover:enabled { background:#e2e4e3;border:0 }
+.mw .bar .tool[aria-pressed="true"] { background:#d1d4d4 }
+.mw .bar .tool .ico { width:22px;height:22px }
+.mw .bar .sep { width:1px;height:22px;background:#d1d4d4;margin:0 4px }
 .mw button,.mw select { color:var(--ds-text);font:12px Arial,sans-serif;border:1px solid var(--ds-field);background:white;height:28px;border-radius:4px;max-width:100%;padding:0 10px }
 .mw button { cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap }
 .mw button:hover:enabled,.mw select:hover:enabled { background:var(--ds-section);border-color:var(--ds-gray) }
@@ -56,31 +61,38 @@ html,body { height:100%;margin:0 }
 .mw .overlay b { font:300 54px/44px Arial,sans-serif }
 .mw .grid.over { border-color:var(--ds-blue) }
 .mw .grid.over .overlay { display:flex }
-/* Griglia: righe da 39px (36 + bordi) come in Content Explorer, testo su una riga centrato in altezza. */
+/* Griglia: valori misurati sugli stili calcolati di ENOVIA Content Explorer (WebUX DataGridView).
+   Intestazione: 37px + bordo inferiore 1px #b4b6ba, sfondo #f1f1f1, separatori verticali #b4b6ba, testo 12px #3d3d3d, rientro 7px.
+   Righe: 38px + bordo inferiore 1px #e2e4e3 (39px), testo 12px/36px, rientro 7px, nessun separatore verticale,
+   righe alterne bianco / #f4f5f6, righe selezionate #d1d4d4. */
 .mw table { min-width:100%;text-align:left;border-spacing:0;table-layout:fixed }
-.mw th,.mw td { border-right:1px solid var(--ds-outline-dark);padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle }
-.mw th { background:var(--ds-header);color:var(--ds-text);font:400 12px/18px Arial,sans-serif;height:38px;text-align:center;
-  border-bottom:1px solid var(--ds-field);position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
+.mw th,.mw td { padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:#3d3d3d;font-size:12px }
+.mw th { background:#f1f1f1;font-weight:400;line-height:36px;height:38px;text-align:left;
+  border-right:1px solid #b4b6ba;border-bottom:1px solid #b4b6ba;position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
 .mw th.fixed { cursor:default }
-.mw th:hover:not(.fixed) { background:var(--ds-outline) }
-.mw th .arrow { color:var(--ds-gray);margin-left:4px;font-size:10px }
+.mw th .arrow { color:#77797c;margin-left:4px;font-size:9px }
 .mw th .grip { position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2 }
-.mw td { height:39px;line-height:36px;border-bottom:1px solid var(--ds-outline);padding-top:0;padding-bottom:0 }
+.mw td { height:39px;line-height:36px;border-bottom:1px solid #e2e4e3;background:white }
+.mw tbody tr:nth-child(even) td { background:#f4f5f6 }
+.mw tbody tr:hover td { background:#e2e4e3 }
+.mw tbody tr.selected td { background:#d1d4d4 }
 .mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
-.mw tbody tr:hover { background:var(--ds-section) }
-.mw tbody tr.selected { background:#d5e8f2 }
 .mw tbody tr[draggable="true"] { cursor:grab }
 .mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
-.mw .title { display:flex;align-items:center;gap:6px;min-width:0;height:36px }
-.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:var(--ds-gray) }
+.mw .title { display:flex;align-items:center;gap:7px;min-width:0;height:36px }
+.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:#77797c }
 .mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
-.mw td .detail { color:var(--ds-gray);margin-left:6px }
-/* Badge di maturità WebUX: 20px, raggio 4px, colori di Content Explorer. */
-.mw .badge { display:inline-block;height:20px;font:12px/20px Arial,sans-serif;padding:0 6px;border-radius:4px;white-space:nowrap;color:white;background:var(--ds-cyan) }
-.mw .badge.PRIVATE { background:var(--ds-outline-dark);color:var(--ds-text) }
+.mw td.link { color:#368ec4 }
+.mw td.mark { text-align:center;padding:0 }
+.mw td.mark .ico { color:#57b847;vertical-align:middle }
+.mw td.mark .ico.free { color:#b4b6ba }
+.mw td .detail { color:#77797c;margin-left:6px }
+/* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
+.mw .badge { display:inline-block;vertical-align:middle;height:20px;padding:1px 3px;font:400 12px/18px Arial,sans-serif;border-radius:4px;white-space:nowrap;text-align:center;color:white;background:#007da3 }
+.mw .badge.PRIVATE { background:#9b2c98 }
 .mw .badge.FROZEN { background:#757575 }
-.mw .badge.RELEASED { background:var(--ds-green) }
-.mw .badge.OBSOLETE { background:white;color:black;box-shadow:inset 0 0 0 1px var(--ds-field) }
+.mw .badge.RELEASED { background:#018308 }
+.mw .badge.OBSOLETE { background:white;color:black }
 .mw .good { color:var(--ds-dark-green) }
 .mw .warn { color:#b25e00 }
 .mw .error { color:#cc3f2a }
@@ -93,7 +105,6 @@ html,body { height:100%;margin:0 }
 .mw .demo { color:var(--ds-text);background:var(--ds-yellow);border-radius:4px;font:11px/18px Arial,sans-serif;padding:0 6px }
 .mw .value { white-space:pre-wrap }
 @media(max-width:610px) {
-  .mw .bar .run { flex:1 1 100% }
 }
 @media(min-width:1200px) {
   .mw.local { margin:28px auto;max-width:1240px;height:auto;border:1px solid var(--ds-outline-dark) }
@@ -309,32 +320,32 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces")).then(function (person) {
         var _pc$role, _pc$organization, _pc$collabspace;
         var couples = new Set();
-        var _iterator5 = _createForOfIteratorHelper(person.collabspaces || []),
-          _step5;
+        var _iterator7 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step7;
         try {
-          for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-            var space = _step5.value;
-            var _iterator6 = _createForOfIteratorHelper(space.couples || []),
-              _step6;
+          for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+            var space = _step7.value;
+            var _iterator8 = _createForOfIteratorHelper(space.couples || []),
+              _step8;
             try {
-              for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+              for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
                 var _pair$role, _pair$organization;
-                var pair = _step6.value;
+                var pair = _step8.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (parts.every(function (p) {
                   return typeof p === "string" && p;
                 })) couples.add(parts.join("."));
               }
             } catch (err) {
-              _iterator6.e(err);
+              _iterator8.e(err);
             } finally {
-              _iterator6.f();
+              _iterator8.f();
             }
           }
         } catch (err) {
-          _iterator5.e(err);
+          _iterator7.e(err);
         } finally {
-          _iterator5.f();
+          _iterator7.f();
         }
         var pc = person.preferredcredentials;
         var preferred = {
@@ -364,9 +375,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       // Lo stato non viene mai riportato indietro in automatico.
       var changeThenWrite = function changeThenWrite(move) {
         try {
-          function _temp32() {
+          function _temp35() {
             return Promise.resolve(check("Verifica cambio di stato")).then(function (moved) {
-              function _temp30() {
+              function _temp33() {
                 return Promise.resolve(check("Verifica watermark")).then(function (updated) {
                   return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired ? result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato.")) : result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
                 });
@@ -382,7 +393,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 before: moved
               });
               var stamp, problem;
-              var _temp29 = _catch(function () {
+              var _temp32 = _catch(function () {
                 return Promise.resolve(api.write(id, desired, moved.stamp, context)).then(function (_api$write2) {
                   stamp = _api$write2;
                 });
@@ -392,7 +403,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   detail: message(e)
                 });
               });
-              return _temp29 && _temp29.then ? _temp29.then(_temp30) : _temp30(_temp29);
+              return _temp32 && _temp32.then ? _temp32.then(_temp33) : _temp33(_temp32);
             });
           }
           phase = "Cambio di stato";
@@ -402,7 +413,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             watermarkAfterChange: true
           });
           var failure;
-          var _temp31 = _catch(function () {
+          var _temp34 = _catch(function () {
             return Promise.resolve(api.promote(id, target, context)).then(function () {});
           }, function (e) {
             failure = e;
@@ -411,7 +422,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
             });
           });
-          return Promise.resolve(_temp31 && _temp31.then ? _temp31.then(_temp32) : _temp32(_temp31));
+          return Promise.resolve(_temp34 && _temp34.then ? _temp34.then(_temp35) : _temp35(_temp34));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -469,14 +480,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           phase = "Verifica destinazione";
           return Promise.resolve(api.nextStates(id, context)).then(function (next) {
             var _exit4 = false;
-            function _temp28(_result6) {
+            function _temp31(_result6) {
               var _exit5 = false;
               if (_exit4) return _result6;
-              function _temp26(_result9) {
+              function _temp29(_result9) {
                 if (_exit5) return _result9;
-                function _temp24() {
+                function _temp27() {
                   return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
-                    function _temp22() {
+                    function _temp25() {
                       return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
                         return restored.state === before.state && restored.watermark === before.watermark ? result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato.")) : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError)) : result("REVIEW", t("Ripristino non confermato. Verifica stato e attributo prima di intervenire."));
                       });
@@ -490,7 +501,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                       stamp: _final.stamp
                     });
                     var rollbackError;
-                    var _temp21 = _catch(function () {
+                    var _temp24 = _catch(function () {
                       return Promise.resolve(api.write(id, before.watermark, _final.stamp, context)).then(function () {});
                     }, function (e) {
                       rollbackError = e;
@@ -498,7 +509,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                         detail: message(e)
                       });
                     });
-                    return _temp21 && _temp21.then ? _temp21.then(_temp22) : _temp22(_temp21);
+                    return _temp24 && _temp24.then ? _temp24.then(_temp25) : _temp25(_temp24);
                   });
                 }
                 phase = "Cambio di stato";
@@ -507,7 +518,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   updated: updated
                 });
                 var failure;
-                var _temp23 = _catch(function () {
+                var _temp26 = _catch(function () {
                   return Promise.resolve(api.promote(id, target, context)).then(function () {});
                 }, function (e) {
                   failure = e;
@@ -516,12 +527,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                     rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
                   });
                 });
-                return _temp23 && _temp23.then ? _temp23.then(_temp24) : _temp24(_temp23);
+                return _temp26 && _temp26.then ? _temp26.then(_temp27) : _temp27(_temp26);
               }
               var updated = before;
-              var _temp25 = function () {
+              var _temp28 = function () {
                 if (before.watermark !== desired) {
-                  function _temp20() {
+                  function _temp23() {
                     return Promise.resolve(check("Verifica watermark")).then(function (_check2) {
                       updated = _check2;
                       if (problem !== null && problem !== void 0 && problem.rejected && same(before, updated)) {
@@ -542,7 +553,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                     before: before
                   });
                   var stamp, problem;
-                  var _temp19 = _catch(function () {
+                  var _temp22 = _catch(function () {
                     return Promise.resolve(api.write(id, desired, before.stamp, context)).then(function (_api$write) {
                       stamp = _api$write;
                     });
@@ -552,17 +563,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                       detail: message(e)
                     });
                   });
-                  return _temp19 && _temp19.then ? _temp19.then(_temp20) : _temp20(_temp19);
+                  return _temp22 && _temp22.then ? _temp22.then(_temp23) : _temp23(_temp22);
                 }
               }();
-              return _temp25 && _temp25.then ? _temp25.then(_temp26) : _temp26(_temp25);
+              return _temp28 && _temp28.then ? _temp28.then(_temp29) : _temp29(_temp28);
             }
             if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
             var move = direction(before.state, target);
             // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
             var afterChange = before.state === "OBSOLETE";
             if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") + (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." + (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") + " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
-            var _temp27 = function () {
+            var _temp30 = function () {
               if (afterChange) {
                 return Promise.resolve(changeThenWrite(move)).then(function (_await$changeThenWrit) {
                   _exit4 = true;
@@ -570,7 +581,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 });
               }
             }();
-            return _temp27 && _temp27.then ? _temp27.then(_temp28) : _temp28(_temp27);
+            return _temp30 && _temp30.then ? _temp30.then(_temp31) : _temp31(_temp30);
           });
         });
       }, function (e) {
@@ -583,37 +594,53 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   var preview = function preview(api, id) {
     try {
       return Promise.resolve(api.read(id)).then(function (item) {
-        var _exit3 = false;
-        function _temp18(_result5) {
-          if (_exit3) return _result5;
-          // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
-          var at = states.indexOf(item.state);
-          var promotes = states.filter(function (s, i) {
-            return i > at && next.includes(s);
+        function _temp21() {
+          var _exit3 = false;
+          function _temp19(_result5) {
+            if (_exit3) return _result5;
+            // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
+            var at = states.indexOf(item.state);
+            var promotes = states.filter(function (s, i) {
+              return i > at && next.includes(s);
+            });
+            var demotes = states.filter(function (s, i) {
+              return i < at && next.includes(s);
+            }).reverse();
+            var options = [].concat(_toConsumableArray(promotes), _toConsumableArray(demotes));
+            return withAccess(api, _objectSpread(_objectSpread({}, item), {}, {
+              options: options,
+              target: options[0]
+            }));
+          }
+          var next;
+          var _temp18 = _catch(function () {
+            return Promise.resolve(api.nextStates(id, api.me ? widestContext(api.me, item) : undefined)).then(function (_api$nextStates) {
+              next = _api$nextStates;
+            });
+          }, function (e) {
+            var _item$options$reason = _objectSpread(_objectSpread({}, item), {}, {
+              options: [],
+              reason: message(e)
+            });
+            _exit3 = true;
+            return _item$options$reason;
           });
-          var demotes = states.filter(function (s, i) {
-            return i < at && next.includes(s);
-          }).reverse();
-          var options = [].concat(_toConsumableArray(promotes), _toConsumableArray(demotes));
-          return withAccess(api, _objectSpread(_objectSpread({}, item), {}, {
-            options: options,
-            target: options[0]
-          }));
+          return _temp18 && _temp18.then ? _temp18.then(_temp19) : _temp19(_temp18);
         }
-        var next;
-        var _temp17 = _catch(function () {
-          return Promise.resolve(api.nextStates(id, api.me ? widestContext(api.me, item) : undefined)).then(function (_api$nextStates) {
-            next = _api$nextStates;
-          });
-        }, function (e) {
-          var _item$options$reason = _objectSpread(_objectSpread({}, item), {}, {
-            options: [],
-            reason: message(e)
-          });
-          _exit3 = true;
-          return _item$options$reason;
-        });
-        return _temp17 && _temp17.then ? _temp17.then(_temp18) : _temp18(_temp17);
+        var _temp20 = function () {
+          if (typeof api.latest === "function") {
+            var _temp17 = _catch(function () {
+              return Promise.resolve(api.latest(id, api.me ? widestContext(api.me, item) : undefined)).then(function (_api$latest) {
+                item.latest = _api$latest;
+              });
+            }, function () {
+              item.latest = undefined;
+            });
+            if (_temp17 && _temp17.then) return _temp17.then(function () {});
+          }
+        }();
+        // Informativo: se il grafo delle versioni non è leggibile la cella resta vuota.
+        return _temp20 && _temp20.then ? _temp20.then(_temp21) : _temp21(_temp20);
       });
     } catch (e) {
       return Promise.reject(e);
@@ -712,7 +739,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     "Revisione": "Revision",
     "Space": "Space",
     "Ruolo per l’operazione": "Role for the operation",
-    "Stato di maturità": "Maturity state",
+    "Stato di maturità": "Maturity State",
     "Destinazione": "Target",
     "Watermark": "Watermark",
     "Esito": "Outcome",
@@ -744,7 +771,19 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     "Piattaforma": "Platform",
     "Contesto corrente": "Current context",
     "Piattaforma corrente": "Current platform",
-    "Credenziali in lettura…": "Reading credentials…"
+    "Credenziali in lettura…": "Reading credentials…",
+    "Ruolo": "Role",
+    "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}",
+    "È l’ultima revisione": "Is Latest Revision",
+    "Blocco": "Lock",
+    "Data di modifica": "Modification Date",
+    "Spazio collaborativo": "Collaborative Space",
+    "Ultima revisione": "Latest revision",
+    "Bloccato da {0}": "Locked by {0}",
+    "Non bloccato": "Not locked",
+    "{0} oggetti selezionati": "{0} objects selected",
+    "attivo, nessuna scrittura": "on, no writes",
+    "disattivato, modifiche reali": "off, real changes"
   };
   var language = "it";
   function setLanguage(value) {
@@ -1001,14 +1040,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     var fetch = function fetch(id, context) {
       try {
         var _exit6 = false;
-        function _temp34(_result1) {
+        function _temp37(_result1) {
           if (_exit6) return _result1;
           throw last;
         }
         // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
         var order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
         var last;
-        var _temp33 = _forOf(order, function (kind) {
+        var _temp36 = _forOf(order, function (kind) {
           return _catch(function () {
             return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "GET", undefined, context)).then(function (_request2) {
               var m = member(_request2, id);
@@ -1027,7 +1066,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         }, function () {
           return _exit6;
         });
-        return Promise.resolve(_temp33 && _temp33.then ? _temp33.then(_temp34) : _temp34(_temp33));
+        return Promise.resolve(_temp36 && _temp36.then ? _temp36.then(_temp37) : _temp37(_temp36));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1108,9 +1147,36 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             watermark: watermark,
             stamp: m.cestamp,
             space: typeof m.collabspace === "string" ? m.collabspace : "",
-            organization: typeof m.organization === "string" ? m.organization : ""
+            organization: typeof m.organization === "string" ? m.organization : "",
+            // Colonne di Content Explorer: Lock (reservedBy della maschera Details) e Modification Date.
+            reservedBy: typeof m.reservedBy === "string" ? m.reservedBy : "",
+            modified: typeof m.modified === "string" ? m.modified : ""
           };
         });
+      },
+      // Is Latest Revision: l'oggetto è l'ultima revisione se nessun'altra versione del grafo lo ha come antenato
+      // (dslc/version/getGraph: results[].versions[] con id e ancestors[].id).
+      latest: function latest(id, context) {
+        try {
+          return Promise.resolve(request("v1/modeler/dslc/version/getGraph", "POST", {
+            data: [{
+              id: id
+            }]
+          }, context)).then(function (response) {
+            var versions = (Array.isArray(response.results) ? response.results : response.data || []).flatMap(function (r) {
+              return Array.isArray(r === null || r === void 0 ? void 0 : r.versions) ? r.versions : [];
+            });
+            return versions.some(function (v) {
+              return String((v === null || v === void 0 ? void 0 : v.id) || "").toUpperCase() === id;
+            }) ? !versions.some(function (v) {
+              return Array.isArray(v === null || v === void 0 ? void 0 : v.ancestors) && v.ancestors.some(function (a) {
+                return String((a === null || a === void 0 ? void 0 : a.id) || "").toUpperCase() === id;
+              });
+            }) : undefined;
+          });
+        } catch (e) {
+          return Promise.reject(e);
+        }
       },
       nextStates: function nextStates(id, context) {
         try {
@@ -1188,7 +1254,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         stamp: "1",
         next: next,
         space: i === 3 ? "Fornitori" : "Progettazione",
-        organization: "Azienda"
+        organization: "Azienda",
+        reservedBy: i === 1 || i === 5 ? "demo.user" : "",
+        modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString()
       }];
     }));
     var ids = _toConsumableArray(data.keys());
@@ -1224,6 +1292,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           return Promise.reject(e);
         }
       },
+      latest: function latest(id) {
+        try {
+          return Promise.resolve(id !== ids[4]);
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      },
       write: function write(id, value, stamp) {
         try {
           var item = data.get(id);
@@ -1255,14 +1330,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   // Etichette degli stati di maturità come in 3DEXPERIENCE. Il valore tecnico resta nel tooltip e nei dati.
   var stateLabels = {
     it: {
-      PRIVATE: "Privato",
+      PRIVATE: "Bozza",
       IN_WORK: "In lavorazione",
       FROZEN: "Congelato",
       RELEASED: "Rilasciato",
       OBSOLETE: "Obsoleto"
     },
     en: {
-      PRIVATE: "Private",
+      PRIVATE: "Draft",
       IN_WORK: "In Work",
       FROZEN: "Frozen",
       RELEASED: "Released",
@@ -1284,6 +1359,67 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     REVIEW: ["Da verificare", "error"],
     ROLLBACK_FAILED: ["Ripristino fallito", "error"]
   };
+
+  // 6WTags della piattaforma per ogni riga caricata: soggetto "pid://<physical id>".
+  // Tipo, stato di maturità e Collaborative Space usano le categorie native; destinazione, ruolo ed esito sono categorie del widget.
+  function subjectTags(rows) {
+    var tags = {};
+    var _iterator = _createForOfIteratorHelper(rows),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var _r$observed;
+        var r = _step.value;
+        var p = r.plan;
+        if (!p || !kinds[p.kind]) continue;
+        var state = ((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || p.state;
+        var list = [{
+          sixw: "ds6w:what/ds6w:type",
+          object: kinds[p.kind].label,
+          dispValue: kinds[p.kind].label
+        }, {
+          sixw: "ds6w:what/ds6w:status",
+          object: state,
+          dispValue: stateLabel(state)
+        }];
+        // "ds6w:who/ds6w:project" non è un predicato valido per il pannello: categoria del widget.
+        if (p.space) list.push({
+          sixw: "ds6w:who/" + t("Spazio collaborativo"),
+          object: p.space,
+          dispValue: p.space
+        });
+        if (p.target) list.push({
+          sixw: "ds6w:what/" + t("Destinazione"),
+          object: p.target,
+          dispValue: stateLabel(p.target)
+        });
+        if (p.access) list.push({
+          sixw: "ds6w:who/" + t("Ruolo"),
+          object: p.access.label,
+          dispValue: p.access.label
+        });
+        list.push({
+          sixw: "ds6w:how/" + t("Esito"),
+          object: r.status,
+          dispValue: t(statuses[r.status][0])
+        });
+        tags["pid://" + r.id] = list;
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+    return tags;
+  }
+  // Soggetti rimasti dopo il filtro 6WTags; null se nessun tag è selezionato.
+  function filteredIds(event) {
+    var active = !!event && !!event.allfilters && Object.keys(event.allfilters).length > 0;
+    if (!active) return null;
+    return new Set((event.filteredSubjectList || []).map(function (s) {
+      return String(s).replace(/^pid:\/\//, "").toUpperCase();
+    }));
+  }
 
   // Contenuto 3DXContent per trascinare le righe su altri widget (stesso formato di 3DSearch e Content Explorer).
   function dragContent(items, env) {
@@ -1346,7 +1482,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     var connect = function connect() {
       try {
         api = null;
-        dry.checked = savedDry();
+        setDry(savedDry());
         var service = services.find(function (s) {
           return s.platformId === platformId;
         });
@@ -1466,6 +1602,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     };
     if (host.querySelector(".mw")) return;
     var local = !platform;
+    if (!local) host.textContent = ""; // rimuove il "Loading..." di UWA
     if (document.documentElement) document.documentElement.lang = language;
     // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
     var icons = {
@@ -1475,7 +1612,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       "export": ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
       refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
       clear: ["trash", "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"],
-      promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
+      promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"],
+      dry: ["eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
+      check: ["check", "M5 12.5l4.5 4.5L19 7"],
+      key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M16.5 7.5h.01"],
+      unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"]
     };
     var icon = function icon(name) {
       var size = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 16;
@@ -1484,11 +1625,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
     var fonticons = new Map();
     function resolveIcons(root) {
-      var _iterator = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon")),
-        _step;
+      var _iterator2 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon")),
+        _step2;
       try {
-        for (_iterator.s(); !(_step = _iterator.n()).done;) {
-          var node = _step.value;
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var node = _step2.value;
           var name = _toConsumableArray(node.classList).find(function (c) {
             return c.startsWith("fonticon-");
           });
@@ -1499,22 +1640,34 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           node.classList.toggle("svg", !fonticons.get(name));
         }
       } catch (err) {
-        _iterator.e(err);
+        _iterator2.e(err);
       } finally {
-        _iterator.f();
+        _iterator2.f();
       }
     }
     var app = document.createElement("section");
     app.className = local ? "mw local" : "mw";
     // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
-    app.innerHTML = "\n    <div class=\"bar\">\n      <span class=\"count\"></span>\n      <span class=\"demo\" hidden=\"hidden\">".concat(t("DEMO LOCALE"), "</span>\n      <label class=\"right\"><input class=\"dry\" type=\"checkbox\" checked=\"checked\" />Dry Run</label>\n      <button class=\"primary run\"></button>\n      <span class=\"sep\"></span>\n      <button class=\"icon refresh\" title=\"").concat(t("Aggiorna"), "\" aria-label=\"").concat(t("Aggiorna"), "\">").concat(icon("refresh", 20), "</button>\n      <button class=\"icon clear\" title=\"").concat(t("Svuota"), "\" aria-label=\"").concat(t("Svuota"), "\">").concat(icon("clear", 20), "</button>\n      <button class=\"icon export\" title=\"").concat(t("Esporta log"), "\" aria-label=\"").concat(t("Esporta log"), "\">").concat(icon("export", 20), "</button>\n    </div>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>").concat(t("Log JSON"), "</strong> \xB7 ").concat(t("Se il download è bloccato, seleziona e copia il testo."), "\n      <textarea readonly=\"readonly\" aria-label=\"").concat(t("Log JSON"), "\"></textarea>\n      <button class=\"selectLog\">").concat(t("Seleziona tutto"), "</button> <button class=\"closeLog\">").concat(t("Chiudi"), "</button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">").concat(t("Annulla"), "</button><button class=\"primary accept\">").concat(t("Conferma cambio di stato"), "</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"grid\"><div class=\"scroll\"><table aria-label=\"").concat(t("Oggetti e MaturityWatermark"), "\">\n      <colgroup></colgroup><thead><tr></tr></thead><tbody></tbody></table>\n      <div class=\"empty\">").concat(icon("drop", 30), "<strong>").concat(t("Trascina qui Physical Product o Drawing"), "</strong>\n        <span class=\"hint\">").concat(t("3DSearch, Bookmark Editor o ENOVIA Content Explorer"), "</span></div>\n      </div><div class=\"overlay\" aria-hidden=\"true\"><b>+</b>").concat(t("Aggiungi"), "</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
+    app.innerHTML = "\n    <div class=\"bar\">\n      <span class=\"demo\" hidden=\"hidden\">".concat(t("DEMO LOCALE"), "</span>\n      <button class=\"right tool dry\" aria-pressed=\"true\">").concat(icon("dry", 22), "</button>\n      <button class=\"tool run\">").concat(icon("promote", 22), "</button>\n      <span class=\"sep\"></span>\n      <button class=\"tool refresh\" title=\"").concat(t("Aggiorna"), "\" aria-label=\"").concat(t("Aggiorna"), "\">").concat(icon("refresh", 22), "</button>\n      <button class=\"tool clear\" title=\"").concat(t("Svuota"), "\" aria-label=\"").concat(t("Svuota"), "\">").concat(icon("clear", 22), "</button>\n      <button class=\"tool export\" title=\"").concat(t("Esporta log"), "\" aria-label=\"").concat(t("Esporta log"), "\">").concat(icon("export", 22), "</button>\n    </div>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>").concat(t("Log JSON"), "</strong> \xB7 ").concat(t("Se il download è bloccato, seleziona e copia il testo."), "\n      <textarea readonly=\"readonly\" aria-label=\"").concat(t("Log JSON"), "\"></textarea>\n      <button class=\"selectLog\">").concat(t("Seleziona tutto"), "</button> <button class=\"closeLog\">").concat(t("Chiudi"), "</button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">").concat(t("Annulla"), "</button><button class=\"primary accept\">").concat(t("Conferma cambio di stato"), "</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"grid\"><div class=\"scroll\"><table aria-label=\"").concat(t("Oggetti e MaturityWatermark"), "\">\n      <colgroup></colgroup><thead><tr></tr></thead><tbody></tbody></table>\n      <div class=\"empty\">").concat(icon("drop", 30), "<strong>").concat(t("Trascina qui Physical Product o Drawing"), "</strong>\n        <span class=\"hint\">").concat(t("3DSearch, Bookmark Editor o ENOVIA Content Explorer"), "</span></div>\n      </div><div class=\"overlay\" aria-hidden=\"true\"><b>+</b>").concat(t("Aggiungi"), "</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
     host.appendChild(app);
     resolveIcons(app);
     var find = function find(selector) {
       return app.querySelector(selector);
     };
-    var dry = find(".dry"),
+    // Dry Run come comando a interruttore della barra (premuto = nessuna scrittura).
+    var dryButton = find(".dry"),
       run = find(".run");
+    var isDry = function isDry() {
+      return dryButton.getAttribute("aria-pressed") === "true";
+    };
+    var setDry = function setDry(value) {
+      return dryButton.setAttribute("aria-pressed", value ? "true" : "false");
+    };
+    dryButton.onclick = function () {
+      setDry(!isDry());
+      saveDry(isDry());
+      render();
+    };
     var grid = find(".grid"),
       refresh = find(".refresh"),
       clear = find(".clear");
@@ -1523,6 +1676,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       tbody = find("tbody");
     var rows = [],
       events = [];
+    var baseTitle = !local && typeof platform.uwa.getTitle === "function" && platform.uwa.getTitle() || "Maturity Watermark";
     // Piattaforma e contesto correnti: mostrati nelle opzioni del widget, non nel corpo.
     var services = [],
       api,
@@ -1578,10 +1732,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       key: "select",
       width: 34,
       fixed: true
-    }, {
+    },
+    // Prime colonne con nomi, ordine e larghezze di Content Explorer.
+    {
       key: "title",
       label: "Titolo",
-      width: 210,
+      width: 155,
       sort: function sort(r) {
         var _r$plan;
         return ((_r$plan = r.plan) === null || _r$plan === void 0 ? void 0 : _r$plan.title) || r.title;
@@ -1589,42 +1745,68 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     }, {
       key: "revision",
       label: "Revisione",
-      width: 80,
+      width: 73,
       sort: function sort(r) {
         var _r$plan2;
         return ((_r$plan2 = r.plan) === null || _r$plan2 === void 0 ? void 0 : _r$plan2.revision) || "";
       }
     }, {
-      key: "space",
-      label: "Space",
-      width: 120,
+      key: "latest",
+      label: "È l’ultima revisione",
+      width: 100,
       sort: function sort(r) {
         var _r$plan3;
-        return ((_r$plan3 = r.plan) === null || _r$plan3 === void 0 ? void 0 : _r$plan3.space) || "";
+        return ((_r$plan3 = r.plan) === null || _r$plan3 === void 0 ? void 0 : _r$plan3.latest) === true ? 1 : 0;
       }
     }, {
-      key: "role",
-      label: "Ruolo per l’operazione",
-      width: 150,
+      key: "lock",
+      label: "Blocco",
+      width: 58,
       sort: function sort(r) {
         var _r$plan4;
-        return ((_r$plan4 = r.plan) === null || _r$plan4 === void 0 || (_r$plan4 = _r$plan4.access) === null || _r$plan4 === void 0 ? void 0 : _r$plan4.label) || "";
+        return ((_r$plan4 = r.plan) === null || _r$plan4 === void 0 ? void 0 : _r$plan4.reservedBy) || "";
       }
     }, {
       key: "state",
       label: "Stato di maturità",
-      width: 125,
+      width: 100,
       sort: function sort(r) {
-        var _r$observed, _r$plan5;
-        return states.indexOf(((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || ((_r$plan5 = r.plan) === null || _r$plan5 === void 0 ? void 0 : _r$plan5.state));
+        var _r$observed2, _r$plan5;
+        return states.indexOf(((_r$observed2 = r.observed) === null || _r$observed2 === void 0 ? void 0 : _r$observed2.state) || ((_r$plan5 = r.plan) === null || _r$plan5 === void 0 ? void 0 : _r$plan5.state));
+      }
+    }, {
+      key: "modified",
+      label: "Data di modifica",
+      width: 100,
+      sort: function sort(r) {
+        var _r$plan6;
+        return ((_r$plan6 = r.plan) === null || _r$plan6 === void 0 ? void 0 : _r$plan6.modified) || "";
+      }
+    }, {
+      key: "space",
+      label: "Spazio collaborativo",
+      width: 105,
+      sort: function sort(r) {
+        var _r$plan7;
+        return ((_r$plan7 = r.plan) === null || _r$plan7 === void 0 ? void 0 : _r$plan7.space) || "";
+      }
+    },
+    // Colonne del widget.
+    {
+      key: "role",
+      label: "Ruolo per l’operazione",
+      width: 150,
+      sort: function sort(r) {
+        var _r$plan8;
+        return ((_r$plan8 = r.plan) === null || _r$plan8 === void 0 || (_r$plan8 = _r$plan8.access) === null || _r$plan8 === void 0 ? void 0 : _r$plan8.label) || "";
       }
     }, {
       key: "target",
       label: "Destinazione",
       width: 150,
       sort: function sort(r) {
-        var _r$plan6;
-        return states.indexOf((_r$plan6 = r.plan) === null || _r$plan6 === void 0 ? void 0 : _r$plan6.target);
+        var _r$plan9;
+        return states.indexOf((_r$plan9 = r.plan) === null || _r$plan9 === void 0 ? void 0 : _r$plan9.target);
       }
     }, {
       key: "watermark",
@@ -1739,7 +1921,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         return x.r;
       });
     }
-    dry.checked = savedDry();
+    setDry(savedDry());
     function notify() {
       var text = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : "";
       alert.textContent = text;
@@ -1760,6 +1942,19 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       child.textContent = text;
       child.className = css;
       return child;
+    }
+    // Data come in Content Explorer (es. "Dec 18, 2026, 10:18 AM"), nella lingua dell'interfaccia.
+    function dateText(iso) {
+      var date = new Date(iso);
+      if (isNaN(date.getTime())) return iso;
+      try {
+        return new Intl.DateTimeFormat(language, {
+          dateStyle: "medium",
+          timeStyle: "short"
+        }).format(date);
+      } catch (e) {
+        return date.toLocaleString();
+      }
     }
     function valueText(value) {
       return element("span", value === "" ? t("«vuoto»") : value !== null && value !== void 0 ? value : "—", value === "" ? "hint" : "value");
@@ -1786,15 +1981,54 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       };
       return img;
     }
+    // Filtro 6WTags: le righe escluse non sono mostrate, selezionabili né eseguite.
+    var filter = null,
+      tagger = null,
+      lastTags = "";
+    var visible = function visible(r) {
+      return !filter || filter.has(r.id);
+    };
     var eligible = function eligible(r) {
-      var _r$plan7, _r$plan$access;
-      return !!((_r$plan7 = r.plan) !== null && _r$plan7 !== void 0 && _r$plan7.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
+      var _r$plan0, _r$plan$access;
+      return visible(r) && !!((_r$plan0 = r.plan) !== null && _r$plan0 !== void 0 && _r$plan0.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
     };
     var selected = function selected() {
       return rows.filter(function (r) {
         return eligible(r) && r.selected;
       });
     };
+    function connectTags() {
+      if (local || typeof require !== "function") return;
+      try {
+        require(["DS/TagNavigatorProxy/TagNavigatorProxy"], function (navigator) {
+          tagger = navigator.createProxy({
+            widgetId: platform.uwa.id,
+            filteringMode: "WithFilteringServices"
+          });
+          tagger.addEvent("onFilterSubjectsChange", function (event) {
+            filter = filteredIds(event);
+            render();
+          });
+          if (typeof tagger.activate === "function") tagger.activate();
+          lastTags = "";
+          publishTags();
+        }, function () {
+          tagger = null;
+        });
+      } catch (e) {
+        tagger = null;
+      }
+    }
+    function publishTags() {
+      if (!tagger) return;
+      var tags = subjectTags(rows),
+        text = JSON.stringify(tags);
+      if (text === lastTags) return;
+      lastTags = text;
+      try {
+        if (!Object.keys(tags).length && typeof tagger.unsetTags === "function") tagger.unsetTags();else tagger.setSubjectsTags(tags);
+      } catch (e) {/* pannello 6WTags non disponibile */}
+    }
     var needsReview = function needsReview(r) {
       return ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
     };
@@ -1835,10 +2069,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       all.indeterminate = count > 0 && count < available;
       clear.disabled = locked || !rows.length;
       refresh.disabled = locked;
-      dry.disabled = locked;
+      dryButton.disabled = locked;
       run.disabled = locked || !count;
-      run.innerHTML = icon("promote") + t(dry.checked ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
-      resolveIcons(run);
+      var runLabel = t(isDry() ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
+      run.title = runLabel;
+      run.setAttribute("aria-label", runLabel);
+      var dryLabel = "Dry Run · " + t(isDry() ? "attivo, nessuna scrittura" : "disattivato, modifiche reali");
+      dryButton.title = dryLabel;
+      dryButton.setAttribute("aria-label", dryLabel);
       find(".export").disabled = !events.length;
       find(".empty").hidden = !!rows.length;
       columns.forEach(function (c, i) {
@@ -1846,20 +2084,23 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         if (arrow) arrow.textContent = sorting.key === c.key ? sorting.up ? "▲" : "▼" : "";
         if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? sorting.up ? "ascending" : "descending" : "none");
       });
-      find(".count").textContent = t("{0} selezionati su {1}", count, rows.length);
+      // Come Content Explorer, il numero di oggetti selezionati è nel titolo del widget.
+      if (!local && typeof platform.uwa.setTitle === "function") try {
+        platform.uwa.setTitle(baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : ""));
+      } catch (e) {/* titolo invariato */}
       confirm.hidden = !confirming;
       var roles = new Map();
-      var _iterator2 = _createForOfIteratorHelper(selected()),
-        _step2;
+      var _iterator3 = _createForOfIteratorHelper(selected()),
+        _step3;
       try {
-        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-          var r = _step2.value;
+        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+          var r = _step3.value;
           if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
         }
       } catch (err) {
-        _iterator2.e(err);
+        _iterator3.e(err);
       } finally {
-        _iterator2.f();
+        _iterator3.f();
       }
       find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) + (roles.size ? " " + t("Ruoli usati") + ": " + _toConsumableArray(roles).map(function (_ref4) {
         var _ref5 = _slicedToArray(_ref4, 2),
@@ -1867,14 +2108,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           n = _ref5[1];
         return role + " " + n;
       }).join(", ") : "");
-      find("footer .hint").textContent = t(dry.checked ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
+      find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
       tbody.replaceChildren();
-      var _iterator3 = _createForOfIteratorHelper(ordered()),
-        _step3;
+      var shown = rows.filter(visible);
+      var _iterator4 = _createForOfIteratorHelper(ordered().filter(visible)),
+        _step4;
       try {
         var _loop2 = function _loop2() {
-          var _kinds$kind, _r$observed2;
-          var r = _step3.value;
+          var _kinds$kind, _r$observed3;
+          var r = _step4.value;
           var p = r.plan,
             tr = document.createElement("tr"),
             active = eligible(r);
@@ -1888,17 +2130,38 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             render();
           };
           if (cb.checked) tr.className = "selected";
-          tr.insertCell().append(cb);
+          var cells = {};
+          var cell = function cell(key) {
+            return cells[key] = document.createElement("td");
+          };
+          cell("select").append(cb);
           var kind = (p === null || p === void 0 ? void 0 : p.kind) || r.kind;
-          var title = tr.insertCell(),
+          var title = cell("title"),
             name = element("div", "", "title");
           name.append(picture(kind), element("span", (p === null || p === void 0 ? void 0 : p.title) || r.title));
           title.append(name);
           title.title = ((p === null || p === void 0 ? void 0 : p.title) || r.title) + "\n" + (((_kinds$kind = kinds[kind]) === null || _kinds$kind === void 0 ? void 0 : _kinds$kind.label) || "") + " · " + r.id;
-          tr.insertCell().textContent = (p === null || p === void 0 ? void 0 : p.revision) || "—";
-          var space = tr.insertCell();
-          space.textContent = space.title = (p === null || p === void 0 ? void 0 : p.space) || "—";
-          var role = tr.insertCell(),
+          var revision = cell("revision");
+          revision.textContent = (p === null || p === void 0 ? void 0 : p.revision) || "";
+          if (p) revision.className = "link";
+          var latest = cell("latest");
+          latest.className = "mark";
+          if ((p === null || p === void 0 ? void 0 : p.latest) === true) {
+            latest.innerHTML = icon("check", 16);
+            latest.title = t("Ultima revisione");
+          }
+          var lock = cell("lock");
+          lock.className = "mark";
+          if (p) {
+            lock.innerHTML = p.reservedBy ? icon("key", 16) : icon("unlocked", 16);
+            if (!p.reservedBy) lock.firstChild.classList.add("free");
+            lock.title = p.reservedBy ? t("Bloccato da {0}", p.reservedBy) : t("Non bloccato");
+          }
+          var modified = cell("modified");
+          modified.textContent = modified.title = p !== null && p !== void 0 && p.modified ? dateText(p.modified) : "";
+          var space = cell("space");
+          space.textContent = space.title = (p === null || p === void 0 ? void 0 : p.space) || "";
+          var role = cell("role"),
             access = p === null || p === void 0 ? void 0 : p.access;
           if (access) {
             role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
@@ -1908,11 +2171,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               role.title += "\n" + access.error;
             }
           } else role.textContent = "—";
-          var state = ((_r$observed2 = r.observed) === null || _r$observed2 === void 0 ? void 0 : _r$observed2.state) || (p === null || p === void 0 ? void 0 : p.state),
+          var state = ((_r$observed3 = r.observed) === null || _r$observed3 === void 0 ? void 0 : _r$observed3.state) || (p === null || p === void 0 ? void 0 : p.state),
             badge = state && element("span", stateLabel(state), "badge " + state);
           if (badge) badge.title = state;
-          tr.insertCell().append(badge || "—");
-          var target = tr.insertCell();
+          cell("state").append(badge || "");
+          var target = cell("target");
           if (p !== null && p !== void 0 && p.target) {
             var select = document.createElement("select");
             select.setAttribute("aria-label", t("Destinazione {0}", r.id));
@@ -1922,11 +2185,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 _label = _arr2$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
-              var _iterator4 = _createForOfIteratorHelper(p.options),
-                _step4;
+              var _iterator5 = _createForOfIteratorHelper(p.options),
+                _step5;
               try {
-                for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-                  var s = _step4.value;
+                for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+                  var s = _step5.value;
                   if (direction(p.state, s) === move) {
                     var node = element("option", stateLabel(s));
                     node.value = s;
@@ -1934,9 +2197,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   }
                 }
               } catch (err) {
-                _iterator4.e(err);
+                _iterator5.e(err);
               } finally {
-                _iterator4.f();
+                _iterator5.f();
               }
               if (group.children.length) select.append(group);
             }
@@ -1953,7 +2216,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             };
             target.append(select);
           } else target.textContent = "—";
-          var mark = tr.insertCell();
+          var mark = cell("watermark");
           if (p) {
             mark.append(valueText(p.watermark));
             if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
@@ -1961,7 +2224,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           var _statuses$r$status = _slicedToArray(statuses[r.status], 2),
             label = _statuses$r$status[0],
             css = _statuses$r$status[1],
-            outcome = tr.insertCell();
+            outcome = cell("outcome");
           outcome.append(element("span", t(label), css));
           var notes = [r.detail];
           if (needsReview(r) && r.observed) notes.push(t("Ultima lettura") + " · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || t("«vuoto»")));
@@ -1970,24 +2233,38 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             outcome.append(element("span", note, "detail"));
             outcome.title = t(label) + "\n" + note;
           }
+          var _iterator6 = _createForOfIteratorHelper(columns),
+            _step6;
+          try {
+            for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+              var _c = _step6.value;
+              tr.append(cells[_c.key] || document.createElement("td"));
+            }
+          } catch (err) {
+            _iterator6.e(err);
+          } finally {
+            _iterator6.f();
+          }
+          resolveIcons(tr);
           if (p && !locked) draggable(tr, r);
           tbody.append(tr);
           totals.set(t(label), 1 + (totals.get(t(label)) || 0));
         };
-        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
           _loop2();
         }
       } catch (err) {
-        _iterator3.e(err);
+        _iterator4.e(err);
       } finally {
-        _iterator3.f();
+        _iterator4.f();
       }
-      find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : _toConsumableArray(totals).map(function (_ref6) {
+      find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref6) {
         var _ref7 = _slicedToArray(_ref6, 2),
           label = _ref7[0],
           n = _ref7[1];
         return label + " " + n;
-      }).join(" · ") || t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
+      }).join(" · ") || (filter ? "" : t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…")));
+      publishTags();
     }
     function reload() {
       return task(function () {
@@ -1996,7 +2273,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
           }
           if (!rows.length) return initialize();
-          dry.checked = savedDry();
+          setDry(savedDry());
           var _temp7 = _forOf(rows, function (row) {
             var _temp6 = function () {
               if (!row.error && !needsReview(row)) return Promise.resolve(inspect(row)).then(function () {});
@@ -2013,7 +2290,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     clear.onclick = function () {
       if (rows.some(needsReview) && !window.confirm(t("Ci sono esiti da verificare. Svuotare la tabella conservando il log?"))) return;
       rows.length = 0;
-      dry.checked = savedDry();
+      setDry(savedDry());
       notify();
       render();
     };
@@ -2024,18 +2301,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       }
       render();
     };
-    dry.onchange = function () {
-      saveDry(dry.checked);
-      render();
-    };
     function perform() {
       confirming = false;
       var batch = selected(),
-        simulation = dry.checked;
+        simulation = isDry();
       return task(function () {
         try {
           function _temp0() {
-            dry.checked = savedDry();
+            setDry(savedDry());
             if (rows.some(needsReview)) notify(t("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere."));
           }
           var _temp9 = _forOf(batch, function (row) {
@@ -2054,7 +2327,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       });
     }
     run.onclick = function () {
-      if (dry.checked || local) return perform();
+      if (isDry() || local) return perform();
       confirming = true;
       render();
       find(".cancel").focus();
@@ -2100,7 +2373,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         return task(function () {
           try {
             rows.length = 0;
-            dry.checked = savedDry();
+            setDry(savedDry());
             return Promise.resolve(initialize()).then(function () {});
           } catch (e) {
             return Promise.reject(e);
@@ -2125,9 +2398,10 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         }
       });
       platform.uwa.addEvent("onRefresh", reload);
+      connectTags();
     }
     window.addEventListener("beforeunload", function (event) {
-      if (busy && !dry.checked && !local) {
+      if (busy && !isDry() && !local) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -2187,7 +2461,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       setLanguage: setLanguage,
       t: t,
       stateLabel: stateLabel,
-      dragContent: dragContent
+      dragContent: dragContent,
+      subjectTags: subjectTags,
+      filteredIds: filteredIds
     };
   }
 })();

@@ -186,6 +186,8 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
     calls.push({ endpoint, method, headers, body });
     if (url.includes("application/CSRF")) return onComplete({ csrf: { value: "private-token" } });
     if (url.includes("getNextStates")) return onComplete(nextStates);
+    if (url.includes("version/getGraph"))
+      return onComplete({ results: [{ versions: [{ id, ancestors: [] }, { id: "F".repeat(32), ancestors: [{ id, edgeType: "revision" }] }] }] });
     if (url.includes("changeState")) {
       if (httpStatus) return onFailure({ httpStatus });
       item.state = "RELEASED";
@@ -223,11 +225,13 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
     assert.equal(headers["Accept-Language"], "en");
   }
   assert.deepEqual(calls.filter(c => c.body).map(c => c.body), [
-    { data: [{ id }] }, { data: [{ id }] },
+    { data: [{ id }] }, { data: [{ id }] }, { data: [{ id }] },
     { cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "" } },
     { data: [{ id, nextState: "Released" }] }
   ]);
   assert.equal(calls.at(-1).method, "GET");
+  // Is Latest Revision: un'altra versione ha l'oggetto come antenato.
+  assert.equal(plan.latest, false);
 });
 
 test("HTTP classification ignores ambiguous errors when considering rollback", async () => {
@@ -431,4 +435,23 @@ test("rows dragged to other widgets carry a 3DXContent payload readable by the d
     [["VPMReference", "3DSpace", "R123", leaderContext], ["Drawing", "3DSpace", "R123", leaderContext]]);
   const back = parseDrop(JSON.stringify(content), "R123");
   assert.deepEqual(back.map(r => [r.id, r.kind, r.title, r.error]), [[id, "product", "Carter", ""], ["B".repeat(32), "drawing", "Tavola", ""]]);
+});
+
+test("6WTags: native categories per loaded row, filter keeps only the subjects returned by the tag navigator", () => {
+  const { subjectTags, filteredIds } = mod.exports;
+  const rows = [
+    { id, status: "READY", plan: { kind: "product", state: "IN_WORK", target: "FROZEN", space: "Design",
+      access: { label: "Leader" } } },
+    { id: "B".repeat(32), status: "BLOCKED", detail: "x" }
+  ];
+  const tags = subjectTags(rows);
+  assert.deepEqual(Object.keys(tags), ["pid://" + id]);
+  const bySixw = Object.fromEntries(tags["pid://" + id].map(x => [x.sixw, x.object]));
+  assert.equal(bySixw["ds6w:what/ds6w:type"], "Physical Product");
+  assert.equal(bySixw["ds6w:what/ds6w:status"], "IN_WORK");
+  assert.equal(bySixw["ds6w:who/Spazio collaborativo"], "Design");
+  assert.ok(!Object.keys(bySixw).includes("ds6w:who/ds6w:project"));
+  assert.equal(filteredIds({ allfilters: {}, filteredSubjectList: [] }), null);
+  assert.equal(filteredIds(undefined), null);
+  assert.deepEqual([...filteredIds({ allfilters: { "ds6w:what/ds6w:status": [{}] }, filteredSubjectList: ["pid://" + id.toLowerCase()] })], [id]);
 });
