@@ -212,6 +212,18 @@ function discover(compass) {
   });
 }
 
+// Estrae il messaggio del server dalla risposta di errore, senza token o dati di sessione.
+function serverReason(response) {
+  let body = response;
+  if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = { message: body }; } }
+  const text = typeof body?.message === "string" ? body.message
+    : typeof body?.error === "string" ? body.error : "";
+  if (!text) return "";
+  if (/unique constraint/i.test(text))
+    return "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.";
+  return "Server: " + text.replace(/\s+/g, " ").slice(0, 300);
+}
+
 function transport(waf, service, context) {
   const base = new URL(service.url);
   if (base.protocol !== "https:" || !base.hostname.endsWith(".3dexperience.3ds.com") ||
@@ -241,10 +253,11 @@ function transport(waf, service, context) {
         method, headers, data: JSON.stringify(body), type: "json", cache: -1, timeout: 30000,
         onTimeout: timeout,
         onPassportError() { csrf = null; reject(Error("Sessione 3DPassport non valida.")); },
-        onFailure(error) {
+        onFailure(error, response) {
           const code = Number(error?.status || error?.httpStatus);
           if (code === 401 || code === 403) csrf = null;
-          const detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + ".";
+          const reason = serverReason(response);
+          const detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + "." + (reason ? " " + reason : "");
           reject([400, 401, 403, 404, 405, 409, 412, 422].includes(code) ? rejected(detail) : Error(detail));
         },
         onComplete(response) {

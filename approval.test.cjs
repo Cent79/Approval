@@ -244,3 +244,13 @@ test("getNextStates: results[] and legacy data[], dslc state names passed back u
   const empty = mockService(0, { results: [] });
   await assert.rejects(empty.api.nextStates(id), /getNextStates/);
 });
+
+test("server reason from a rejected PATCH is shown, with a hint for unique attributes", async () => {
+  const waf = { authenticatedRequest(url, options) {
+    if (url.includes("application/CSRF")) return options.onComplete({ csrf: { value: "t" } });
+    options.onFailure({ status: 400 }, JSON.stringify({ status: 400,
+      message: "Unique constraint violated.ATTRNAME: XP_VPMReference_Ext.MaturityWatermark | NEWATTRVALUE: FROZEN" }));
+  } };
+  const api = cloud(waf, service, context);
+  await assert.rejects(api.write(id, "FROZEN", "1"), e => e.rejected === true && /HTTP 400/.test(e.message) && /univoco/.test(e.message));
+});
