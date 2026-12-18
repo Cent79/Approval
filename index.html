@@ -3,10 +3,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/" lang="it">
 <head>
 <title>Approval · Maturity Watermark</title>
-<meta name="description" content="Promote e demote di Physical Product e Drawing con verifica di MaturityWatermark" />
-<widget:preferences>
-  <widget:preference name="dryRun" type="hidden" defaultValue="true" />
-</widget:preferences>
+<meta name="description" content="Promote dei Physical Product con verifica di MaturityWatermark" />
 <meta name="author" content="Nuovamacut" />
 <meta name="apiVersion" content="1.3" />
 <meta name="autoRefresh" content="0" />
@@ -574,7 +571,8 @@ function mount(host, platform) {
   const confirm = find(".confirm"), alert = find(".alert"), tbody = find("tbody");
   const rows = [], events = [];
   let services = [], api, busy = false, confirming = false;
-  // Scelta del Dry Run conservata tra le sessioni: preferenza nascosta del widget, localStorage nella demo.
+  // Scelta del Dry Run conservata tra le sessioni: preferenza del widget via setValue (senza dichiarazione XML,
+  // che 3DDashboard non accetta in questo widget), localStorage nella demo.
   function savedDry() {
     try {
       const value = local ? window.localStorage.getItem("approval.dryRun") : platform.uwa.getValue("dryRun");
