@@ -35,6 +35,12 @@ html,body { height:100%;margin:0 }
 .mw .bar .tool[aria-pressed="true"] { background:#d1d4d4 }
 .mw .bar .tool .ico { width:22px;height:22px }
 .mw .bar .sep { width:1px;height:22px;background:#d1d4d4;margin:0 4px }
+.mw .bar .tool img { width:22px;height:22px;display:block;margin:auto }
+.mw .bar .query { width:180px;height:24px;border:1px solid #b4b6ba;padding:0 6px;font:12px Arial,sans-serif;color:#3d3d3d;margin-right:6px }
+.mw .ico.wux3ds > svg { display:none }
+.mw .ico.wux3ds.svg::before { content:none!important }
+.mw .ico.wux3ds.svg > svg { display:inline }
+.mw tbody tr.found td { box-shadow:inset 0 0 0 9999px rgb(54 142 196 / 14%) }
 .mw button,.mw select { color:var(--ds-text);font:12px Arial,sans-serif;border:1px solid var(--ds-field);background:white;height:28px;border-radius:4px;max-width:100%;padding:0 10px }
 .mw button { cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap }
 .mw button:hover:enabled,.mw select:hover:enabled { background:var(--ds-section);border-color:var(--ds-gray) }
@@ -84,7 +90,9 @@ html,body { height:100%;margin:0 }
 .mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 .mw td.link { color:#368ec4 }
 .mw td.mark { text-align:center;padding:0 }
-.mw td.mark .ico { color:#57b847;vertical-align:middle }
+/* Is Latest Revision e Lock come Content Explorer: glifi WebUX in un riquadro 22px, verde #57b847, lucchetto aperto #b4b6ba. */
+.mw td.mark .ico { width:22px;height:22px;line-height:22px;font-size:16px;color:#57b847;vertical-align:middle }
+.mw td.mark .wux-ui-3ds-check { font-size:15.6px }
 .mw td.mark .ico.free { color:#b4b6ba }
 .mw td .detail { color:#77797c;margin-left:6px }
 /* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
@@ -320,32 +328,32 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces")).then(function (person) {
         var _pc$role, _pc$organization, _pc$collabspace;
         var couples = new Set();
-        var _iterator7 = _createForOfIteratorHelper(person.collabspaces || []),
-          _step7;
+        var _iterator9 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step9;
         try {
-          for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
-            var space = _step7.value;
-            var _iterator8 = _createForOfIteratorHelper(space.couples || []),
-              _step8;
+          for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+            var space = _step9.value;
+            var _iterator0 = _createForOfIteratorHelper(space.couples || []),
+              _step0;
             try {
-              for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+              for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
                 var _pair$role, _pair$organization;
-                var pair = _step8.value;
+                var pair = _step0.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (parts.every(function (p) {
                   return typeof p === "string" && p;
                 })) couples.add(parts.join("."));
               }
             } catch (err) {
-              _iterator8.e(err);
+              _iterator0.e(err);
             } finally {
-              _iterator8.f();
+              _iterator0.f();
             }
           }
         } catch (err) {
-          _iterator7.e(err);
+          _iterator9.e(err);
         } finally {
-          _iterator7.f();
+          _iterator9.f();
         }
         var pc = person.preferredcredentials;
         var preferred = {
@@ -365,7 +373,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     } catch (e) {
       return Promise.reject(e);
     }
-  };
+  }; // Servizio 3DSearch federato: da Compass, altrimenti dal nome host di 3DSpace ("-space." → "-fedsearch.").
   var execute = function execute(api, plan) {
     var dryRun = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : true;
     var record = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : function () {};
@@ -628,18 +636,21 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           return _temp18 && _temp18.then ? _temp18.then(_temp19) : _temp19(_temp18);
         }
         var _temp20 = function () {
-          if (typeof api.latest === "function") {
+          if (typeof api.info === "function") {
             var _temp17 = _catch(function () {
-              return Promise.resolve(api.latest(id, api.me ? widestContext(api.me, item) : undefined)).then(function (_api$latest) {
-                item.latest = _api$latest;
+              return Promise.resolve(api.info(id)).then(function (info) {
+                if (info) {
+                  item.latest = info.latest;
+                  if (info.reserved !== undefined) item.reservedBy = info.reserved ? info.reservedBy || item.reservedBy || "—" : "";
+                  item.part = info.part;
+                  item.typeIcon = info.typeIcon;
+                }
               });
-            }, function () {
-              item.latest = undefined;
-            });
+            }, function () {});
             if (_temp17 && _temp17.then) return _temp17.then(function () {});
           }
         }();
-        // Informativo: se il grafo delle versioni non è leggibile la cella resta vuota.
+        // Informativo: se l'indice 6W non risponde le colonne di Content Explorer restano vuote.
         return _temp20 && _temp20.then ? _temp20.then(_temp21) : _temp21(_temp20);
       });
     } catch (e) {
@@ -772,6 +783,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     "Contesto corrente": "Current context",
     "Piattaforma corrente": "Current platform",
     "Credenziali in lettura…": "Reading credentials…",
+    "URL 3DSearch non valida.": "3DSearch URL not valid.",
+    "3DSearch non disponibile.": "3DSearch not available.",
+    "3DSearch oltre il tempo massimo.": "3DSearch timed out.",
+    "Filtra assiemi": "Filter assemblies",
+    "Filtra parti": "Filter parts",
+    "Filtra tavole": "Filter drawings",
+    "Trova": "Find",
+    "Cerca": "Search",
     "Ruolo": "Role",
     "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}",
     "È l’ultima revisione": "Is Latest Revision",
@@ -1035,7 +1054,64 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     var csrf;
     return _request;
   }
-  function cloud(waf, service, me) {
+  function searchService(service, url) {
+    var candidate = url || service.url.replace(/-space\./, "-fedsearch.").replace(/\/enovia\/?$/, "/federated");
+    var parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".3dexperience.3ds.com")) throw Error(t("URL 3DSearch non valida."));
+    return parsed.href.replace(/\/$/, "");
+  }
+  function searchRequest(waf, base, tenant, body) {
+    return new Promise(function (resolve, reject) {
+      waf.authenticatedRequest(base + "/search?tenant=" + encodeURIComponent(tenant), {
+        method: "POST",
+        type: "json",
+        data: JSON.stringify(body),
+        timeout: 30000,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        onComplete: resolve,
+        onFailure: function onFailure() {
+          reject(Error(t("3DSearch non disponibile.")));
+        },
+        onTimeout: function onTimeout() {
+          reject(Error(t("3DSearch oltre il tempo massimo.")));
+        }
+      });
+    });
+  }
+  // Attributi 6W restituiti con il percorso completo (es. "who/ds6w:responsible/ds6w:reservedBy").
+  function searchInfo(response, id) {
+    var result = ((response === null || response === void 0 ? void 0 : response.results) || []).find(function (r) {
+      return (r.attributes || []).some(function (a) {
+        return (a.name === "resourceid" || a.name === "physicalid") && String(a.value).toUpperCase() === id;
+      });
+    });
+    if (!result) return undefined;
+    var values = function values(name) {
+      return result.attributes.filter(function (a) {
+        return a.name === name || String(a.name).endsWith("/" + name) || String(a.name).endsWith(":" + name.replace(/^ds6w:/, ""));
+      }).map(function (a) {
+        return String(a.value);
+      });
+    };
+    var first = function first(name) {
+      return values(name)[0];
+    };
+    var flag = function flag(value) {
+      return value === undefined ? undefined : /^true$/i.test(value);
+    };
+    var icon = first("type_icon_url");
+    return {
+      latest: flag(first("ds6w:isLastRevision")),
+      reserved: flag(first("ds6w:reserved")),
+      reservedBy: first("ds6w:reservedBy") || "",
+      part: values("ds6w:kind").includes("3DPart"),
+      typeIcon: icon && /^https:\/\/[^/]+\.3dexperience\.3ds\.com\//.test(icon) ? icon : undefined
+    };
+  }
+  function cloud(waf, service, me, searchUrl) {
     var _me$preferred;
     var fetch = function fetch(id, context) {
       try {
@@ -1071,6 +1147,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         return Promise.reject(e);
       }
     };
+    var searchBase = searchService(service, searchUrl);
     if (!(me !== null && me !== void 0 && (_me$preferred = me.preferred) !== null && _me$preferred !== void 0 && _me$preferred.role)) throw Error(t("Credenziali dell’utente non disponibili."));
     var current = [me.preferred.role, me.preferred.organization, me.preferred.space].join(".");
     // Senza ruolo specifico si legge con le credenziali correnti.
@@ -1148,31 +1225,33 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             stamp: m.cestamp,
             space: typeof m.collabspace === "string" ? m.collabspace : "",
             organization: typeof m.organization === "string" ? m.organization : "",
-            // Colonne di Content Explorer: Lock (reservedBy della maschera Details) e Modification Date.
-            reservedBy: typeof m.reservedBy === "string" ? m.reservedBy : "",
+            // Riserva da dseng (chiave "reservedby" sul tenant); i Drawing non la espongono: vale la ricerca 6W.
+            reservedBy: typeof m.reservedby === "string" ? m.reservedby : typeof m.reservedBy === "string" ? m.reservedBy : "",
             modified: typeof m.modified === "string" ? m.modified : ""
           };
         });
       },
-      // Is Latest Revision: l'oggetto è l'ultima revisione se nessun'altra versione del grafo lo ha come antenato
-      // (dslc/version/getGraph: results[].versions[] con id e ancestors[].id).
-      latest: function latest(id, context) {
+      // Dati di Content Explorer dall'indice 6W (3DSearch federato): Is Latest Revision, Lock e Locked By,
+      // tipo (assieme o parte) e icona di tipo. Sola lettura; senza risposta le colonne restano vuote.
+      info: function info(id) {
         try {
-          return Promise.resolve(request("v1/modeler/dslc/version/getGraph", "POST", {
-            data: [{
-              id: id
-            }]
-          }, context)).then(function (response) {
-            var versions = (Array.isArray(response.results) ? response.results : response.data || []).flatMap(function (r) {
-              return Array.isArray(r === null || r === void 0 ? void 0 : r.versions) ? r.versions : [];
-            });
-            return versions.some(function (v) {
-              return String((v === null || v === void 0 ? void 0 : v.id) || "").toUpperCase() === id;
-            }) ? !versions.some(function (v) {
-              return Array.isArray(v === null || v === void 0 ? void 0 : v.ancestors) && v.ancestors.some(function (a) {
-                return String((a === null || a === void 0 ? void 0 : a.id) || "").toUpperCase() === id;
-              });
-            }) : undefined;
+          return Promise.resolve(searchRequest(waf, searchBase, service.platformId, {
+            label: "approval",
+            locale: "en",
+            query: "physicalid:" + id,
+            nresults: 1,
+            start: "0",
+            select_predicate: ["ds6w:label", "physicalid", "ds6w:isLastRevision", "ds6w:reserved", "ds6w:reservedBy", "ds6w:kind", "ds6w:type"],
+            select_file: ["icon"],
+            order_by: "desc",
+            order_field: "relevance",
+            source: ["3dspace"],
+            tenant: service.platformId,
+            with_indexing_date: false,
+            with_nls: false,
+            with_synthesis: false
+          })).then(function (response) {
+            return searchInfo(response, id);
           });
         } catch (e) {
           return Promise.reject(e);
@@ -1255,7 +1334,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         next: next,
         space: i === 3 ? "Fornitori" : "Progettazione",
         organization: "Azienda",
-        reservedBy: i === 1 || i === 5 ? "demo.user" : "",
+        reservedBy: "",
         modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString()
       }];
     }));
@@ -1292,9 +1371,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           return Promise.reject(e);
         }
       },
-      latest: function latest(id) {
+      info: function info(id) {
         try {
-          return Promise.resolve(id !== ids[4]);
+          var i = ids.indexOf(id);
+          return Promise.resolve({
+            latest: i !== 4,
+            reserved: i === 1 || i === 5,
+            reservedBy: "Utente Demo",
+            part: i === 2 || i === 4
+          });
         } catch (e) {
           return Promise.reject(e);
         }
@@ -1487,7 +1572,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           return s.platformId === platformId;
         });
         if (!service) return Promise.resolve();
-        iconBase = service.url.replace(/\/$/, "") + "/snresources/images/icons/";
+        var space = service.url.replace(/\/$/, "");
+        iconBase = space + "/snresources/images/icons/";
+        useNativeAssets(space);
         return Promise.resolve(credentials(platform.waf, service)).then(function (me) {
           var p = me.preferred;
           contextId = [p.role, p.organization, p.space].join(".");
@@ -1533,7 +1620,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       } catch (e) {
         return Promise.reject(e);
       }
-    };
+    }; // Icone della barra e glifi della griglia presi dalle risorse 3DSpace di Content Explorer.
     var inspect = function inspect(row) {
       try {
         function _temp11() {
@@ -1613,6 +1700,10 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
       clear: ["trash", "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"],
       promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"],
+      assembly: ["product", "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z M4 7.5 12 12l8-4.5 M12 12v9"],
+      part: ["part", "M6 6h12v12H6Z M6 6l3-3h12v12l-3 3 M18 6l3-3"],
+      find: ["binoculars", "M4 14a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0Z M13 14a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0Z M11 14h2 M5 11l2-6h3l1 6 M19 11l-2-6h-3l-1 6"],
+      search: ["search", "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z M15.5 15.5 20 20"],
       dry: ["eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
       check: ["check", "M5 12.5l4.5 4.5L19 7"],
       key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M16.5 7.5h.01"],
@@ -1625,13 +1716,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
     var fonticons = new Map();
     function resolveIcons(root) {
-      var _iterator2 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon")),
+      var _iterator2 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon, .ico.wux3ds")),
         _step2;
       try {
         for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
           var node = _step2.value;
           var name = _toConsumableArray(node.classList).find(function (c) {
-            return c.startsWith("fonticon-");
+            return c.startsWith("fonticon-") || c.startsWith("wux-ui-3ds-") && c !== "wux-ui-3ds-1x";
           });
           if (!fonticons.has(name)) {
             var content = getComputedStyle(node, "::before").content;
@@ -1645,10 +1736,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         _iterator2.f();
       }
     }
+    // Glifi WebUX usati da Content Explorer (font DSFontIcon di wux-3ds-fonticons.css); SVG se il font non c'è.
+    var glyph = function glyph(name, svgName, size) {
+      var css = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : "";
+      return '<span class="ico wux3ds wux-ui-3ds wux-ui-3ds-1x wux-ui-3ds-' + name + (css ? " " + css : "") + '" aria-hidden="true"><svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="' + icons[svgName][1] + '"/></svg></span>';
+    };
     var app = document.createElement("section");
     app.className = local ? "mw local" : "mw";
     // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
-    app.innerHTML = "\n    <div class=\"bar\">\n      <span class=\"demo\" hidden=\"hidden\">".concat(t("DEMO LOCALE"), "</span>\n      <button class=\"right tool dry\" aria-pressed=\"true\">").concat(icon("dry", 22), "</button>\n      <button class=\"tool run\">").concat(icon("promote", 22), "</button>\n      <span class=\"sep\"></span>\n      <button class=\"tool refresh\" title=\"").concat(t("Aggiorna"), "\" aria-label=\"").concat(t("Aggiorna"), "\">").concat(icon("refresh", 22), "</button>\n      <button class=\"tool clear\" title=\"").concat(t("Svuota"), "\" aria-label=\"").concat(t("Svuota"), "\">").concat(icon("clear", 22), "</button>\n      <button class=\"tool export\" title=\"").concat(t("Esporta log"), "\" aria-label=\"").concat(t("Esporta log"), "\">").concat(icon("export", 22), "</button>\n    </div>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>").concat(t("Log JSON"), "</strong> \xB7 ").concat(t("Se il download è bloccato, seleziona e copia il testo."), "\n      <textarea readonly=\"readonly\" aria-label=\"").concat(t("Log JSON"), "\"></textarea>\n      <button class=\"selectLog\">").concat(t("Seleziona tutto"), "</button> <button class=\"closeLog\">").concat(t("Chiudi"), "</button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">").concat(t("Annulla"), "</button><button class=\"primary accept\">").concat(t("Conferma cambio di stato"), "</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"grid\"><div class=\"scroll\"><table aria-label=\"").concat(t("Oggetti e MaturityWatermark"), "\">\n      <colgroup></colgroup><thead><tr></tr></thead><tbody></tbody></table>\n      <div class=\"empty\">").concat(icon("drop", 30), "<strong>").concat(t("Trascina qui Physical Product o Drawing"), "</strong>\n        <span class=\"hint\">").concat(t("3DSearch, Bookmark Editor o ENOVIA Content Explorer"), "</span></div>\n      </div><div class=\"overlay\" aria-hidden=\"true\"><b>+</b>").concat(t("Aggiungi"), "</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
+    app.innerHTML = "\n    <div class=\"bar\">\n      <span class=\"demo\" hidden=\"hidden\">".concat(t("DEMO LOCALE"), "</span>\n      <input class=\"query right\" type=\"search\" hidden=\"hidden\" />\n      <button class=\"tool run ", "right", "\">").concat(icon("promote", 22), "</button>\n      <button class=\"tool dry\" aria-pressed=\"true\">").concat(icon("dry", 22), "</button>\n      <span class=\"sep\"></span>\n      <button class=\"tool export\" title=\"").concat(t("Esporta log"), "\" aria-label=\"").concat(t("Esporta log"), "\">").concat(icon("export", 22), "</button>\n      <button class=\"tool refresh\" title=\"").concat(t("Aggiorna"), "\" aria-label=\"").concat(t("Aggiorna"), "\">").concat(icon("refresh", 22), "</button>\n      <button class=\"tool clear\" title=\"").concat(t("Svuota"), "\" aria-label=\"").concat(t("Svuota"), "\">").concat(icon("clear", 22), "</button>\n      <button class=\"tool type\" data-type=\"product\" aria-pressed=\"false\" title=\"").concat(t("Filtra assiemi"), "\" aria-label=\"").concat(t("Filtra assiemi"), "\">").concat(icon("assembly", 22), "</button>\n      <button class=\"tool type\" data-type=\"part\" aria-pressed=\"false\" title=\"").concat(t("Filtra parti"), "\" aria-label=\"").concat(t("Filtra parti"), "\">").concat(icon("part", 22), "</button>\n      <button class=\"tool type\" data-type=\"drawing\" aria-pressed=\"false\" title=\"").concat(t("Filtra tavole"), "\" aria-label=\"").concat(t("Filtra tavole"), "\">").concat(icon("drawing", 22), "</button>\n      <span class=\"sep\"></span>\n      <button class=\"tool find\" aria-pressed=\"false\" title=\"").concat(t("Trova"), "\" aria-label=\"").concat(t("Trova"), "\">").concat(icon("find", 22), "</button>\n      <span class=\"sep\"></span>\n      <button class=\"tool search\" aria-pressed=\"false\" title=\"").concat(t("Cerca"), "\" aria-label=\"").concat(t("Cerca"), "\">").concat(icon("search", 22), "</button>\n    </div>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>").concat(t("Log JSON"), "</strong> \xB7 ").concat(t("Se il download è bloccato, seleziona e copia il testo."), "\n      <textarea readonly=\"readonly\" aria-label=\"").concat(t("Log JSON"), "\"></textarea>\n      <button class=\"selectLog\">").concat(t("Seleziona tutto"), "</button> <button class=\"closeLog\">").concat(t("Chiudi"), "</button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">").concat(t("Annulla"), "</button><button class=\"primary accept\">").concat(t("Conferma cambio di stato"), "</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"grid\"><div class=\"scroll\"><table aria-label=\"").concat(t("Oggetti e MaturityWatermark"), "\">\n      <colgroup></colgroup><thead><tr></tr></thead><tbody></tbody></table>\n      <div class=\"empty\">").concat(icon("drop", 30), "<strong>").concat(t("Trascina qui Physical Product o Drawing"), "</strong>\n        <span class=\"hint\">").concat(t("3DSearch, Bookmark Editor o ENOVIA Content Explorer"), "</span></div>\n      </div><div class=\"overlay\" aria-hidden=\"true\"><b>+</b>").concat(t("Aggiungi"), "</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
     host.appendChild(app);
     resolveIcons(app);
     var find = function find(selector) {
@@ -1964,7 +2060,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       product: "I_VPMNavProduct",
       drawing: "I_VPMNavDrawing"
     };
-    function picture(kind) {
+    function picture(kind, plan) {
       var name = kind === "drawing" ? "drawing" : "product";
       var fallback = function fallback() {
         var span = document.createElement("span");
@@ -1975,7 +2071,8 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       if (!iconBase) return fallback();
       var img = document.createElement("img");
       img.alt = "";
-      img.src = iconBase + "small/" + typeFiles[name] + ".png";
+      // Icona di tipo dell'indice 6W (es. I_3DPart per le parti), altrimenti quella del tipo.
+      img.src = (plan === null || plan === void 0 ? void 0 : plan.typeIcon) || iconBase + "small/" + (plan !== null && plan !== void 0 && plan.part ? "I_3DPart" : typeFiles[name]) + ".png";
       img.onerror = function () {
         if (img.parentNode) img.parentNode.replaceChild(fallback(), img);
       };
@@ -1985,12 +2082,28 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     var filter = null,
       tagger = null,
       lastTags = "";
+    // Filtri della barra come Content Explorer: assiemi, parti, tavole (a interruttore) e Cerca sul testo delle righe.
+    var types = new Set();
+    var query = "",
+      queryMode = "",
+      found = -1;
+    var category = function category(r) {
+      var _r$plan0, _r$plan1;
+      return (((_r$plan0 = r.plan) === null || _r$plan0 === void 0 ? void 0 : _r$plan0.kind) || r.kind) === "drawing" ? "drawing" : (_r$plan1 = r.plan) !== null && _r$plan1 !== void 0 && _r$plan1.part ? "part" : "product";
+    };
+    var rowText = function rowText(r) {
+      var _r$plan10, _r$plan11, _r$plan12, _r$plan13, _r$plan14, _r$plan15;
+      return [((_r$plan10 = r.plan) === null || _r$plan10 === void 0 ? void 0 : _r$plan10.title) || r.title, (_r$plan11 = r.plan) === null || _r$plan11 === void 0 ? void 0 : _r$plan11.revision, (_r$plan12 = r.plan) === null || _r$plan12 === void 0 ? void 0 : _r$plan12.space, r.plan && stateLabel(r.plan.state), ((_r$plan13 = r.plan) === null || _r$plan13 === void 0 ? void 0 : _r$plan13.target) && stateLabel(r.plan.target), (_r$plan14 = r.plan) === null || _r$plan14 === void 0 ? void 0 : _r$plan14.watermark, (_r$plan15 = r.plan) === null || _r$plan15 === void 0 || (_r$plan15 = _r$plan15.access) === null || _r$plan15 === void 0 ? void 0 : _r$plan15.label, t(statuses[r.status][0]), r.id].filter(Boolean).join(" ").toLowerCase();
+    };
+    var matches = function matches(r) {
+      return !!query && rowText(r).includes(query.toLowerCase());
+    };
     var visible = function visible(r) {
-      return !filter || filter.has(r.id);
+      return (!filter || filter.has(r.id)) && (!types.size || types.has(category(r))) && (queryMode !== "search" || !query || matches(r));
     };
     var eligible = function eligible(r) {
-      var _r$plan0, _r$plan$access;
-      return visible(r) && !!((_r$plan0 = r.plan) !== null && _r$plan0 !== void 0 && _r$plan0.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
+      var _r$plan16, _r$plan$access;
+      return visible(r) && !!((_r$plan16 = r.plan) !== null && _r$plan16 !== void 0 && _r$plan16.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
     };
     var selected = function selected() {
       return rows.filter(function (r) {
@@ -2068,6 +2181,20 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       all.checked = count > 0 && count === available;
       all.indeterminate = count > 0 && count < available;
       clear.disabled = locked || !rows.length;
+      var _iterator3 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
+        _step3;
+      try {
+        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+          var b = _step3.value;
+          b.setAttribute("aria-pressed", types.has(b.dataset.type) ? "true" : "false");
+        }
+      } catch (err) {
+        _iterator3.e(err);
+      } finally {
+        _iterator3.f();
+      }
+      find(".tool.find").setAttribute("aria-pressed", queryMode === "find" ? "true" : "false");
+      find(".tool.search").setAttribute("aria-pressed", queryMode === "search" ? "true" : "false");
       refresh.disabled = locked;
       dryButton.disabled = locked;
       run.disabled = locked || !count;
@@ -2090,17 +2217,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       } catch (e) {/* titolo invariato */}
       confirm.hidden = !confirming;
       var roles = new Map();
-      var _iterator3 = _createForOfIteratorHelper(selected()),
-        _step3;
+      var _iterator4 = _createForOfIteratorHelper(selected()),
+        _step4;
       try {
-        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-          var r = _step3.value;
+        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+          var r = _step4.value;
           if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
         }
       } catch (err) {
-        _iterator3.e(err);
+        _iterator4.e(err);
       } finally {
-        _iterator3.f();
+        _iterator4.f();
       }
       find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) + (roles.size ? " " + t("Ruoli usati") + ": " + _toConsumableArray(roles).map(function (_ref4) {
         var _ref5 = _slicedToArray(_ref4, 2),
@@ -2111,12 +2238,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
       tbody.replaceChildren();
       var shown = rows.filter(visible);
-      var _iterator4 = _createForOfIteratorHelper(ordered().filter(visible)),
-        _step4;
+      var _iterator5 = _createForOfIteratorHelper(ordered().filter(visible)),
+        _step5;
       try {
         var _loop2 = function _loop2() {
           var _kinds$kind, _r$observed3;
-          var r = _step4.value;
+          var r = _step5.value;
           var p = r.plan,
             tr = document.createElement("tr"),
             active = eligible(r);
@@ -2130,6 +2257,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             render();
           };
           if (cb.checked) tr.className = "selected";
+          if (queryMode === "find" && matches(r)) tr.classList.add("found");
           var cells = {};
           var cell = function cell(key) {
             return cells[key] = document.createElement("td");
@@ -2138,7 +2266,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           var kind = (p === null || p === void 0 ? void 0 : p.kind) || r.kind;
           var title = cell("title"),
             name = element("div", "", "title");
-          name.append(picture(kind), element("span", (p === null || p === void 0 ? void 0 : p.title) || r.title));
+          name.append(picture(kind, p), element("span", (p === null || p === void 0 ? void 0 : p.title) || r.title));
           title.append(name);
           title.title = ((p === null || p === void 0 ? void 0 : p.title) || r.title) + "\n" + (((_kinds$kind = kinds[kind]) === null || _kinds$kind === void 0 ? void 0 : _kinds$kind.label) || "") + " · " + r.id;
           var revision = cell("revision");
@@ -2147,13 +2275,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           var latest = cell("latest");
           latest.className = "mark";
           if ((p === null || p === void 0 ? void 0 : p.latest) === true) {
-            latest.innerHTML = icon("check", 16);
+            latest.innerHTML = glyph("check", "check", 16);
             latest.title = t("Ultima revisione");
           }
           var lock = cell("lock");
           lock.className = "mark";
           if (p) {
-            lock.innerHTML = p.reservedBy ? icon("key", 16) : icon("unlocked", 16);
+            lock.innerHTML = p.reservedBy ? glyph("key", "key", 16) : glyph("lock-open", "unlocked", 16, "free");
             if (!p.reservedBy) lock.firstChild.classList.add("free");
             lock.title = p.reservedBy ? t("Bloccato da {0}", p.reservedBy) : t("Non bloccato");
           }
@@ -2185,11 +2313,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 _label = _arr2$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
-              var _iterator5 = _createForOfIteratorHelper(p.options),
-                _step5;
+              var _iterator6 = _createForOfIteratorHelper(p.options),
+                _step6;
               try {
-                for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-                  var s = _step5.value;
+                for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+                  var s = _step6.value;
                   if (direction(p.state, s) === move) {
                     var node = element("option", stateLabel(s));
                     node.value = s;
@@ -2197,9 +2325,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   }
                 }
               } catch (err) {
-                _iterator5.e(err);
+                _iterator6.e(err);
               } finally {
-                _iterator5.f();
+                _iterator6.f();
               }
               if (group.children.length) select.append(group);
             }
@@ -2233,30 +2361,30 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             outcome.append(element("span", note, "detail"));
             outcome.title = t(label) + "\n" + note;
           }
-          var _iterator6 = _createForOfIteratorHelper(columns),
-            _step6;
+          var _iterator7 = _createForOfIteratorHelper(columns),
+            _step7;
           try {
-            for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
-              var _c = _step6.value;
+            for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+              var _c = _step7.value;
               tr.append(cells[_c.key] || document.createElement("td"));
             }
           } catch (err) {
-            _iterator6.e(err);
+            _iterator7.e(err);
           } finally {
-            _iterator6.f();
+            _iterator7.f();
           }
           resolveIcons(tr);
           if (p && !locked) draggable(tr, r);
           tbody.append(tr);
           totals.set(t(label), 1 + (totals.get(t(label)) || 0));
         };
-        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+        for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
           _loop2();
         }
       } catch (err) {
-        _iterator4.e(err);
+        _iterator5.e(err);
       } finally {
-        _iterator4.f();
+        _iterator5.f();
       }
       find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref6) {
         var _ref7 = _slicedToArray(_ref6, 2),
@@ -2265,6 +2393,48 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         return label + " " + n;
       }).join(" · ") || (filter ? "" : t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…")));
       publishTags();
+    }
+    function useNativeAssets(space) {
+      var common = space + "/webapps/IPClassifyUXUtil/assets/icons/22/",
+        explorer = space + "/webapps/ContentExplorer/assets/icons/22/";
+      var images = {
+        ".run": common + "I_Lifecycle22.png",
+        ".export": common + "I_CommonIcon_Export_22.png",
+        ".clear": common + "I_CommonIcon_DeleteRecoverable_22.png",
+        '.type[data-type="product"]': explorer + "I_ProductFilter_22.png",
+        '.type[data-type="part"]': explorer + "I_PartFilter_22.png",
+        '.type[data-type="drawing"]': explorer + "I_DrawingFilter_22.png",
+        ".find": common + "I_CommonIcon_Find_22.png",
+        ".search": common + "I_CommonIcon_Search_22.png"
+      };
+      var _loop3 = function _loop3() {
+        var button = find(".tool" + selector),
+          img = document.createElement("img"),
+          previous = button.innerHTML;
+        img.alt = "";
+        img.onerror = function () {
+          button.innerHTML = previous;
+          resolveIcons(button);
+        };
+        img.src = images[selector];
+        button.replaceChildren(img);
+      };
+      for (var selector in images) {
+        _loop3();
+      }
+      // Aggiorna resta nel menu del widget (onRefresh), come in Content Explorer.
+      refresh.hidden = true;
+      if (!document.querySelector("link[data-approval-wux]")) {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = space + "/webapps/Core/wux-3ds-fonticons.css";
+        link.setAttribute("data-approval-wux", "1");
+        link.onload = function () {
+          fonticons.clear();
+          render();
+        };
+        document.head.appendChild(link);
+      }
     }
     function reload() {
       return task(function () {
@@ -2365,6 +2535,58 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         return URL.revokeObjectURL(link.href);
       }, 60000);
     };
+    var _iterator8 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
+      _step8;
+    try {
+      var _loop4 = function _loop4() {
+        var b = _step8.value;
+        b.onclick = function () {
+          if (types.has(b.dataset.type)) types["delete"](b.dataset.type);else types.add(b.dataset.type);
+          render();
+        };
+      };
+      for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+        _loop4();
+      }
+    } catch (err) {
+      _iterator8.e(err);
+    } finally {
+      _iterator8.f();
+    }
+    var queryBox = find(".query");
+    function openQuery(mode) {
+      queryMode = queryMode === mode ? "" : mode;
+      queryBox.hidden = !queryMode;
+      queryBox.placeholder = t(queryMode === "find" ? "Trova" : "Cerca");
+      if (!queryMode) {
+        query = "";
+        queryBox.value = "";
+      } else queryBox.focus();
+      found = -1;
+      render();
+    }
+    find(".tool.find").onclick = function () {
+      return openQuery("find");
+    };
+    find(".tool.search").onclick = function () {
+      return openQuery("search");
+    };
+    queryBox.oninput = function () {
+      query = queryBox.value.trim();
+      found = -1;
+      render();
+    };
+    // Trova: Invio porta alla riga corrispondente successiva.
+    queryBox.onkeydown = function (event) {
+      if (event.key === "Escape") return openQuery(queryMode);
+      if (event.key !== "Enter" || queryMode !== "find") return;
+      var hits = _toConsumableArray(tbody.querySelectorAll("tr.found"));
+      if (!hits.length) return;
+      found = (found + 1) % hits.length;
+      hits[found].scrollIntoView({
+        block: "nearest"
+      });
+    };
     if (local) {
       find(".demo").hidden = false;
       refresh.title = t("Riavvia demo");
@@ -2463,7 +2685,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       stateLabel: stateLabel,
       dragContent: dragContent,
       subjectTags: subjectTags,
-      filteredIds: filteredIds
+      filteredIds: filteredIds,
+      searchInfo: searchInfo,
+      searchService: searchService
     };
   }
 })();

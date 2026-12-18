@@ -186,8 +186,10 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
     calls.push({ endpoint, method, headers, body });
     if (url.includes("application/CSRF")) return onComplete({ csrf: { value: "private-token" } });
     if (url.includes("getNextStates")) return onComplete(nextStates);
-    if (url.includes("version/getGraph"))
-      return onComplete({ results: [{ versions: [{ id, ancestors: [] }, { id: "F".repeat(32), ancestors: [{ id, edgeType: "revision" }] }] }] });
+    if (url.includes("/federated/search"))
+      return onComplete({ results: [{ attributes: [{ name: "resourceid", value: id }, { name: "when/ds6w:isLastRevision", value: "false" },
+        { name: "what/ds6w:status/ds6w:reserved", value: "TRUE" }, { name: "who/ds6w:responsible/ds6w:reservedBy", value: "Davide Centomo" },
+        { name: "what/ds6w:kind", value: "3DPart" }, { name: "type_icon_url", value: "https://r123-eu1-space.3dexperience.3ds.com/enovia/snresources/images/icons/small/I_3DPart.png" }] }] });
     if (url.includes("changeState")) {
       if (httpStatus) return onFailure({ httpStatus });
       item.state = "RELEASED";
@@ -218,20 +220,26 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
   assert.equal(contextOf(calls.find(c => c.endpoint.pathname.endsWith("getNextStates"))), ownerContext);
   for (const c of calls.filter(c => c.method === "PATCH" || c.endpoint.pathname.endsWith("changeState")))
     assert.equal(contextOf(c), leaderContext);
-  for (const { endpoint, method, headers } of calls) {
+  const search = calls.find(c => c.endpoint.pathname === "/federated/search");
+  for (const { endpoint, method, headers } of calls.filter(c => c !== search)) {
     assert.equal(endpoint.searchParams.get("tenant"), "R123");
     assert.ok([leaderContext, ownerContext].includes(decodeURIComponent(headers.SecurityContext)));
     if (method !== "GET") assert.equal(headers.ENO_CSRF_TOKEN, "private-token");
     assert.equal(headers["Accept-Language"], "en");
   }
-  assert.deepEqual(calls.filter(c => c.body).map(c => c.body), [
-    { data: [{ id }] }, { data: [{ id }] }, { data: [{ id }] },
+  assert.equal(search.endpoint.host, "r123-eu1-fedsearch.3dexperience.3ds.com");
+  assert.equal(search.body.query, "physicalid:" + id);
+  assert.deepEqual(calls.filter(c => c.body && c !== search).map(c => c.body), [
+    { data: [{ id }] }, { data: [{ id }] },
     { cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "" } },
     { data: [{ id, nextState: "Released" }] }
   ]);
   assert.equal(calls.at(-1).method, "GET");
-  // Is Latest Revision: un'altra versione ha l'oggetto come antenato.
+  // Colonne di Content Explorer dall'indice 6W.
   assert.equal(plan.latest, false);
+  assert.equal(plan.reservedBy, "Davide Centomo");
+  assert.equal(plan.part, true);
+  assert.match(plan.typeIcon, /I_3DPart/);
 });
 
 test("HTTP classification ignores ambiguous errors when considering rollback", async () => {
