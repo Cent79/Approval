@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .rhino
 jar=.rhino/rhino-1.7R3.jar
-[ -f "$jar" ] || curl -fsSL -o "$jar" https://repo1.maven.org/maven2/org/mozilla/rhino/1.7R3/rhino-1.7R3.jar
+[ -f "$jar" ] || curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o "$jar" https://repo1.maven.org/maven2/org/mozilla/rhino/1.7R3/rhino-1.7R3.jar
 javac -d .rhino -cp "$jar" scripts/rhino/RhinoCheck.java
 node -e 'const fs=require("fs"),s=fs.readFileSync("index.html","utf8"),o="//<![CDATA[\n",a=s.indexOf(o)+o.length;fs.writeFileSync(".rhino/widget.js",s.slice(a,s.indexOf("//]]>",a)))'
 out=$(java -cp "$jar:.rhino" RhinoCheck .rhino/widget.js 0)
