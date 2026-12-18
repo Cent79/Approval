@@ -178,7 +178,7 @@ test("no Promote after unverified PATCH or write denial in protected states", as
   assert.deepEqual(calls, []);
 });
 
-function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityState: "In Work", nextStates: ["Released"] }] }) {
+function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityState: "In Work", nextStates: ["Released"] }] }, reportState = false) {
   const calls = [];
   const item = { id, title: "Test", type: "VPMReference", state: "In Work", revision: "B",
     collabspace: "Team A", organization: "Company",
@@ -197,7 +197,7 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
     if (url.includes("changeState")) {
       if (httpStatus) return onFailure({ httpStatus });
       item.state = "RELEASED";
-      return onComplete({ success: true });
+      return onComplete(reportState ? { results: [{ id, maturityState: "Released" }] } : { success: true });
     }
     if (method === "PATCH") {
       Object.assign(item, body);
@@ -361,7 +361,10 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
   assert.equal(read.state, "RELEASED");
   assert.equal(new URL(calls[0].url).pathname, "/enovia/resources/v1/modeler/dsdrw/dsdrw:Drawing/" + id);
   assert.equal(new URL(calls[0].url).searchParams.get("$mask"), "dsmvdrw:DrawingMask.Details");
-  assert.equal(await hinted.write(id, "OBSOLETE", "7"), "8");
+  const patched = await hinted.write(id, "OBSOLETE", "7");
+  assert.equal(patched.stamp, "8");
+  assert.equal(patched.item.stamp, "8");
+  assert.equal(new URL(calls.at(-1).url).searchParams.get("$mask"), "dsmvdrw:DrawingMask.Details");
   assert.deepEqual(calls.at(-1).body, { cestamp: "7", "dsdrw:EnterpriseAttributes": { MaturityWatermark: "OBSOLETE" } });
 
   calls.length = 0;
@@ -524,4 +527,53 @@ test("refused release restores watermark and the previous history", async () => 
   assert.equal((await run()).status, "ROLLED_BACK");
   assert.deepEqual(calls[1], ["PATCH", "custom", "2", history]);
   assert.deepEqual(item.history, history);
+});
+
+test("loading in batch: one getNextStates and one 6W search for objects read together, single calls if the batch is refused", async () => {
+  const second = "11111111111111111111111111111111";
+  const make = refuse => {
+    const calls = [];
+    const items = [id, second].map(key => ({ id: key, title: key, type: "VPMReference", state: "In Work", revision: "A",
+      collabspace: "Team A", organization: "Company", cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "" } }));
+    const waf = { authenticatedRequest(url, options) {
+      const body = options.data && JSON.parse(options.data);
+      calls.push({ url, body });
+      if (url.includes("application/CSRF")) return options.onComplete({ csrf: { value: "t" } });
+      if (url.includes("getNextStates")) {
+        if (refuse && body.data.length > 1) return options.onFailure({ status: 404 });
+        return options.onComplete({ data: body.data.map(d => ({ id: d.id, nextStates: ["FROZEN"] })) });
+      }
+      if (url.includes("/federated/search"))
+        return options.onComplete({ results: body.query.split(" OR ").map(q => ({ attributes: [
+          { name: "resourceid", value: q.split(":")[1] }, { name: "when/ds6w:isLastRevision", value: "true" }] })) });
+      options.onComplete({ member: [items.find(i => url.includes(i.id))] });
+    } };
+    return { calls, api: cloud(waf, service, me) };
+  };
+  const { calls, api } = make(false);
+  const plans = await Promise.all([preview(api, id), preview(api, second)]);
+  assert.deepEqual(plans.map(p => p.options), [["FROZEN"], ["FROZEN"]]);
+  assert.deepEqual(plans.map(p => p.latest), [true, true]);
+  const next = calls.filter(c => c.url.includes("getNextStates"));
+  assert.equal(next.length, 1);
+  assert.deepEqual(next[0].body, { data: [{ id }, { id: second }] });
+  const search = calls.filter(c => c.url.includes("/federated/search"));
+  assert.equal(search.length, 1);
+  assert.equal(search[0].body.query, "physicalid:" + id + " OR physicalid:" + second);
+  const refused = make(true);
+  const again = await Promise.all([preview(refused.api, id), preview(refused.api, second)]);
+  assert.deepEqual(again.map(p => p.options), [["FROZEN"], ["FROZEN"]]);
+  assert.deepEqual(refused.calls.filter(c => c.url.includes("getNextStates")).map(c => c.body.data.length), [2, 1, 1]);
+});
+
+test("execution verified from PATCH and changeState responses: no reads after writing", async () => {
+  const { calls, api } = mockService(0, { data: [{ id, nextStates: ["Released"] }] }, true);
+  const plan = await preview(api, id);
+  calls.length = 0;
+  const done = await execute(api, plan, false);
+  assert.equal(done.status, "COMPLETED");
+  assert.equal(done.observed.state, "RELEASED");
+  assert.deepEqual(calls.map(c => c.method + " " + c.endpoint.pathname.split("/").pop()),
+    ["GET " + id, "POST getNextStates", "PATCH " + id, "POST changeState"]);
+  assert.equal(calls[2].endpoint.searchParams.get("$mask"), "dsmveng:EngItemMask.Details");
 });

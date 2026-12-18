@@ -391,12 +391,25 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     log(step, { observed });
     return observed;
   }
+  // Il PATCH restituisce l'oggetto aggiornato: se è completo e con lo stesso cestamp vale come verifica senza GET.
+  async function written(step, stamp) {
+    if (stamp?.item && stamp.item.stamp === stamp.stamp) {
+      observed = stamp.item;
+      log(step, { observed, source: "PATCH" });
+      return observed;
+    }
+    return check(step);
+  }
+  const stampOf = value => value && typeof value === "object" ? value.stamp : value;
   if (plan.access?.error) return result("BLOCKED", plan.access.error);
   try {
+    // Lettura e transizioni disponibili in parallelo.
+    const nextPromise = api.nextStates(id, context);
+    nextPromise.catch(() => {});
     before = await check(phase);
     if (!same(plan, before)) return result("STALE", t("Dati modificati. Aggiorna la tabella."));
     phase = "Verifica destinazione";
-    const next = await api.nextStates(id, context);
+    const next = await nextPromise;
     if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target))
       return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
     const move = direction(before.state, target);
@@ -420,10 +433,10 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
       phase = "Aggiornamento watermark";
       mutation = true;
       log("PATCH", { before, release });
-      let stamp, problem;
-      try { stamp = await api.write(id, desired, before.stamp, context, release); }
+      let stamp, problem, response;
+      try { response = await api.write(id, desired, before.stamp, context, release); stamp = stampOf(response); }
       catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
-      updated = await check("Verifica watermark");
+      updated = problem ? await check("Verifica watermark") : await written("Verifica watermark", response);
       if (problem?.rejected && same(before, updated))
         return result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
       if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired ||
@@ -433,9 +446,15 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     phase = "Cambio di stato";
     mutation = true;
     log(move, { updated });
-    let failure;
-    try { await api.promote(id, target, context); }
+    let failure, reached;
+    try { reached = await api.promote(id, target, context); }
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
+    // changeState conferma lo stato raggiunto: con watermark e storico già verificati non serve rileggere.
+    if (!failure && reached === target && updated.watermark === desired && (!release || historyConfirmed(release, updated.history))) {
+      observed = { ...updated, state: target };
+      log("Verifica cambio di stato", { observed, source: "changeState" });
+      return result("COMPLETED", t("Stato e watermark verificati.") + (release ? " " + t("Storico rilascio scritto.") : ""));
+    }
     const final = await check("Verifica cambio di stato");
     if (final.state === target && final.watermark === desired && (!release || historyConfirmed(release, final.history)))
       return result("COMPLETED", (failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati.")) +
@@ -483,10 +502,10 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
       return result("COMPLETED", t("Stato verificato. Watermark già corretto."));
     phase = "Aggiornamento watermark";
     log("PATCH", { before: moved });
-    let stamp, problem;
-    try { stamp = await api.write(id, desired, moved.stamp, context); }
+    let stamp, problem, response;
+    try { response = await api.write(id, desired, moved.stamp, context); stamp = stampOf(response); }
     catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
-    const updated = await check("Verifica watermark");
+    const updated = problem ? await check("Verifica watermark") : await written("Verifica watermark", response);
     if (!problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired)
       return result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato."));
     return result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) +
@@ -641,6 +660,34 @@ function searchInfo(response, id) {
   };
 }
 
+// Raccoglie le richieste arrivate entro window ms con la stessa chiave (es. Security Context) e le invia
+// in un'unica chiamata. send(key, ids) restituisce una Map id → valore. Se la chiamata multipla fallisce
+// (basta un oggetto non valido per far rifiutare tutto) ogni oggetto viene richiesto da solo.
+function batcher(send, max, window) {
+  const open = new Map();
+  function dispatch(key, items) {
+    const ids = items.map(i => i.id).filter((v, i, a) => a.indexOf(v) === i);
+    const settle = (list, values) => list.forEach(i => values.has(i.id) ? i.resolve(values.get(i.id)) :
+      i.reject(Error(t("Risposta priva dell’oggetto richiesto."))));
+    send(key, ids).then(values => settle(items, values), error => {
+      if (ids.length === 1) return items.forEach(i => i.reject(error));
+      for (const one of ids) {
+        const mine = items.filter(i => i.id === one);
+        send(key, [one]).then(values => settle(mine, values), e => mine.forEach(i => i.reject(e)));
+      }
+    });
+  }
+  return (key, id) => new Promise((resolve, reject) => {
+    let group = open.get(key);
+    if (!group) {
+      group = [];
+      open.set(key, group);
+      setTimeout(() => { if (open.get(key) === group) { open.delete(key); dispatch(key, group); } }, window);
+    }
+    group.push({ id, resolve, reject });
+    if (group.length >= max) { open.delete(key); dispatch(key, group); }
+  });
+}
 function cloud(waf, service, me, searchUrl) {
   const searchBase = searchService(service, searchUrl);
   if (!me?.preferred?.role) throw Error(t("Credenziali dell’utente non disponibili."));
@@ -677,6 +724,24 @@ function cloud(waf, service, me, searchUrl) {
       throw Error(t("Risposta priva di ID corrispondente o cestamp."));
     return data[0];
   }
+  // Oggetto letto (GET o risposta del PATCH) nel formato usato dal widget.
+  function toItem(id, kind, m) {
+    const model = models[kind];
+    if (!model.valid(m)) throw Error(t("Il riferimento non è un Physical Product (VPMReference)."));
+    const watermark = m[model.attributes]?.[attribute];
+    if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
+    const state = technical(m.state);
+    if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
+    // Storico dei rilasci: solo se l'oggetto ha tutti e nove gli attributi (oggi i Physical Product).
+    const ea = m[model.attributes] || {};
+    const history = releaseKeys.every(k => typeof ea[k] === "string") ? Object.fromEntries(releaseKeys.map(k => [k, ea[k]])) : undefined;
+    return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp, history,
+      space: typeof m.collabspace === "string" ? m.collabspace : "",
+      organization: typeof m.organization === "string" ? m.organization : "",
+      // Riserva da dseng (chiave "reservedby" sul tenant); i Drawing non la espongono: vale la ricerca 6W.
+      reservedBy: typeof m.reservedby === "string" ? m.reservedby : typeof m.reservedBy === "string" ? m.reservedBy : "",
+      modified: typeof m.modified === "string" ? m.modified : "" };
+  }
   async function fetch(id, context) {
     // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
     const order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
@@ -693,59 +758,63 @@ function cloud(waf, service, me, searchUrl) {
     }
     throw last;
   }
+  // Indice 6W per più oggetti: "physicalid:A OR physicalid:B" (verificato sul tenant).
+  const searchBatch = batcher(async (key, ids) => {
+    const response = await searchRequest(waf, searchBase, service.platformId, {
+      label: "approval", locale: "en", query: ids.map(id => "physicalid:" + id).join(" OR "), nresults: ids.length, start: "0",
+      select_predicate: ["ds6w:label", "physicalid", "ds6w:isLastRevision", "ds6w:reserved", "ds6w:reservedBy", "ds6w:kind", "ds6w:type"],
+      select_file: ["icon"], order_by: "desc", order_field: "relevance", source: ["3dspace"], tenant: service.platformId,
+      with_indexing_date: false, with_nls: false, with_synthesis: false
+    });
+    return new Map(ids.map(id => [id, searchInfo(response, id)]));
+  }, 50, 40);
+  // getNextStates con più oggetti in data[] (verificato sul tenant; un oggetto non valido fa rifiutare tutta la chiamata).
+  const nextBatch = batcher(async (context, ids) => {
+    // Le specifiche dslc disponibili rispondono con results[]; il tenant risponde con data[].
+    const response = await request(lifecycle + "getNextStates", "POST", { data: ids.map(id => ({ id })) }, context || undefined);
+    const data = Array.isArray(response.results) ? response.results : response.data;
+    if (!Array.isArray(data)) throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
+    const values = new Map();
+    for (const entry of data) {
+      const key = typeof entry?.id === "string" ? entry.id.toUpperCase() : "";
+      if (!ids.includes(key) || !Array.isArray(entry.nextStates) || !entry.nextStates.every(s => typeof s === "string")) continue;
+      rawStates.set(key, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
+      values.set(key, entry.nextStates.map(technical));
+    }
+    if (ids.length === 1 && !values.has(ids[0]))
+      throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
+    return values;
+  }, 100, 40);
   return {
     me,
     user: me.name,
     hint(id, kind) { if (kinds[kind]) known.set(id, kind); },
     async read(id, context) {
       const { kind, m } = await fetch(id, context);
-      const model = models[kind];
-      if (!model.valid(m)) throw Error(t("Il riferimento non è un Physical Product (VPMReference)."));
-      const watermark = m[model.attributes]?.[attribute];
-      if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
-      const state = technical(m.state);
-      if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
-      // Storico dei rilasci: solo se l'oggetto ha tutti e nove gli attributi (oggi i Physical Product).
-      const ea = m[model.attributes] || {};
-      const history = releaseKeys.every(k => typeof ea[k] === "string") ? Object.fromEntries(releaseKeys.map(k => [k, ea[k]])) : undefined;
-      return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp, history,
-        space: typeof m.collabspace === "string" ? m.collabspace : "",
-        organization: typeof m.organization === "string" ? m.organization : "",
-        // Riserva da dseng (chiave "reservedby" sul tenant); i Drawing non la espongono: vale la ricerca 6W.
-        reservedBy: typeof m.reservedby === "string" ? m.reservedby : typeof m.reservedBy === "string" ? m.reservedBy : "",
-        modified: typeof m.modified === "string" ? m.modified : "" };
+      return toItem(id, kind, m);
     },
     // Dati di Content Explorer dall'indice 6W (3DSearch federato): Is Latest Revision, Lock e Locked By,
     // tipo (assieme o parte) e icona di tipo. Sola lettura; senza risposta le colonne restano vuote.
-    async info(id) {
-      const response = await searchRequest(waf, searchBase, service.platformId, {
-        label: "approval", locale: "en", query: "physicalid:" + id, nresults: 1, start: "0",
-        select_predicate: ["ds6w:label", "physicalid", "ds6w:isLastRevision", "ds6w:reserved", "ds6w:reservedBy", "ds6w:kind", "ds6w:type"],
-        select_file: ["icon"], order_by: "desc", order_field: "relevance", source: ["3dspace"], tenant: service.platformId,
-        with_indexing_date: false, with_nls: false, with_synthesis: false
-      });
-      return searchInfo(response, id);
-    },
-    async nextStates(id, context) {
-      // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
-      const response = await request(lifecycle + "getNextStates", "POST", { data: [{ id }] }, context);
-      const data = Array.isArray(response.results) ? response.results : response.data;
-      const entry = data?.[0];
-      if (!Array.isArray(data) || data.length !== 1 || entry?.id?.toUpperCase() !== id ||
-          !Array.isArray(entry.nextStates) || !entry.nextStates.every(s => typeof s === "string"))
-        throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
-      rawStates.set(id, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
-      return entry.nextStates.map(technical);
-    },
+    info(id) { return searchBatch("", id); },
+    // Richieste dello stesso istante e con lo stesso Security Context unite in una chiamata (massimo 100 oggetti).
+    nextStates(id, context) { return nextBatch(context || "", id); },
     async write(id, value, stamp, context, extra) {
       const kind = known.get(id) || (await fetch(id, context)).kind;
-      const response = await request(item(id, kind), "PATCH", models[kind].patch(stamp, value, extra), context);
-      return member(response, id).cestamp;
+      // Con la maschera Details la risposta del PATCH contiene l'oggetto aggiornato: vale come verifica, senza GET.
+      const response = await request(item(id, kind) + "?$mask=" + models[kind].mask, "PATCH", models[kind].patch(stamp, value, extra), context);
+      const m = member(response, id);
+      let updated;
+      try { updated = toItem(id, kind, m); } catch (e) { updated = undefined; }
+      return { stamp: m.cestamp, item: updated };
     },
     async promote(id, nextState, context) {
       // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
       const raw = rawStates.get(id)?.[nextState] || nextState;
-      await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] }, context);
+      const response = await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] }, context);
+      // Stato raggiunto secondo la risposta (results[] o data[] con maturityState), se presente.
+      const list = Array.isArray(response?.results) ? response.results : response?.data;
+      const entry = Array.isArray(list) ? list.find(e => typeof e?.id === "string" && e.id.toUpperCase() === id) : undefined;
+      return typeof entry?.maturityState === "string" ? technical(entry.maturityState) : undefined;
     }
   };
 }
@@ -859,7 +928,7 @@ function dragContent(items, env) {
 }
 
 // Esegue worker su ogni elemento con al massimo limit chiamate in corso.
-const parallel = 6;
+const parallel = 6, loadParallel = 20;
 function inPool(items, limit, worker) {
   let next = 0;
   const lane = () => next < items.length ? Promise.resolve(worker(items[next++])).then(lane) : Promise.resolve();
@@ -1003,7 +1072,7 @@ function mount(host, platform) {
   async function contextChanged() {
     if (!me || platform.uwa.getValue("approvalContext") === contextId) return false;
     chooseContext();
-    await inPool(rows.filter(row => !row.error && !needsReview(row)), parallel, inspect);
+    await inPool(rows.filter(row => !row.error && !needsReview(row)), loadParallel, inspect);
     record({ event: "CONTEXT", context: contextId });
     return true;
   }
@@ -1346,7 +1415,7 @@ function mount(host, platform) {
       else { api.hint?.(ref.id, ref.kind); fresh.push(row); }
     }
     // Lettura delle righe nuove in parallelo.
-    await inPool(fresh, parallel, inspect);
+    await inPool(fresh, loadParallel, inspect);
     if (duplicates) notify(t("Oggetti già presenti ignorati · {0}", duplicates));
   }
   // Icone della barra e glifi della griglia presi dalle risorse 3DSpace di Content Explorer.
@@ -1410,7 +1479,7 @@ function mount(host, platform) {
       if (!rows.length) return initialize();
       setDry(savedDry());
       if (!local && await contextChanged()) return;
-      await inPool(rows.filter(row => !row.error && !needsReview(row)), parallel, inspect);
+      await inPool(rows.filter(row => !row.error && !needsReview(row)), loadParallel, inspect);
       if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
     });
   }
