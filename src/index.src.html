@@ -9,14 +9,14 @@
 <meta name="autoRefresh" content="0" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style type="text/css">/*<![CDATA[*/
-body { margin:0 }
+html,body { height:100%;margin:0 }
 /* Stile allineato ai widget nativi 3DEXPERIENCE (ENOVIA Content Explorer, WebUX DataGridView):
    Arial 12px, testo #3d3d3d, intestazioni #f1f1f1 alte 38px, righe da 36px, separatori grigi,
    badge di maturità arrotondati con i colori della piattaforma. */
 .mw { --ds-steel:#005686;--ds-blue:#368ec4;--ds-cyan:#007da3;--ds-text:#3d3d3d;--ds-gray:#77797c;
   --ds-section:#f4f5f6;--ds-header:#f1f1f1;--ds-outline:#e2e4e3;--ds-outline-dark:#d1d4d4;
   --ds-field:#b4b6ba;--ds-green:#57b847;--ds-dark-green:#477738;--ds-error:#ea4f37;--ds-orange:#e87b00;--ds-yellow:#ffce00 }
-.mw { background:white;color:var(--ds-text);font:12px/18px Arial,sans-serif;min-height:100%;display:flex;flex-direction:column }
+.mw { background:white;color:var(--ds-text);font:12px/18px Arial,sans-serif;height:100%;display:flex;flex-direction:column }
 .mw * { box-sizing:border-box }
 .mw [hidden] { display:none!important }
 .mw .ico { display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1 }
@@ -45,38 +45,36 @@ body { margin:0 }
 .mw input { width:14px;height:14px;accent-color:var(--ds-blue);vertical-align:middle;margin:0 }
 .mw label { display:flex;align-items:center;gap:6px }
 .mw .sep { width:1px;height:22px;background:var(--ds-outline-dark);margin:0 4px }
-.mw .drop { border:1px dashed var(--ds-field);border-radius:4px;margin:8px;display:flex;align-items:center;justify-content:center;padding:10px;gap:10px;color:var(--ds-gray) }
-.mw .drop strong { color:var(--ds-text);font-weight:normal }
-.mw .over { background:#e6f1f8;border:1px solid var(--ds-blue);color:var(--ds-blue) }
 .mw .confirm,.mw .alert { padding:8px 12px;border-bottom:1px solid var(--ds-outline-dark);overflow-wrap:anywhere }
 .mw .confirm { background:#fff8db;border-left:4px solid var(--ds-yellow) }
 .mw .alert { background:#fdecea;border-left:4px solid var(--ds-error);color:#b03018 }
-.mw .scroll { overflow:auto;flex:1 1 auto;max-height:70vh }
-/* Griglia */
-.mw table { width:100%;min-width:1000px;text-align:left;border-spacing:0;table-layout:fixed }
-.mw th,.mw td { border-right:1px solid var(--ds-outline-dark);padding:0 7px;overflow:hidden;text-overflow:ellipsis }
-.mw th { background:var(--ds-header);color:var(--ds-text);font:400 12px/18px Arial,sans-serif;height:38px;white-space:nowrap;
-  border-bottom:1px solid var(--ds-field);position:sticky;top:0;z-index:1 }
-.mw td { height:36px;line-height:18px;border-bottom:1px solid var(--ds-outline);padding-top:4px;padding-bottom:4px }
-.mw th:first-child,.mw td:first-child { width:34px;text-align:center;padding:0 }
-.mw th:nth-child(2) { width:84px }
-.mw td:nth-child(2) { padding:0 7px }
-.mw th:nth-child(3) { width:21% }
-.mw th:nth-child(4) { width:84px }
-.mw th:nth-child(5) { width:10% }
-.mw th:nth-child(6) { width:12% }
-.mw th:nth-child(7) { width:104px }
-.mw th:nth-child(8) { width:136px }
-.mw th:nth-child(9) { width:13% }
+/* Tutta la griglia è area di rilascio, come in Content Explorer: bordo blu, contenuto sbiadito, "+ Aggiungi" al centro. */
+.mw .grid { position:relative;flex:1 1 auto;min-height:200px;display:flex;flex-direction:column;border:1px solid transparent }
+.mw .scroll { overflow:auto;flex:1 1 auto;min-height:0 }
+.mw .overlay { display:none;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;flex-direction:column;
+  background:rgb(255 255 255 / 75%);color:var(--ds-blue);font:16px/20px Arial,sans-serif;pointer-events:none }
+.mw .overlay b { font:300 54px/44px Arial,sans-serif }
+.mw .grid.over { border-color:var(--ds-blue) }
+.mw .grid.over .overlay { display:flex }
+/* Griglia: righe da 39px (36 + bordi) come in Content Explorer, testo su una riga centrato in altezza. */
+.mw table { min-width:100%;text-align:left;border-spacing:0;table-layout:fixed }
+.mw th,.mw td { border-right:1px solid var(--ds-outline-dark);padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle }
+.mw th { background:var(--ds-header);color:var(--ds-text);font:400 12px/18px Arial,sans-serif;height:38px;text-align:center;
+  border-bottom:1px solid var(--ds-field);position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
+.mw th.fixed { cursor:default }
+.mw th:hover:not(.fixed) { background:var(--ds-outline) }
+.mw th .arrow { color:var(--ds-gray);margin-left:4px;font-size:10px }
+.mw th .grip { position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2 }
+.mw td { height:39px;line-height:36px;border-bottom:1px solid var(--ds-outline);padding-top:0;padding-bottom:0 }
+.mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
 .mw tbody tr:hover { background:var(--ds-section) }
 .mw tbody tr.selected { background:#d5e8f2 }
 .mw tbody tr[draggable="true"] { cursor:grab }
-.mw td select { height:26px;padding:0 4px;width:100% }
-.mw .thumb { display:block;width:48px;height:36px;object-fit:contain;margin:auto }
-.mw .title { display:flex;align-items:center;gap:6px;min-width:0 }
+.mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
+.mw .title { display:flex;align-items:center;gap:6px;min-width:0;height:36px }
 .mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:var(--ds-gray) }
 .mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
-.mw td small { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.mw td .detail { color:var(--ds-gray);margin-left:6px }
 /* Badge di maturità WebUX: 20px, raggio 4px, colori di Content Explorer. */
 .mw .badge { display:inline-block;height:20px;font:12px/20px Arial,sans-serif;padding:0 6px;border-radius:4px;white-space:nowrap;color:white;background:var(--ds-cyan) }
 .mw .badge.PRIVATE { background:var(--ds-outline-dark);color:var(--ds-text) }
@@ -89,16 +87,16 @@ body { margin:0 }
 .mw .info { color:var(--ds-steel) }
 .mw .log { padding:8px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline-dark) }
 .mw .log textarea { display:block;width:100%;height:145px;margin:6px 0;font:11px/15px Consolas,monospace;border:1px solid var(--ds-field);border-radius:4px }
-.mw .empty { color:var(--ds-gray);text-align:center;padding:28px 8px }
+.mw .empty { color:var(--ds-gray);text-align:center;padding:40px 8px;display:flex;flex-direction:column;align-items:center;gap:6px }
+.mw .empty strong { color:var(--ds-text);font-weight:normal }
 .mw footer { margin-top:auto;border-top:1px solid var(--ds-outline-dark);background:var(--ds-header);min-height:28px;color:var(--ds-gray);font-size:11px }
 .mw .demo { color:var(--ds-text);background:var(--ds-yellow);border-radius:4px;font:11px/18px Arial,sans-serif;padding:0 6px }
 .mw .value { white-space:pre-wrap }
 @media(max-width:610px) {
-  .mw .drop { margin:6px;padding:8px }
   .mw .bar .run { flex:1 1 100% }
 }
 @media(min-width:1200px) {
-  .mw.local { margin:28px auto;max-width:1240px;min-height:0;border:1px solid var(--ds-outline-dark) }
+  .mw.local { margin:28px auto;max-width:1240px;height:auto;border:1px solid var(--ds-outline-dark) }
 }
 /*]]>*/</style>
 <script type="text/javascript">
@@ -179,12 +177,10 @@ const english = {
   "Seleziona tutto": "Select all", "Chiudi": "Close", "Annulla": "Cancel", "Conferma cambio di stato": "Confirm state change",
   "Trascina qui Physical Product o Drawing": "Drop Physical Products or Drawings here",
   "3DSearch, Bookmark Editor o ENOVIA Content Explorer": "3DSearch, Bookmark Editor or ENOVIA Content Explorer",
-  "Anteprima con cinque Physical Product e un Drawing di esempio": "Preview with five sample Physical Products and one Drawing",
-  "Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.": "Simulates promote and demote, a refusal with rollback and a Drawing in OBSOLETE. No access to 3DSpace.",
   "DEMO LOCALE": "LOCAL DEMO",
   "Seleziona tutti gli oggetti disponibili": "Select all available objects",
   "Oggetti e MaturityWatermark": "Objects and MaturityWatermark",
-  "Miniatura": "Thumbnail", "Titolo": "Title", "Revisione": "Revision", "Space": "Space",
+  "Aggiungi": "Add", "Titolo": "Title", "Revisione": "Revision", "Space": "Space",
   "Ruolo per l’operazione": "Role for the operation", "Stato di maturità": "Maturity state", "Destinazione": "Target",
   "Watermark": "Watermark", "Esito": "Outcome", "Nessun oggetto caricato": "No objects loaded",
   "Esegui Dry Run": "Run Dry Run", "Simula cambio di stato": "Simulate state change", "Cambia stato": "Change state",
@@ -726,27 +722,22 @@ function mount(host, platform) {
       <textarea readonly="readonly" aria-label="${t("Log JSON")}"></textarea>
       <button class="selectLog">${t("Seleziona tutto")}</button> <button class="closeLog">${t("Chiudi")}</button>
     </div>
-    <div class="drop">${icon("drop", 22)}<div><strong>${t("Trascina qui Physical Product o Drawing")}</strong>
-      <div class="hint">${t("3DSearch, Bookmark Editor o ENOVIA Content Explorer")}</div></div>
-    </div>
     <div class="confirm" hidden="hidden"><strong></strong>
       <button class="right cancel">${t("Annulla")}</button><button class="primary accept">${t("Conferma cambio di stato")}</button>
     </div>
     <div class="alert" role="alert" hidden="hidden"></div>
-    <div class="scroll"><table aria-label="${t("Oggetti e MaturityWatermark")}">
-      <thead><tr><th><input class="all" type="checkbox" aria-label="${t("Seleziona tutti gli oggetti disponibili")}" /></th>
-        <th>${t("Miniatura")}</th><th>${t("Titolo")}</th><th>${t("Revisione")}</th><th>${t("Space")}</th>
-        <th>${t("Ruolo per l’operazione")}</th><th>${t("Stato di maturità")}</th><th>${t("Destinazione")}</th>
-        <th>${t("Watermark")}</th><th>${t("Esito")}</th>
-      </tr></thead><tbody></tbody></table>
-      <div class="empty">${t("Nessun oggetto caricato")}</div>
+    <div class="grid"><div class="scroll"><table aria-label="${t("Oggetti e MaturityWatermark")}">
+      <colgroup></colgroup><thead><tr></tr></thead><tbody></tbody></table>
+      <div class="empty">${icon("drop", 30)}<strong>${t("Trascina qui Physical Product o Drawing")}</strong>
+        <span class="hint">${t("3DSearch, Bookmark Editor o ENOVIA Content Explorer")}</span></div>
+      </div><div class="overlay" aria-hidden="true"><b>+</b>${t("Aggiungi")}</div>
     </div>
     <footer role="status"><span class="summary"></span><span class="right hint"></span></footer>`;
   host.appendChild(app);
   resolveIcons(app);
   const find = selector => app.querySelector(selector);
   const dry = find(".dry"), run = find(".run");
-  const all = find(".all"), drop = find(".drop"), refresh = find(".refresh"), clear = find(".clear");
+  const grid = find(".grid"), refresh = find(".refresh"), clear = find(".clear");
   const confirm = find(".confirm"), alert = find(".alert"), tbody = find("tbody");
   const rows = [], events = [];
   // Piattaforma e contesto correnti: mostrati nelle opzioni del widget, non nel corpo.
@@ -776,6 +767,77 @@ function mount(host, platform) {
       uwa.setValue(name, value);
     } catch (e) { /* opzioni non disponibili: il contesto resta nel log e nei tooltip */ }
   }
+  // Colonne: larghezza ridimensionabile trascinando il bordo dell'intestazione, ordinamento con un clic.
+  const statusText = r => t(statuses[r.status][0]);
+  const columns = [
+    { key: "select", width: 34, fixed: true },
+    { key: "title", label: "Titolo", width: 210, sort: r => r.plan?.title || r.title },
+    { key: "revision", label: "Revisione", width: 80, sort: r => r.plan?.revision || "" },
+    { key: "space", label: "Space", width: 120, sort: r => r.plan?.space || "" },
+    { key: "role", label: "Ruolo per l’operazione", width: 150, sort: r => r.plan?.access?.label || "" },
+    { key: "state", label: "Stato di maturità", width: 125, sort: r => states.indexOf(r.observed?.state || r.plan?.state) },
+    { key: "target", label: "Destinazione", width: 150, sort: r => states.indexOf(r.plan?.target) },
+    { key: "watermark", label: "Watermark", width: 170, sort: r => r.plan ? r.plan.watermark + " " + watermarkFor(r.plan.target) : "" },
+    { key: "outcome", label: "Esito", width: 240, sort: statusText }
+  ];
+  const sorting = { key: "", up: true };
+  try {
+    const saved = JSON.parse((local ? window.localStorage.getItem("approval.columns") : platform.uwa.getValue("columns")) || "{}");
+    for (const c of columns) if (saved[c.key] >= 40 && saved[c.key] <= 900) c.width = saved[c.key];
+  } catch (e) { /* larghezze predefinite */ }
+  function saveWidths() {
+    const value = JSON.stringify(Object.fromEntries(columns.map(c => [c.key, c.width])));
+    try { if (local) window.localStorage.setItem("approval.columns", value); else platform.uwa.setValue("columns", value); }
+    catch (e) { /* larghezze non salvabili */ }
+  }
+  const table = find("table"), colgroup = find("colgroup"), headRow = find("thead tr");
+  function applyWidths() {
+    columns.forEach((c, i) => { colgroup.children[i].style.width = c.width + "px"; });
+    table.style.width = columns.reduce((sum, c) => sum + c.width, 0) + "px";
+  }
+  const all = document.createElement("input");
+  all.type = "checkbox";
+  all.setAttribute("aria-label", t("Seleziona tutti gli oggetti disponibili"));
+  for (const c of columns) {
+    colgroup.append(document.createElement("col"));
+    const th = document.createElement("th");
+    if (c.fixed) { th.className = "fixed"; th.append(all); headRow.append(th); continue; }
+    th.title = t(c.label);
+    th.append(element("span", t(c.label)), element("span", "", "arrow"));
+    th.onclick = () => {
+      sorting.up = sorting.key === c.key ? !sorting.up : true;
+      sorting.key = c.key;
+      render();
+    };
+    const grip = element("span", "", "grip");
+    grip.onclick = event => event.stopPropagation();
+    grip.onmousedown = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const startX = event.clientX, startWidth = c.width;
+      const move = e => { c.width = Math.max(40, Math.min(900, startWidth + e.clientX - startX)); applyWidths(); };
+      const up = () => {
+        document.removeEventListener("mousemove", move);
+        document.removeEventListener("mouseup", up);
+        saveWidths();
+      };
+      document.addEventListener("mousemove", move);
+      document.addEventListener("mouseup", up);
+    };
+    th.append(grip);
+    headRow.append(th);
+  }
+  applyWidths();
+  function ordered() {
+    const column = columns.find(c => c.key === sorting.key);
+    if (!column) return rows.slice();
+    const sign = sorting.up ? 1 : -1;
+    return rows.map((r, i) => ({ r, i, v: column.sort(r) })).sort((a, b) => {
+      const order = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v :
+        String(a.v).localeCompare(String(b.v), language, { numeric: true, sensitivity: "base" });
+      return order * sign || a.i - b.i;
+    }).map(x => x.r);
+  }
   dry.checked = savedDry();
   function notify(text = "") { alert.textContent = text; alert.hidden = !text; }
   function record(data) {
@@ -792,23 +854,20 @@ function mount(host, platform) {
   function valueText(value) {
     return element("span", value === "" ? t("«vuoto»") : value ?? "—", value === "" ? "hint" : "value");
   }
-  // Icone di tipo e miniature delle risorse 3DSpace usate da Content Explorer; SVG nella demo o se mancano.
+  // Icone di tipo delle risorse 3DSpace usate da Content Explorer; SVG nella demo o se mancano.
   const typeFiles = { product: "I_VPMNavProduct", drawing: "I_VPMNavDrawing" };
-  function picture(kind, large) {
+  function picture(kind) {
     const name = kind === "drawing" ? "drawing" : "product";
     const fallback = () => {
       const span = document.createElement("span");
-      span.innerHTML = icon(name, large ? 30 : 20);
-      const node = span.firstChild;
-      if (large) node.classList.add("thumb");
+      span.innerHTML = icon(name, 20);
       resolveIcons(span);
-      return node;
+      return span.firstChild;
     };
     if (!iconBase) return fallback();
     const img = document.createElement("img");
     img.alt = "";
-    img.className = large ? "thumb" : "";
-    img.src = iconBase + (large ? "large/" + typeFiles[name] + "108x144.png" : "small/" + typeFiles[name] + ".png");
+    img.src = iconBase + "small/" + typeFiles[name] + ".png";
     img.onerror = () => { if (img.parentNode) img.parentNode.replaceChild(fallback(), img); };
     return img;
   }
@@ -846,6 +905,11 @@ function mount(host, platform) {
     resolveIcons(run);
     find(".export").disabled = !events.length;
     find(".empty").hidden = !!rows.length;
+    columns.forEach((c, i) => {
+      const arrow = headRow.children[i].querySelector(".arrow");
+      if (arrow) arrow.textContent = sorting.key === c.key ? (sorting.up ? "▲" : "▼") : "";
+      if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? (sorting.up ? "ascending" : "descending") : "none");
+    });
     find(".count").textContent = t("{0} selezionati su {1}", count, rows.length);
     confirm.hidden = !confirming;
     const roles = new Map();
@@ -855,7 +919,7 @@ function mount(host, platform) {
     find("footer .hint").textContent = t(dry.checked ? "Dry Run · Nessuna scrittura" :
       local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
     tbody.replaceChildren();
-    for (const r of rows) {
+    for (const r of ordered()) {
       const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
       const cb = document.createElement("input");
       cb.type = "checkbox";
@@ -866,18 +930,18 @@ function mount(host, platform) {
       if (cb.checked) tr.className = "selected";
       tr.insertCell().append(cb);
       const kind = p?.kind || r.kind;
-      tr.insertCell().append(picture(kind, true));
       const title = tr.insertCell(), name = element("div", "", "title");
-      name.append(picture(kind, false), element("span", p?.title || r.title));
+      name.append(picture(kind), element("span", p?.title || r.title));
       title.append(name);
       title.title = (p?.title || r.title) + "\n" + (kinds[kind]?.label || "") + " · " + r.id;
       tr.insertCell().textContent = p?.revision || "—";
-      tr.insertCell().textContent = p?.space || "—";
+      const space = tr.insertCell();
+      space.textContent = space.title = p?.space || "—";
       const role = tr.insertCell(), access = p?.access;
       if (access) {
-        role.append(element("span", access.label, access.role === ownerRole ? "warn" : ""));
+        role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
         role.title = access.required + (access.context ? " · " + access.context : "");
-        if (access.error) { role.append(element("small", access.error, "error")); role.title += "\n" + access.error; }
+        if (access.error) { role.append(element("span", access.error, "detail")); role.title += "\n" + access.error; }
       } else role.textContent = "—";
       const state = r.observed?.state || p?.state, badge = state && element("span", stateLabel(state), "badge " + state);
       if (badge) badge.title = state;
@@ -912,9 +976,11 @@ function mount(host, platform) {
       } else mark.textContent = "—";
       const [label, css] = statuses[r.status], outcome = tr.insertCell();
       outcome.append(element("span", t(label), css));
-      if (r.detail) { outcome.append(element("small", r.detail)); outcome.title = r.detail; }
+      const notes = [r.detail];
       if (needsReview(r) && r.observed)
-        outcome.append(element("small", t("Ultima lettura") + " · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || t("«vuoto»"))));
+        notes.push(t("Ultima lettura") + " · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || t("«vuoto»")));
+      const note = notes.filter(Boolean).join(" · ");
+      if (note) { outcome.append(element("span", note, "detail")); outcome.title = t(label) + "\n" + note; }
       if (p && !locked) draggable(tr, r);
       tbody.append(tr);
       totals.set(t(label), 1 + (totals.get(t(label)) || 0));
@@ -1041,17 +1107,15 @@ function mount(host, platform) {
   };
   if (local) {
     find(".demo").hidden = false;
-    drop.querySelector("strong").textContent = t("Anteprima con cinque Physical Product e un Drawing di esempio");
-    drop.querySelector(".hint").textContent = t("Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.");
     refresh.title = t("Riavvia demo");
     refresh.setAttribute("aria-label", t("Riavvia demo"));
     refresh.onclick = () => task(async () => { rows.length = 0; dry.checked = savedDry(); await initialize(); });
   } else {
-    platform.dnd.droppable(drop, {
-      enter() { drop.classList.add("over"); },
-      leave() { drop.classList.remove("over"); },
+    platform.dnd.droppable(grid, {
+      enter() { grid.classList.add("over"); },
+      leave() { grid.classList.remove("over"); },
       drop(raw) {
-        drop.classList.remove("over");
+        grid.classList.remove("over");
         if (busy || confirming) return notify(t("Completa l’operazione corrente, poi ripeti il trascinamento."));
         if (!api) return notify(t("Credenziali non ancora disponibili. Attendi o premi Aggiorna."));
         task(() => load(parseDrop(raw, platformId)));
