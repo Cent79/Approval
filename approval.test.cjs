@@ -8,11 +8,13 @@ const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
 const mod = {};
 new Function("module", script)(mod);
-const { execute, preview, demo, parseDrop, contexts, cloud, discover, currentPlatform } = mod.exports;
+const { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform } = mod.exports;
 
 const id = "ABCDEF0123456789ABCDEF0123456789";
 const service = { platformId: "R123", url: "https://r123-eu1-space.3dexperience.3ds.com/enovia" };
-const context = "VPLMProjectAdministrator.Company.Team A";
+const leaderContext = "VPLMProjectLeader.Company.Team A", ownerContext = "VPLMProjectAdministrator.Company.Team A";
+const me = { preferred: { role: "VPLMProjectLeader", organization: "Company", space: "Team A" },
+  couples: new Set([leaderContext, ownerContext]) };
 
 test("3DXContent: valid items survive invalid IDs, other types and foreign tenants", () => {
   const item = { objectId: id.toLowerCase(), objectType: "VPMReference", envId: "R123", serviceId: "3DSpace" };
@@ -31,13 +33,17 @@ test("Compass service discovery, Get Me and untrusted host rejection", async () 
     o.onComplete([service]);
   } });
   assert.equal(services[0], service);
-  assert.deepEqual(await contexts({ authenticatedRequest(url, options) {
-    assert.match(url, /pno\/person\?current=true&select=collabspaces&tenant=R123/);
+  const found = await credentials({ authenticatedRequest(url, options) {
+    assert.match(url, /pno\/person\?current=true&select=preferredcredentials&select=collabspaces&tenant=R123/);
     const pair = { role: { name: "VPLMProjectAdministrator" }, organization: { name: "Company" } };
     const leader = { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" } };
-    options.onComplete({ collabspaces: [{ name: "Team A", couples: [pair, leader, pair] }] });
-  } }, service), [context]);
-  assert.throws(() => cloud({}, { ...service, url: service.url.replace(".com/", ".com.example/") }, context));
+    options.onComplete({ collabspaces: [{ name: "Team A", couples: [pair, leader, pair] }],
+      preferredcredentials: { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" }, collabspace: { name: "Team A" } } });
+  } }, service);
+  assert.deepEqual(found.preferred, me.preferred);
+  assert.deepEqual([...found.couples].sort(), [...me.couples].sort());
+  await assert.rejects(credentials({ authenticatedRequest(url, o) { o.onComplete({ collabspaces: [] }); } }, service), /preferite/);
+  assert.throws(() => cloud({}, { ...service, url: service.url.replace(".com/", ".com.example/") }, me));
 });
 
 function fixture(overrides = {}) {
@@ -171,6 +177,7 @@ test("no Promote after unverified PATCH or write denial in protected states", as
 function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityState: "In Work", nextStates: ["Released"] }] }) {
   const calls = [];
   const item = { id, title: "Test", type: "VPMReference", state: "In Work", revision: "B",
+    collabspace: "Team A", organization: "Company",
     cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "old" } };
   const waf = { authenticatedRequest(url, options) {
     const { method, headers, onComplete, onFailure } = options;
@@ -190,7 +197,7 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
     }
     onComplete({ member: [item] });
   } };
-  return { calls, item, api: cloud(waf, service, context) };
+  return { calls, item, api: cloud(waf, service, me) };
 }
 
 test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads", async () => {
@@ -202,9 +209,16 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
   const first = calls[0].endpoint;
   assert.equal(first.pathname, "/enovia/resources/v1/modeler/dseng/dseng:EngItem/" + id);
   assert.equal(first.searchParams.get("$mask"), "dsmveng:EngItemMask.Details");
+  // Lettura iniziale con il ruolo corrente, transizioni lette con il ruolo più ampio (Owner),
+  // operazione da IN_WORK eseguita con il ruolo corrente (Leader).
+  assert.equal(plan.access.context, leaderContext);
+  const contextOf = c => decodeURIComponent(c.headers.SecurityContext);
+  assert.equal(contextOf(calls.find(c => c.endpoint.pathname.endsWith("getNextStates"))), ownerContext);
+  for (const c of calls.filter(c => c.method === "PATCH" || c.endpoint.pathname.endsWith("changeState")))
+    assert.equal(contextOf(c), leaderContext);
   for (const { endpoint, method, headers } of calls) {
     assert.equal(endpoint.searchParams.get("tenant"), "R123");
-    assert.equal(headers.SecurityContext, encodeURIComponent(context));
+    assert.ok([leaderContext, ownerContext].includes(decodeURIComponent(headers.SecurityContext)));
     if (method !== "GET") assert.equal(headers.ENO_CSRF_TOKEN, "private-token");
     assert.equal(headers["Accept-Language"], "en");
   }
@@ -254,7 +268,7 @@ test("server reason from a rejected PATCH is shown, with a hint for unique attri
     options.onFailure({ status: 400 }, JSON.stringify({ status: 400,
       message: "Unique constraint violated.ATTRNAME: XP_VPMReference_Ext.MaturityWatermark | NEWATTRVALUE: FROZEN" }));
   } };
-  const api = cloud(waf, service, context);
+  const api = cloud(waf, service, me);
   await assert.rejects(api.write(id, "FROZEN", "1"), e => e.rejected === true && /HTTP 400/.test(e.message) && /univoco/.test(e.message));
 });
 
@@ -324,7 +338,7 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
     if (options.method === "PATCH") drawing.cestamp = "8";
     options.onComplete({ member: [drawing] });
   } };
-  const hinted = cloud(waf, service, context);
+  const hinted = cloud(waf, service, me);
   hinted.hint(id, "drawing");
   const read = await hinted.read(id);
   assert.equal(read.kind, "drawing");
@@ -335,17 +349,41 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
   assert.deepEqual(calls.at(-1).body, { cestamp: "7", "dsdrw:EnterpriseAttributes": { MaturityWatermark: "OBSOLETE" } });
 
   calls.length = 0;
-  const unknown = cloud(waf, service, context);
+  const unknown = cloud(waf, service, me);
   assert.equal((await unknown.read(id)).kind, "drawing");
   assert.deepEqual(calls.map(c => new URL(c.url).pathname.split("/").at(-2)), ["dseng:EngItem", "dsdrw:Drawing"]);
 });
 
-test("Owner only: other roles filtered out, non-owner context refused", async () => {
-  const leader = { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" } };
-  await assert.rejects(contexts({ authenticatedRequest(url, o) {
-    o.onComplete({ collabspaces: [{ name: "Team A", couples: [leader] }] });
-  } }, service), /Owner/);
-  assert.throws(() => cloud({}, service, "VPLMProjectLeader.Company.Team A"), /Owner/);
+test("minimum role: current role up to FROZEN, Owner when leaving RELEASED or OBSOLETE", () => {
+  const item = { state: "IN_WORK", space: "Team A", organization: "Company" };
+  for (const [state, target, role] of [["PRIVATE", "IN_WORK", "VPLMProjectLeader"], ["IN_WORK", "FROZEN", "VPLMProjectLeader"],
+    ["FROZEN", "RELEASED", "VPLMProjectLeader"], ["FROZEN", "IN_WORK", "VPLMProjectLeader"],
+    ["RELEASED", "OBSOLETE", "VPLMProjectAdministrator"], ["RELEASED", "FROZEN", "VPLMProjectAdministrator"],
+    ["OBSOLETE", "RELEASED", "VPLMProjectAdministrator"]]) {
+    const access = accessFor(me, { ...item, state }, target);
+    assert.equal(access.role, role, state + "→" + target);
+    assert.equal(access.context, role + ".Company.Team A");
+    assert.equal(access.error, undefined);
+  }
+  // Owner assente nello space dell'oggetto: operazione bloccata senza chiamate.
+  const noOwner = { ...me, couples: new Set([leaderContext, "VPLMProjectLeader.Company.Other"]) };
+  assert.match(accessFor(noOwner, { ...item, state: "RELEASED" }, "OBSOLETE").error, /Owner.*Team A/);
+  assert.match(accessFor(me, { ...item, space: "Other" }, "FROZEN").error, /Leader.*Other/);
+});
+
+test("operation runs entirely in the object's space with the required role", async () => {
+  const { api, calls, item } = mockService(0, { data: [{ id, nextStates: ["Obsolete", "Frozen"] }] });
+  item.state = "Released";
+  const plan = await preview(api, id);
+  assert.deepEqual(plan.options, ["OBSOLETE", "FROZEN"]);
+  assert.equal(plan.access.context, ownerContext);
+  calls.length = 0;
+  await execute(api, plan, true);
+  assert.ok(calls.length > 0);
+  for (const c of calls) assert.equal(decodeURIComponent(c.headers.SecurityContext), ownerContext);
+  const blocked = await execute(api, { ...plan, access: accessFor({ ...me, couples: new Set([leaderContext]) }, plan, "OBSOLETE") }, false);
+  assert.equal(blocked.status, "BLOCKED");
+  assert.match(blocked.detail, /Owner/);
 });
 
 test("current platform only", () => {
