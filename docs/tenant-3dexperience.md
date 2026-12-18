@@ -1,0 +1,81 @@
+# Conoscenza verificata sul tenant 3DEXPERIENCE
+
+I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `https://oi000670130-eu1-space.3dexperience.3ds.com/enovia`, nel dicembre 2026, con sole letture. Le credenziali preferite dell’utente di prova sono VPLMProjectAdministrator (Owner) · Company Name · Design. Per le prove di lettura si possono usare il Drawing BL002-2 (id `2486AD87377F2B006B11FB0600003745`, riservato da Davide) e il prodotto BL002 (3DPart, riservato).
+
+## Caricamento del widget (Additional App)
+
+- **Rhino 1.7R3 ed ES3.** 3DDashboard compila lo script lato server con Rhino 1.7R3. Qualsiasi sintassi oltre ES3 produce `WidgetCompilerException: Compilation produced N syntax errors` e il messaggio *This Web App cannot be loaded right now*. Si è visto anche con getter/setter negli object literal. Per questo esistono `build.cjs` e il test ES3.
+- **Niente `<widget:preferences>` dichiarato nell’XML.** La dichiarazione impediva il caricamento (PR 5). Le preferenze si dichiarano a runtime con `widget.addPreference`.
+- **Cache.** La piattaforma serve a lungo la versione caricata in precedenza. Quando il proprietario segnala un problema già risolto, è quasi sempre la versione vecchia: chiedigli di ricaricare `index.html` nell’Additional App e di ricaricare il dashboard.
+- **`widget.lang`** dà la lingua di 3DEXPERIENCE. Il parametro `lang` dell’URL del frame è la riserva.
+
+## Contesto e ruoli
+
+- Get Me: `GET {space}/resources/modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces`. Restituisce `preferredcredentials.{role,organization,collabspace}.name` e `collabspaces[].couples[].{role,organization}.name`.
+- Il Security Context è `ruolo.organizzazione.space`, nell’header `SecurityContext` (codificato UTF-8). Il token CSRF si ottiene con `GET /resources/v1/application/CSRF` e va nell’header `ENO_CSRF_TOKEN`.
+- **Regola del ruolo minimo** (richiesta del proprietario, PR 8 e PR 13):
+  - in uscita da PRIVATE, IN_WORK e FROZEN, sia promote sia demote, basta il ruolo corrente, cioè il contesto scelto nelle opzioni;
+  - in uscita da RELEASED o OBSOLETE serve l’Owner (`VPLMProjectAdministrator`), perché solo l’Owner può modificare l’attributo in quegli stati;
+  - il ruolo si applica nello space dell’oggetto. Se l’utente non ha quel ruolo in quello space, la riga è bloccata con il motivo.
+- Le opzioni del widget elencano tutti i contesti impersonabili (`contexts`), non solo quelli Owner. Il predefinito sono le credenziali preferite.
+
+## Engineering (Physical Product)
+
+- `GET/PATCH {space}/resources/v1/modeler/dseng/dseng:EngItem/{id}?$mask=dsmveng:EngItemMask.Details`.
+- L’attributo si trova in `member[].dseno:EnterpriseAttributes.MaturityWatermark`, e il PATCH richiede `cestamp`.
+- La prenotazione è nella chiave **`reservedby`**, tutta minuscola, e contiene il login, non il nome. Il codice accetta anche `reservedBy`.
+- `modified` ha il formato `12/18/2026 9:18:30 PM`.
+
+## Drawing
+
+- `GET/PATCH {space}/resources/v1/modeler/dsdrw/dsdrw:Drawing/{id}?$mask=dsmvdrw:DrawingMask.Details`.
+- **La chiave reale è `dsdrw:EnterpriseAttributes`**, mentre l’OpenAPI indica `dsdrw:DrawingEnterpriseAttributes`. Il PATCH invia `{ cestamp, "dsdrw:EnterpriseAttributes": { MaturityWatermark } }`.
+- Chiavi restituite: name, title, description, id, type, modified, created, revision, state, owner, organization, collabspace, dsdrw:EnterpriseAttributes, cestamp. **Non c’è alcun campo di prenotazione**: Lock va letto dall’indice 6W.
+- getNextStates su un Drawing IN_WORK con ruolo Owner restituisce `data[]` con PRIVATE, FROZEN e RELEASED, quindi anche il demote.
+
+## Lifecycle (dslc)
+
+- `POST {space}/resources/v1/modeler/dslc/maturity/getNextStates` con corpo `{ "data": [{ "id": "…" }] }`. La risposta ha `results[]` o `data[]`, con `nextStates` come array di stringhe.
+- `POST {space}/resources/v1/modeler/dslc/maturity/changeState` con corpo `{ "data": [{ "id": "…", "nextState": "RELEASED" }] }`. Lo stesso servizio fa promote e demote.
+- Si invia sempre `Accept-Language: en`, perché `state` è tradotto secondo la lingua.
+- Non si invia `DS-Change-Authoring-Context`: gli oggetti sotto Change Control verranno rifiutati.
+- L’attributo `MaturityWatermark` deve essere **non univoco**, altrimenti il server risponde HTTP 400 `Unique constraint violated`.
+
+## Indice 6W (ricerca federata): Lock, Is Latest Revision, tipo
+
+Content Explorer legge queste colonne dall’indice, non da dseng/dsdrw. Il widget fa lo stesso.
+
+- URL: `POST https://<tenant>-eu1-fedsearch.3dexperience.3ds.com/federated/search?tenant=<id>`. Il widget lo deriva dall’host di 3DSpace (`-space.` → `-fedsearch.`, `/enovia` → `/federated`), perché `i3DXCompassServices.getServiceUrl` si bloccava. L’host viene validato: https e `.3dexperience.3ds.com`.
+- Corpo: `{ label, locale: "en", query: "physicalid:<id>", select_predicate: [...], select_file: ["icon"], nresults, start: "0", order_by, order_field: "relevance", source: ["3dspace"], tenant, with_indexing_date, with_nls, with_synthesis }`. **Non serve SecurityContext.**
+- Gli attributi tornano con il percorso completo:
+  - `when/ds6w:isLastRevision=true`
+  - `what/ds6w:status/ds6w:reserved=TRUE`
+  - `who/ds6w:responsible/ds6w:reservedBy=<Nome Cognome>`
+  - `what/ds6w:kind=3DPart`
+  - `type_icon_url=…/I_3DPart.png`
+  - `resourceid`
+
+  `searchInfo` li riconosce per suffisso.
+- Se l’indice non risponde, le colonne restano vuote e Lock usa `reservedby` di dseng.
+
+## 6WTags (`DS/TagNavigatorProxy`)
+
+- Il proxy si crea con `createProxy({ widgetId, filteringMode: "WithFilteringServices" })`. Seguono `setSubjectsTags`, `unsetTags`, `activate`, l’evento `onFilterSubjectsChange` (con `allfilters` e `filteredSubjectList`) e soggetti `pid://<physical id>`.
+- Predicati accettati: `ds6w:what/ds6w:type` e `ds6w:what/ds6w:status`.
+- **`ds6w:who/ds6w:project` viene rifiutato** con *Fail to create a predicate with invalid arg. Id is 'ds6w:who/ds6w:project'*. Per lo space si usa la categoria personalizzata `ds6w:who/` + t("Spazio collaborativo"). Anche Destinazione, Ruolo ed Esito sono categorie personalizzate.
+
+## Drag & drop
+
+- **In ingresso:** `DataDragAndDrop.droppable` su tutta la griglia, con protocollo 3DXContent, `data.items[]` contenente `objectId`, `objectType`, `envId`, `serviceId`, `displayName`.
+- **In uscita:** `DataDragAndDrop.draggable` su ogni riga. `dragContent` produce lo stesso formato, con `objectType` `VPMReference` o `Drawing` e `contextId`. Se la riga trascinata è selezionata, si trascinano tutte le righe selezionate.
+
+## Risorse grafiche di 3DSpace usate dal widget
+
+Vedi `docs/stile-content-explorer.md`. Il CSS dei glifi è `{space}/webapps/Core/wux-3ds-fonticons.css`, con il font DSFontIcon. Non è verificato che il font si carichi dentro l’iframe del widget (può darsi che un font cross-origin venga bloccato). Per questo ci sono SVG di riserva per spunta, chiave e lucchetto.
+
+## Da verificare ancora sul tenant
+
+- Il cambio di contesto dalle opzioni (`endEdit`) che rilegge le righe.
+- Se 3DDashboard rispetta `readonly`/`disabled` sulla preferenza Piattaforma.
+- Se si caricano il font WebUX e le icone della barra di Content Explorer.
+- Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente.
