@@ -22,7 +22,8 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 ## Engineering (Physical Product)
 
 - `GET/PATCH {space}/resources/v1/modeler/dseng/dseng:EngItem/{id}?$mask=dsmveng:EngItemMask.Details`.
-- L’attributo si trova in `member[].dseno:EnterpriseAttributes.MaturityWatermark`, e il PATCH richiede `cestamp`.
+- L’attributo si trova in `member[].dseno:EnterpriseAttributes.MaturityWatermark`, e il PATCH richiede `cestamp`. Il PATCH accetta `$mask` (OpenAPI): il widget chiede `dsmveng:EngItemMask.Details` (Drawing: `dsmvdrw:DrawingMask.Details`) e usa l’oggetto restituito come verifica; se la risposta non contiene gli attributi rilegge con GET. Da verificare sul tenant che la risposta li contenga.
+- Esistono anche `dseng:EngItem/bulkupdate` (fino a 50 oggetti) e `bulkfetch` (fino a 1000, ma dall’indice); per i Drawing `dsdrw:Drawing/getItems`. Non usati per ora.
 - **Storico dei rilasci** (verificato il 18/12/2026 sul prodotto BL002): in `dseno:EnterpriseAttributes` ci sono `Revision01..03`, `Approver01..03`, `ApprovedDate01..03`, tutti stringhe (vuote se non valorizzate). Le date tornano nel formato `12/22/2026 6:15:47 PM`. Il Drawing BL002-2 espone solo `MaturityWatermark`. **Non ancora verificato:** che il PATCH accetti la data in quel formato (il widget la scrive in UTC) e il fuso con cui il server la restituisce.
 - Get Me accetta `select=firstname&select=lastname`: il widget usa nome e cognome per `Approver01` (riserva: `name`, il login).
 - La prenotazione è nella chiave **`reservedby`**, tutta minuscola, e contiene il login, non il nome. Il codice accetta anche `reservedBy`.
@@ -39,6 +40,9 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 
 - `POST {space}/resources/v1/modeler/dslc/maturity/getNextStates` con corpo `{ "data": [{ "id": "…" }] }`. La risposta ha `results[]` o `data[]`, con `nextStates` come array di stringhe.
 - `POST {space}/resources/v1/modeler/dslc/maturity/changeState` con corpo `{ "data": [{ "id": "…", "nextState": "RELEASED" }] }`. Lo stesso servizio fa promote e demote.
+- **Batch verificato il 18/12/2026** (sola lettura): getNextStates con due oggetti in `data[]` risponde `data[]` con un elemento per oggetto (`id`, `nextStates`, `maturityState`, `policy`). Con un id inesistente nella lista **l’intera chiamata è rifiutata** (HTTP 404 `LCERROR404000`), quindi il widget ripiega su chiamate singole. changeState in batch **non** è usato: probabile comportamento tutto-o-niente, da provare su oggetti sacrificabili.
+- **Collaudo del proprietario il 18/12/2026:** la versione con letture in batch e verifica dalle risposte (PR 16) funziona sul tenant di staging ed è decisamente più veloce. Non è stato ancora controllato nel log se la verifica viene dalle risposte (`source: "PATCH"` / `"changeState"`) o dalle riletture.
+- La risposta di changeState dovrebbe contenere `results[]` con `maturityState` (specifiche dslc); se manca, il widget rilegge l’oggetto. Da verificare sul tenant.
 - Si invia sempre `Accept-Language: en`, perché `state` è tradotto secondo la lingua.
 - Non si invia `DS-Change-Authoring-Context`: gli oggetti sotto Change Control verranno rifiutati.
 - L’attributo `MaturityWatermark` deve essere **non univoco**, altrimenti il server risponde HTTP 400 `Unique constraint violated`.
@@ -48,6 +52,7 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 Content Explorer legge queste colonne dall’indice, non da dseng/dsdrw. Il widget fa lo stesso.
 
 - URL: `POST https://<tenant>-eu1-fedsearch.3dexperience.3ds.com/federated/search?tenant=<id>`. Il widget lo deriva dall’host di 3DSpace (`-space.` → `-fedsearch.`, `/enovia` → `/federated`), perché `i3DXCompassServices.getServiceUrl` si bloccava. L’host viene validato: https e `.3dexperience.3ds.com`.
+- Più oggetti in una ricerca: `query: "physicalid:A OR physicalid:B"` (verificato il 18/12/2026, anche la forma `physicalid:(A OR B)`).
 - Corpo: `{ label, locale: "en", query: "physicalid:<id>", select_predicate: [...], select_file: ["icon"], nresults, start: "0", order_by, order_field: "relevance", source: ["3dspace"], tenant, with_indexing_date, with_nls, with_synthesis }`. **Non serve SecurityContext.**
 - Gli attributi tornano con il percorso completo:
   - `when/ds6w:isLastRevision=true`

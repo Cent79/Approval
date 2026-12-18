@@ -25,7 +25,11 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 6. **Integrazioni di piattaforma.**
    - `subjectTags(rows)` e `filteredIds(event)` gestiscono i 6WTags.
    - `dragContent(items, env)` crea il contenuto 3DXContent per trascinare le righe su altri widget.
-7. **Parallelismo.** `inPool(items, parallel, worker)` con `parallel = 6` per caricare, rileggere ed eseguire le righe. `transport` condivide una sola promessa CSRF tra le chiamate parallele. `preview` lancia indice 6W e getNextStates insieme.
+7. **Parallelismo e batch.**
+   - `inPool(items, limit, worker)`: caricamento e rilettura con `loadParallel = 20`, esecuzione con `parallel = 6`.
+   - `batcher(send, max, window)` dentro `cloud`: le richieste arrivate entro `window` ms con la stessa chiave partono insieme; se la chiamata multipla fallisce, ogni id viene richiesto da solo. Usato da `nextStates` (chiave = Security Context, massimo 100) e `info` (ricerca 6W con `OR`, massimo 50).
+   - `toItem(id, kind, m)` trasforma una risposta (GET o PATCH) nell’oggetto del widget. `write` restituisce `{ stamp, item }` e `promote` lo stato raggiunto secondo la risposta; `execute` li usa come verifica (`written`) e rilegge solo se mancano o in caso di errore.
+   - `transport` condivide una sola promessa CSRF tra le chiamate parallele. `preview` ed `execute` lanciano lettura e transizioni insieme.
 8. **UI: `mount(host, platform)`.** Costruisce la barra comandi, la griglia (colonne in `columns`, celle in una mappa `cells` aggiunte in ordine di colonna), l’ordinamento, il ridimensionamento, Trova/Cerca, i filtri di tipo, il proxy 6WTags, il drag & drop e le preferenze.
    - `preference(name, label, value, options)` dichiara una preferenza UWA a runtime, in sola lettura se ha meno di due opzioni.
    - `chooseContext()` e `contextChanged()` gestiscono il contesto scelto nelle opzioni (`approvalContext`).
