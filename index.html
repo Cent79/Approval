@@ -56,31 +56,35 @@ html,body { height:100%;margin:0 }
 .mw .overlay b { font:300 54px/44px Arial,sans-serif }
 .mw .grid.over { border-color:var(--ds-blue) }
 .mw .grid.over .overlay { display:flex }
-/* Griglia: righe da 39px (36 + bordi) come in Content Explorer, testo su una riga centrato in altezza. */
+/* Griglia: valori misurati sugli stili calcolati di ENOVIA Content Explorer (WebUX DataGridView).
+   Intestazione: 37px + bordo inferiore 1px #b4b6ba, sfondo #f1f1f1, separatori verticali #b4b6ba, testo 12px #3d3d3d, rientro 7px.
+   Righe: 38px + bordo inferiore 1px #e2e4e3 (39px), testo 12px/36px, rientro 7px, nessun separatore verticale,
+   righe alterne bianco / #f4f5f6, righe selezionate #d1d4d4. */
 .mw table { min-width:100%;text-align:left;border-spacing:0;table-layout:fixed }
-.mw th,.mw td { border-right:1px solid var(--ds-outline-dark);padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle }
-.mw th { background:var(--ds-header);color:var(--ds-text);font:400 12px/18px Arial,sans-serif;height:38px;text-align:center;
-  border-bottom:1px solid var(--ds-field);position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
+.mw th,.mw td { padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:#3d3d3d;font-size:12px }
+.mw th { background:#f1f1f1;font-weight:400;line-height:36px;height:38px;text-align:center;
+  border-right:1px solid #b4b6ba;border-bottom:1px solid #b4b6ba;position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
 .mw th.fixed { cursor:default }
-.mw th:hover:not(.fixed) { background:var(--ds-outline) }
-.mw th .arrow { color:var(--ds-gray);margin-left:4px;font-size:10px }
+.mw th .arrow { color:#77797c;margin-left:4px;font-size:9px }
 .mw th .grip { position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2 }
-.mw td { height:39px;line-height:36px;border-bottom:1px solid var(--ds-outline);padding-top:0;padding-bottom:0 }
+.mw td { height:39px;line-height:36px;border-bottom:1px solid #e2e4e3;background:white }
+.mw tbody tr:nth-child(even) td { background:#f4f5f6 }
+.mw tbody tr:hover td { background:#e2e4e3 }
+.mw tbody tr.selected td { background:#d1d4d4 }
 .mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
-.mw tbody tr:hover { background:var(--ds-section) }
-.mw tbody tr.selected { background:#d5e8f2 }
 .mw tbody tr[draggable="true"] { cursor:grab }
 .mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
-.mw .title { display:flex;align-items:center;gap:6px;min-width:0;height:36px }
-.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:var(--ds-gray) }
+.mw .title { display:flex;align-items:center;gap:7px;min-width:0;height:36px }
+.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:#77797c }
 .mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
-.mw td .detail { color:var(--ds-gray);margin-left:6px }
-/* Badge di maturità WebUX: 20px, raggio 4px, colori di Content Explorer. */
-.mw .badge { display:inline-block;height:20px;font:12px/20px Arial,sans-serif;padding:0 6px;border-radius:4px;white-space:nowrap;color:white;background:var(--ds-cyan) }
-.mw .badge.PRIVATE { background:var(--ds-outline-dark);color:var(--ds-text) }
+.mw td.link { color:#368ec4 }
+.mw td .detail { color:#77797c;margin-left:6px }
+/* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
+.mw .badge { display:inline-block;vertical-align:middle;height:20px;padding:1px 3px;font:400 12px/18px Arial,sans-serif;border-radius:4px;white-space:nowrap;text-align:center;color:white;background:#007da3 }
+.mw .badge.PRIVATE { background:#9b2c98 }
 .mw .badge.FROZEN { background:#757575 }
-.mw .badge.RELEASED { background:var(--ds-green) }
-.mw .badge.OBSOLETE { background:white;color:black;box-shadow:inset 0 0 0 1px var(--ds-field) }
+.mw .badge.RELEASED { background:#018308 }
+.mw .badge.OBSOLETE { background:white;color:black }
 .mw .good { color:var(--ds-dark-green) }
 .mw .warn { color:#b25e00 }
 .mw .error { color:#cc3f2a }
@@ -309,32 +313,32 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces")).then(function (person) {
         var _pc$role, _pc$organization, _pc$collabspace;
         var couples = new Set();
-        var _iterator5 = _createForOfIteratorHelper(person.collabspaces || []),
-          _step5;
+        var _iterator6 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step6;
         try {
-          for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-            var space = _step5.value;
-            var _iterator6 = _createForOfIteratorHelper(space.couples || []),
-              _step6;
+          for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+            var space = _step6.value;
+            var _iterator7 = _createForOfIteratorHelper(space.couples || []),
+              _step7;
             try {
-              for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+              for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
                 var _pair$role, _pair$organization;
-                var pair = _step6.value;
+                var pair = _step7.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (parts.every(function (p) {
                   return typeof p === "string" && p;
                 })) couples.add(parts.join("."));
               }
             } catch (err) {
-              _iterator6.e(err);
+              _iterator7.e(err);
             } finally {
-              _iterator6.f();
+              _iterator7.f();
             }
           }
         } catch (err) {
-          _iterator5.e(err);
+          _iterator6.e(err);
         } finally {
-          _iterator5.f();
+          _iterator6.f();
         }
         var pc = person.preferredcredentials;
         var preferred = {
@@ -744,7 +748,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     "Piattaforma": "Platform",
     "Contesto corrente": "Current context",
     "Piattaforma corrente": "Current platform",
-    "Credenziali in lettura…": "Reading credentials…"
+    "Credenziali in lettura…": "Reading credentials…",
+    "Ruolo": "Role",
+    "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}"
   };
   var language = "it";
   function setLanguage(value) {
@@ -1255,14 +1261,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   // Etichette degli stati di maturità come in 3DEXPERIENCE. Il valore tecnico resta nel tooltip e nei dati.
   var stateLabels = {
     it: {
-      PRIVATE: "Privato",
+      PRIVATE: "Bozza",
       IN_WORK: "In lavorazione",
       FROZEN: "Congelato",
       RELEASED: "Rilasciato",
       OBSOLETE: "Obsoleto"
     },
     en: {
-      PRIVATE: "Private",
+      PRIVATE: "Draft",
       IN_WORK: "In Work",
       FROZEN: "Frozen",
       RELEASED: "Released",
@@ -1284,6 +1290,66 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     REVIEW: ["Da verificare", "error"],
     ROLLBACK_FAILED: ["Ripristino fallito", "error"]
   };
+
+  // 6WTags della piattaforma per ogni riga caricata: soggetto "pid://<physical id>".
+  // Tipo, stato di maturità e Collaborative Space usano le categorie native; destinazione, ruolo ed esito sono categorie del widget.
+  function subjectTags(rows) {
+    var tags = {};
+    var _iterator = _createForOfIteratorHelper(rows),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var _r$observed;
+        var r = _step.value;
+        var p = r.plan;
+        if (!p || !kinds[p.kind]) continue;
+        var state = ((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || p.state;
+        var list = [{
+          sixw: "ds6w:what/ds6w:type",
+          object: kinds[p.kind].label,
+          dispValue: kinds[p.kind].label
+        }, {
+          sixw: "ds6w:what/ds6w:status",
+          object: state,
+          dispValue: stateLabel(state)
+        }];
+        if (p.space) list.push({
+          sixw: "ds6w:who/ds6w:project",
+          object: p.space,
+          dispValue: p.space
+        });
+        if (p.target) list.push({
+          sixw: "ds6w:what/" + t("Destinazione"),
+          object: p.target,
+          dispValue: stateLabel(p.target)
+        });
+        if (p.access) list.push({
+          sixw: "ds6w:who/" + t("Ruolo"),
+          object: p.access.label,
+          dispValue: p.access.label
+        });
+        list.push({
+          sixw: "ds6w:how/" + t("Esito"),
+          object: r.status,
+          dispValue: t(statuses[r.status][0])
+        });
+        tags["pid://" + r.id] = list;
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+    return tags;
+  }
+  // Soggetti rimasti dopo il filtro 6WTags; null se nessun tag è selezionato.
+  function filteredIds(event) {
+    var active = !!event && !!event.allfilters && Object.keys(event.allfilters).length > 0;
+    if (!active) return null;
+    return new Set((event.filteredSubjectList || []).map(function (s) {
+      return String(s).replace(/^pid:\/\//, "").toUpperCase();
+    }));
+  }
 
   // Contenuto 3DXContent per trascinare le righe su altri widget (stesso formato di 3DSearch e Content Explorer).
   function dragContent(items, env) {
@@ -1466,6 +1532,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     };
     if (host.querySelector(".mw")) return;
     var local = !platform;
+    if (!local) host.textContent = ""; // rimuove il "Loading..." di UWA
     if (document.documentElement) document.documentElement.lang = language;
     // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
     var icons = {
@@ -1484,11 +1551,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
     var fonticons = new Map();
     function resolveIcons(root) {
-      var _iterator = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon")),
-        _step;
+      var _iterator2 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon")),
+        _step2;
       try {
-        for (_iterator.s(); !(_step = _iterator.n()).done;) {
-          var node = _step.value;
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var node = _step2.value;
           var name = _toConsumableArray(node.classList).find(function (c) {
             return c.startsWith("fonticon-");
           });
@@ -1499,9 +1566,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           node.classList.toggle("svg", !fonticons.get(name));
         }
       } catch (err) {
-        _iterator.e(err);
+        _iterator2.e(err);
       } finally {
-        _iterator.f();
+        _iterator2.f();
       }
     }
     var app = document.createElement("section");
@@ -1615,8 +1682,8 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       label: "Stato di maturità",
       width: 125,
       sort: function sort(r) {
-        var _r$observed, _r$plan5;
-        return states.indexOf(((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || ((_r$plan5 = r.plan) === null || _r$plan5 === void 0 ? void 0 : _r$plan5.state));
+        var _r$observed2, _r$plan5;
+        return states.indexOf(((_r$observed2 = r.observed) === null || _r$observed2 === void 0 ? void 0 : _r$observed2.state) || ((_r$plan5 = r.plan) === null || _r$plan5 === void 0 ? void 0 : _r$plan5.state));
       }
     }, {
       key: "target",
@@ -1786,15 +1853,54 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       };
       return img;
     }
+    // Filtro 6WTags: le righe escluse non sono mostrate, selezionabili né eseguite.
+    var filter = null,
+      tagger = null,
+      lastTags = "";
+    var visible = function visible(r) {
+      return !filter || filter.has(r.id);
+    };
     var eligible = function eligible(r) {
       var _r$plan7, _r$plan$access;
-      return !!((_r$plan7 = r.plan) !== null && _r$plan7 !== void 0 && _r$plan7.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
+      return visible(r) && !!((_r$plan7 = r.plan) !== null && _r$plan7 !== void 0 && _r$plan7.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
     };
     var selected = function selected() {
       return rows.filter(function (r) {
         return eligible(r) && r.selected;
       });
     };
+    function connectTags() {
+      if (local || typeof require !== "function") return;
+      try {
+        require(["DS/TagNavigatorProxy/TagNavigatorProxy"], function (navigator) {
+          tagger = navigator.createProxy({
+            widgetId: platform.uwa.id,
+            filteringMode: "WithFilteringServices"
+          });
+          tagger.addEvent("onFilterSubjectsChange", function (event) {
+            filter = filteredIds(event);
+            render();
+          });
+          if (typeof tagger.activate === "function") tagger.activate();
+          lastTags = "";
+          publishTags();
+        }, function () {
+          tagger = null;
+        });
+      } catch (e) {
+        tagger = null;
+      }
+    }
+    function publishTags() {
+      if (!tagger) return;
+      var tags = subjectTags(rows),
+        text = JSON.stringify(tags);
+      if (text === lastTags) return;
+      lastTags = text;
+      try {
+        if (!Object.keys(tags).length && typeof tagger.unsetTags === "function") tagger.unsetTags();else tagger.setSubjectsTags(tags);
+      } catch (e) {/* pannello 6WTags non disponibile */}
+    }
     var needsReview = function needsReview(r) {
       return ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
     };
@@ -1846,20 +1952,20 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         if (arrow) arrow.textContent = sorting.key === c.key ? sorting.up ? "▲" : "▼" : "";
         if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? sorting.up ? "ascending" : "descending" : "none");
       });
-      find(".count").textContent = t("{0} selezionati su {1}", count, rows.length);
+      find(".count").textContent = t("{0} selezionati su {1}", count, rows.filter(visible).length);
       confirm.hidden = !confirming;
       var roles = new Map();
-      var _iterator2 = _createForOfIteratorHelper(selected()),
-        _step2;
+      var _iterator3 = _createForOfIteratorHelper(selected()),
+        _step3;
       try {
-        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-          var r = _step2.value;
+        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+          var r = _step3.value;
           if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
         }
       } catch (err) {
-        _iterator2.e(err);
+        _iterator3.e(err);
       } finally {
-        _iterator2.f();
+        _iterator3.f();
       }
       find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) + (roles.size ? " " + t("Ruoli usati") + ": " + _toConsumableArray(roles).map(function (_ref4) {
         var _ref5 = _slicedToArray(_ref4, 2),
@@ -1869,12 +1975,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       }).join(", ") : "");
       find("footer .hint").textContent = t(dry.checked ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
       tbody.replaceChildren();
-      var _iterator3 = _createForOfIteratorHelper(ordered()),
-        _step3;
+      var shown = rows.filter(visible);
+      var _iterator4 = _createForOfIteratorHelper(ordered().filter(visible)),
+        _step4;
       try {
         var _loop2 = function _loop2() {
-          var _kinds$kind, _r$observed2;
-          var r = _step3.value;
+          var _kinds$kind, _r$observed3;
+          var r = _step4.value;
           var p = r.plan,
             tr = document.createElement("tr"),
             active = eligible(r);
@@ -1895,7 +2002,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           name.append(picture(kind), element("span", (p === null || p === void 0 ? void 0 : p.title) || r.title));
           title.append(name);
           title.title = ((p === null || p === void 0 ? void 0 : p.title) || r.title) + "\n" + (((_kinds$kind = kinds[kind]) === null || _kinds$kind === void 0 ? void 0 : _kinds$kind.label) || "") + " · " + r.id;
-          tr.insertCell().textContent = (p === null || p === void 0 ? void 0 : p.revision) || "—";
+          var revision = tr.insertCell();
+          revision.textContent = (p === null || p === void 0 ? void 0 : p.revision) || "—";
+          if (p) revision.className = "link";
           var space = tr.insertCell();
           space.textContent = space.title = (p === null || p === void 0 ? void 0 : p.space) || "—";
           var role = tr.insertCell(),
@@ -1908,7 +2017,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               role.title += "\n" + access.error;
             }
           } else role.textContent = "—";
-          var state = ((_r$observed2 = r.observed) === null || _r$observed2 === void 0 ? void 0 : _r$observed2.state) || (p === null || p === void 0 ? void 0 : p.state),
+          var state = ((_r$observed3 = r.observed) === null || _r$observed3 === void 0 ? void 0 : _r$observed3.state) || (p === null || p === void 0 ? void 0 : p.state),
             badge = state && element("span", stateLabel(state), "badge " + state);
           if (badge) badge.title = state;
           tr.insertCell().append(badge || "—");
@@ -1922,11 +2031,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 _label = _arr2$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
-              var _iterator4 = _createForOfIteratorHelper(p.options),
-                _step4;
+              var _iterator5 = _createForOfIteratorHelper(p.options),
+                _step5;
               try {
-                for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-                  var s = _step4.value;
+                for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+                  var s = _step5.value;
                   if (direction(p.state, s) === move) {
                     var node = element("option", stateLabel(s));
                     node.value = s;
@@ -1934,9 +2043,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   }
                 }
               } catch (err) {
-                _iterator4.e(err);
+                _iterator5.e(err);
               } finally {
-                _iterator4.f();
+                _iterator5.f();
               }
               if (group.children.length) select.append(group);
             }
@@ -1974,20 +2083,21 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           tbody.append(tr);
           totals.set(t(label), 1 + (totals.get(t(label)) || 0));
         };
-        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
           _loop2();
         }
       } catch (err) {
-        _iterator3.e(err);
+        _iterator4.e(err);
       } finally {
-        _iterator3.f();
+        _iterator4.f();
       }
-      find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : _toConsumableArray(totals).map(function (_ref6) {
+      find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref6) {
         var _ref7 = _slicedToArray(_ref6, 2),
           label = _ref7[0],
           n = _ref7[1];
         return label + " " + n;
-      }).join(" · ") || t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
+      }).join(" · ") || (filter ? "" : t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…")));
+      publishTags();
     }
     function reload() {
       return task(function () {
@@ -2125,6 +2235,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         }
       });
       platform.uwa.addEvent("onRefresh", reload);
+      connectTags();
     }
     window.addEventListener("beforeunload", function (event) {
       if (busy && !dry.checked && !local) {
@@ -2187,7 +2298,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       setLanguage: setLanguage,
       t: t,
       stateLabel: stateLabel,
-      dragContent: dragContent
+      dragContent: dragContent,
+      subjectTags: subjectTags,
+      filteredIds: filteredIds
     };
   }
 })();

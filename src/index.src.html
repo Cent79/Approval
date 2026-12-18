@@ -56,31 +56,35 @@ html,body { height:100%;margin:0 }
 .mw .overlay b { font:300 54px/44px Arial,sans-serif }
 .mw .grid.over { border-color:var(--ds-blue) }
 .mw .grid.over .overlay { display:flex }
-/* Griglia: righe da 39px (36 + bordi) come in Content Explorer, testo su una riga centrato in altezza. */
+/* Griglia: valori misurati sugli stili calcolati di ENOVIA Content Explorer (WebUX DataGridView).
+   Intestazione: 37px + bordo inferiore 1px #b4b6ba, sfondo #f1f1f1, separatori verticali #b4b6ba, testo 12px #3d3d3d, rientro 7px.
+   Righe: 38px + bordo inferiore 1px #e2e4e3 (39px), testo 12px/36px, rientro 7px, nessun separatore verticale,
+   righe alterne bianco / #f4f5f6, righe selezionate #d1d4d4. */
 .mw table { min-width:100%;text-align:left;border-spacing:0;table-layout:fixed }
-.mw th,.mw td { border-right:1px solid var(--ds-outline-dark);padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle }
-.mw th { background:var(--ds-header);color:var(--ds-text);font:400 12px/18px Arial,sans-serif;height:38px;text-align:center;
-  border-bottom:1px solid var(--ds-field);position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
+.mw th,.mw td { padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:#3d3d3d;font-size:12px }
+.mw th { background:#f1f1f1;font-weight:400;line-height:36px;height:38px;text-align:center;
+  border-right:1px solid #b4b6ba;border-bottom:1px solid #b4b6ba;position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
 .mw th.fixed { cursor:default }
-.mw th:hover:not(.fixed) { background:var(--ds-outline) }
-.mw th .arrow { color:var(--ds-gray);margin-left:4px;font-size:10px }
+.mw th .arrow { color:#77797c;margin-left:4px;font-size:9px }
 .mw th .grip { position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2 }
-.mw td { height:39px;line-height:36px;border-bottom:1px solid var(--ds-outline);padding-top:0;padding-bottom:0 }
+.mw td { height:39px;line-height:36px;border-bottom:1px solid #e2e4e3;background:white }
+.mw tbody tr:nth-child(even) td { background:#f4f5f6 }
+.mw tbody tr:hover td { background:#e2e4e3 }
+.mw tbody tr.selected td { background:#d1d4d4 }
 .mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
-.mw tbody tr:hover { background:var(--ds-section) }
-.mw tbody tr.selected { background:#d5e8f2 }
 .mw tbody tr[draggable="true"] { cursor:grab }
 .mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
-.mw .title { display:flex;align-items:center;gap:6px;min-width:0;height:36px }
-.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:var(--ds-gray) }
+.mw .title { display:flex;align-items:center;gap:7px;min-width:0;height:36px }
+.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:#77797c }
 .mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
-.mw td .detail { color:var(--ds-gray);margin-left:6px }
-/* Badge di maturità WebUX: 20px, raggio 4px, colori di Content Explorer. */
-.mw .badge { display:inline-block;height:20px;font:12px/20px Arial,sans-serif;padding:0 6px;border-radius:4px;white-space:nowrap;color:white;background:var(--ds-cyan) }
-.mw .badge.PRIVATE { background:var(--ds-outline-dark);color:var(--ds-text) }
+.mw td.link { color:#368ec4 }
+.mw td .detail { color:#77797c;margin-left:6px }
+/* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
+.mw .badge { display:inline-block;vertical-align:middle;height:20px;padding:1px 3px;font:400 12px/18px Arial,sans-serif;border-radius:4px;white-space:nowrap;text-align:center;color:white;background:#007da3 }
+.mw .badge.PRIVATE { background:#9b2c98 }
 .mw .badge.FROZEN { background:#757575 }
-.mw .badge.RELEASED { background:var(--ds-green) }
-.mw .badge.OBSOLETE { background:white;color:black;box-shadow:inset 0 0 0 1px var(--ds-field) }
+.mw .badge.RELEASED { background:#018308 }
+.mw .badge.OBSOLETE { background:white;color:black }
 .mw .good { color:var(--ds-dark-green) }
 .mw .warn { color:#b25e00 }
 .mw .error { color:#cc3f2a }
@@ -201,7 +205,8 @@ const english = {
   "Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.": "Check the reported outcomes in 3DSpace. Export the log before closing.",
   "Trascina le righe su altri widget": "Drag rows to other widgets",
   "Piattaforma": "Platform", "Contesto corrente": "Current context", "Piattaforma corrente": "Current platform",
-  "Credenziali in lettura…": "Reading credentials…"
+  "Credenziali in lettura…": "Reading credentials…",
+  "Ruolo": "Role", "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}"
 };
 let language = "it";
 function setLanguage(value) {
@@ -650,8 +655,8 @@ function demo() {
 
 // Etichette degli stati di maturità come in 3DEXPERIENCE. Il valore tecnico resta nel tooltip e nei dati.
 const stateLabels = {
-  it: { PRIVATE: "Privato", IN_WORK: "In lavorazione", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" },
-  en: { PRIVATE: "Private", IN_WORK: "In Work", FROZEN: "Frozen", RELEASED: "Released", OBSOLETE: "Obsolete" }
+  it: { PRIVATE: "Bozza", IN_WORK: "In lavorazione", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" },
+  en: { PRIVATE: "Draft", IN_WORK: "In Work", FROZEN: "Frozen", RELEASED: "Released", OBSOLETE: "Obsolete" }
 };
 const stateLabel = state => stateLabels[language][state] || state;
 
@@ -661,6 +666,33 @@ const statuses = {
   FAILED: ["Cambio stato rifiutato", "error"], ROLLED_BACK: ["Ripristinato", "warn"],
   REVIEW: ["Da verificare", "error"], ROLLBACK_FAILED: ["Ripristino fallito", "error"]
 };
+
+// 6WTags della piattaforma per ogni riga caricata: soggetto "pid://<physical id>".
+// Tipo, stato di maturità e Collaborative Space usano le categorie native; destinazione, ruolo ed esito sono categorie del widget.
+function subjectTags(rows) {
+  const tags = {};
+  for (const r of rows) {
+    const p = r.plan;
+    if (!p || !kinds[p.kind]) continue;
+    const state = r.observed?.state || p.state;
+    const list = [
+      { sixw: "ds6w:what/ds6w:type", object: kinds[p.kind].label, dispValue: kinds[p.kind].label },
+      { sixw: "ds6w:what/ds6w:status", object: state, dispValue: stateLabel(state) }
+    ];
+    if (p.space) list.push({ sixw: "ds6w:who/ds6w:project", object: p.space, dispValue: p.space });
+    if (p.target) list.push({ sixw: "ds6w:what/" + t("Destinazione"), object: p.target, dispValue: stateLabel(p.target) });
+    if (p.access) list.push({ sixw: "ds6w:who/" + t("Ruolo"), object: p.access.label, dispValue: p.access.label });
+    list.push({ sixw: "ds6w:how/" + t("Esito"), object: r.status, dispValue: t(statuses[r.status][0]) });
+    tags["pid://" + r.id] = list;
+  }
+  return tags;
+}
+// Soggetti rimasti dopo il filtro 6WTags; null se nessun tag è selezionato.
+function filteredIds(event) {
+  const active = !!event && !!event.allfilters && Object.keys(event.allfilters).length > 0;
+  if (!active) return null;
+  return new Set((event.filteredSubjectList || []).map(s => String(s).replace(/^pid:\/\//, "").toUpperCase()));
+}
 
 // Contenuto 3DXContent per trascinare le righe su altri widget (stesso formato di 3DSearch e Content Explorer).
 function dragContent(items, env) {
@@ -677,6 +709,7 @@ function dragContent(items, env) {
 function mount(host, platform) {
   if (host.querySelector(".mw")) return;
   const local = !platform;
+  if (!local) host.textContent = ""; // rimuove il "Loading..." di UWA
   if (document.documentElement) document.documentElement.lang = language;
   // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
   const icons = {
@@ -871,8 +904,33 @@ function mount(host, platform) {
     img.onerror = () => { if (img.parentNode) img.parentNode.replaceChild(fallback(), img); };
     return img;
   }
-  const eligible = r => !!r.plan?.target && !r.plan.access?.error && ["READY", "DRY_RUN"].includes(r.status);
+  // Filtro 6WTags: le righe escluse non sono mostrate, selezionabili né eseguite.
+  let filter = null, tagger = null, lastTags = "";
+  const visible = r => !filter || filter.has(r.id);
+  const eligible = r => visible(r) && !!r.plan?.target && !r.plan.access?.error && ["READY", "DRY_RUN"].includes(r.status);
   const selected = () => rows.filter(r => eligible(r) && r.selected);
+  function connectTags() {
+    if (local || typeof require !== "function") return;
+    try {
+      require(["DS/TagNavigatorProxy/TagNavigatorProxy"], function (navigator) {
+        tagger = navigator.createProxy({ widgetId: platform.uwa.id, filteringMode: "WithFilteringServices" });
+        tagger.addEvent("onFilterSubjectsChange", function (event) { filter = filteredIds(event); render(); });
+        if (typeof tagger.activate === "function") tagger.activate();
+        lastTags = "";
+        publishTags();
+      }, function () { tagger = null; });
+    } catch (e) { tagger = null; }
+  }
+  function publishTags() {
+    if (!tagger) return;
+    const tags = subjectTags(rows), text = JSON.stringify(tags);
+    if (text === lastTags) return;
+    lastTags = text;
+    try {
+      if (!Object.keys(tags).length && typeof tagger.unsetTags === "function") tagger.unsetTags();
+      else tagger.setSubjectsTags(tags);
+    } catch (e) { /* pannello 6WTags non disponibile */ }
+  }
   const needsReview = r => ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
   // Trascinamento verso altri widget: la riga, oppure tutte le righe selezionate se la riga è selezionata.
   function draggable(tr, r) {
@@ -910,7 +968,7 @@ function mount(host, platform) {
       if (arrow) arrow.textContent = sorting.key === c.key ? (sorting.up ? "▲" : "▼") : "";
       if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? (sorting.up ? "ascending" : "descending") : "none");
     });
-    find(".count").textContent = t("{0} selezionati su {1}", count, rows.length);
+    find(".count").textContent = t("{0} selezionati su {1}", count, rows.filter(visible).length);
     confirm.hidden = !confirming;
     const roles = new Map();
     for (const r of selected()) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
@@ -919,7 +977,8 @@ function mount(host, platform) {
     find("footer .hint").textContent = t(dry.checked ? "Dry Run · Nessuna scrittura" :
       local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
     tbody.replaceChildren();
-    for (const r of ordered()) {
+    const shown = rows.filter(visible);
+    for (const r of ordered().filter(visible)) {
       const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
       const cb = document.createElement("input");
       cb.type = "checkbox";
@@ -934,7 +993,9 @@ function mount(host, platform) {
       name.append(picture(kind), element("span", p?.title || r.title));
       title.append(name);
       title.title = (p?.title || r.title) + "\n" + (kinds[kind]?.label || "") + " · " + r.id;
-      tr.insertCell().textContent = p?.revision || "—";
+      const revision = tr.insertCell();
+      revision.textContent = p?.revision || "—";
+      if (p) revision.className = "link";
       const space = tr.insertCell();
       space.textContent = space.title = p?.space || "—";
       const role = tr.insertCell(), access = p?.access;
@@ -986,8 +1047,10 @@ function mount(host, platform) {
       totals.set(t(label), 1 + (totals.get(t(label)) || 0));
     }
     find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") :
-      [...totals].map(([label, n]) => label + " " + n).join(" · ") ||
-      t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
+      (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") +
+      ([...totals].map(([label, n]) => label + " " + n).join(" · ") ||
+      (filter ? "" : t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…")));
+    publishTags();
   }
 
   async function task(action) {
@@ -1122,6 +1185,7 @@ function mount(host, platform) {
       }
     });
     platform.uwa.addEvent("onRefresh", reload);
+    connectTags();
   }
   window.addEventListener("beforeunload", event => {
     if (busy && !dry.checked && !local) { event.preventDefault(); event.returnValue = ""; }
@@ -1154,7 +1218,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
   });
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
-    watermarkFor, direction, setLanguage, t, stateLabel, dragContent };
+    watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds };
 }
 }());
 //]]>

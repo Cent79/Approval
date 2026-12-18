@@ -432,3 +432,21 @@ test("rows dragged to other widgets carry a 3DXContent payload readable by the d
   const back = parseDrop(JSON.stringify(content), "R123");
   assert.deepEqual(back.map(r => [r.id, r.kind, r.title, r.error]), [[id, "product", "Carter", ""], ["B".repeat(32), "drawing", "Tavola", ""]]);
 });
+
+test("6WTags: native categories per loaded row, filter keeps only the subjects returned by the tag navigator", () => {
+  const { subjectTags, filteredIds } = mod.exports;
+  const rows = [
+    { id, status: "READY", plan: { kind: "product", state: "IN_WORK", target: "FROZEN", space: "Design",
+      access: { label: "Leader" } } },
+    { id: "B".repeat(32), status: "BLOCKED", detail: "x" }
+  ];
+  const tags = subjectTags(rows);
+  assert.deepEqual(Object.keys(tags), ["pid://" + id]);
+  const bySixw = Object.fromEntries(tags["pid://" + id].map(x => [x.sixw, x.object]));
+  assert.equal(bySixw["ds6w:what/ds6w:type"], "Physical Product");
+  assert.equal(bySixw["ds6w:what/ds6w:status"], "IN_WORK");
+  assert.equal(bySixw["ds6w:who/ds6w:project"], "Design");
+  assert.equal(filteredIds({ allfilters: {}, filteredSubjectList: [] }), null);
+  assert.equal(filteredIds(undefined), null);
+  assert.deepEqual([...filteredIds({ allfilters: { "ds6w:what/ds6w:status": [{}] }, filteredSubjectList: ["pid://" + id.toLowerCase()] })], [id]);
+});
