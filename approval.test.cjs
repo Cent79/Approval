@@ -355,3 +355,13 @@ test("current platform only", () => {
   assert.throws(() => currentPlatform([other, service], undefined), /corrente/);
   assert.throws(() => currentPlatform([other], "R123"), /corrente/);
 });
+
+// 3DDashboard compila lo script con Rhino: la sintassi successiva a ES5 blocca il caricamento
+// ("This Web App cannot be loaded", WidgetCompilerException). index.html va generato con build.cjs.
+test("index.html script contains no post-ES5 syntax", () => {
+  const code = script.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '""');
+  for (const [name, pattern] of [["arrow function", /=>/], ["async/await", /\basync\s+function\b|\bawait\b/],
+    ["optional chaining", /\?\.(?!\d)/], ["template literal", /`/], ["let/const", /\b(let|const)\s/],
+    ["spread or rest", /\.\.\.[A-Za-z_$[{(]/]])
+    assert.doesNotMatch(code, pattern, name);
+});

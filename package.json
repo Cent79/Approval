@@ -1,0 +1,15 @@
+{
+  "name": "approval-maturity-watermark",
+  "private": true,
+  "description": "Widget UWA Maturity Watermark per 3DDashboard",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test approval.test.cjs"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "acorn": "^8.14.0",
+    "babel-plugin-transform-async-to-promises": "^0.8.18"
+  }
+}

@@ -2,6 +2,8 @@
 
 Widget UWA per 3DDashboard. Il file da installare è **[index.html](index.html)**. Contiene JavaScript e CSS, usa la sessione 3DPassport dell’utente e non richiede backend o hosting di risorse. I file storici `index-v011.html` e `uwa-test.html` non servono all’installazione.
 
+**`index.html` è generato, non va modificato a mano.** 3DDashboard compila lo script del widget con Rhino (`org.mozilla.javascript`), che accetta solo JavaScript ES5. Con sintassi moderna (async/await, `?.`, arrow function, template literal, spread) il widget non si carica: compare *This Web App cannot be loaded right now* e la piattaforma registra `WidgetCompilerException: Compilation produced N syntax errors`. Il sorgente leggibile è `src/index.src.html`. Dopo ogni modifica eseguire `npm install` (una volta) e `npm run build`: `build.cjs` converte lo script in ES5 con Babel, lo verifica con un parser ES5 e scrive `index.html`. Un test controlla che `index.html` non contenga sintassi successiva a ES5.
+
 **Destinazione prevista** 3DEXPERIENCE Public Cloud R2027x. Il collaudo eseguito è locale, con servizi simulati. La guida 3DSpace disponibile nel progetto fa riferimento a R2026x-FD04. Prima dell’uso in produzione verificare sul tenant di prova lo schema Lifecycle, il nome DB dell’attributo e le autorizzazioni della policy.
 
 ## Installazione e utilizzo
@@ -49,6 +51,6 @@ L’[esempio Dassault Systèmes per changeState](https://3dswym.3dexperience.3ds
 
 ## Test
 
-Eseguire `node --test approval.test.cjs` con Node.js 20 o successivo. I test usano lo script incorporato e servizi simulati senza dipendenze esterne.
+Eseguire `node --test approval.test.cjs` (oppure `npm test`) con Node.js 20 o successivo. I test eseguono lo script ES5 di `index.html` con servizi simulati e non richiedono dipendenze; solo la build richiede `npm install`.
 
 Per il collaudo su un tenant di prova usare oggetti sacrificabili. Controllare prima le letture con Dry Run dai tre widget sorgente. Verificare poi i passaggi richiesti, promote e demote, per Physical Product e Drawing, inclusa la partenza da OBSOLETE, con il comando di conferma e una lettura indipendente in 3DSpace, inclusi il salto IN_WORK → RELEASED, i rifiuti di scrittura in FROZEN e RELEASED e un rifiuto del lifecycle a watermark già scritto. I test di timeout e concorrenza sono riproducibili offline.
