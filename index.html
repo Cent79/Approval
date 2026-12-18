@@ -10,37 +10,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style type="text/css">/*<![CDATA[*/
 body { margin:0 }
-.mw { background:white;color:#3d3d3d;font:13px/18px Arial,sans-serif;min-height:100%;border:1px solid #e2e4e3 }
+/* Token del design system 3DEXPERIENCE (ds/Design System/3DEXPERIENCE-Widget-Design-System.md) */
+.mw { --ds-steel:#005686;--ds-blue:#368ec4;--ds-cyan:#007da3;--ds-text:#3d3d3d;--ds-gray:#77797c;
+  --ds-section:#f4f5f6;--ds-bg:#f9f9f9;--ds-footer:#f1f1f1;--ds-outline:#e2e4e3;--ds-outline-dark:#d1d4d4;
+  --ds-field:#b4b6ba;--ds-green:#57b847;--ds-dark-green:#477738;--ds-error:#b3261e;--ds-yellow:#ffce00 }
+.mw { background:white;color:var(--ds-text);font:13px/18px Arial,sans-serif;min-height:100%;border:1px solid var(--ds-outline) }
 .mw * { box-sizing:border-box }
 .mw [hidden] { display:none!important }
 .mw header,.mw .bar,.mw .setup,.mw footer,.mw .confirm { display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 12px }
-.mw header { min-height:44px;border-bottom:1px solid #e2e4e3;color:#005686 }
-.mw h1 { font:bold 15px Arial,sans-serif;margin:0 }
+.mw header { min-height:44px;border-bottom:1px solid var(--ds-outline);color:var(--ds-gray) }
+.mw h1 { font:bold 13px/24px Arial,sans-serif;margin:0;color:var(--ds-gray) }
+.mw .ico { display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1 }
+.mw .ico.fonticon > svg { display:none }
+.mw .ico.svg::before { content:none!important }
+.mw .ico.svg > svg { display:inline }
 .mw svg { vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round }
 .mw .right { margin-left:auto }
-.mw .hint,.mw small { color:#52616a;font:12px/16px Arial,sans-serif }
-.mw button,.mw select { color:#3d3d3d;font:13px Arial,sans-serif;border:1px solid #b4b6ba;background:white;height:31px;border-radius:2px;max-width:100%;padding:0 9px }
+.mw .hint,.mw small { color:var(--ds-gray);font:12px/16px Arial,sans-serif }
+.mw button,.mw select { color:var(--ds-text);font:13px Arial,sans-serif;border:1px solid var(--ds-field);background:white;height:31px;border-radius:2px;max-width:100%;padding:0 9px }
 .mw button { cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap }
-.mw button:hover:enabled { background:#e8ecee }
-.mw button.primary { color:white;font-weight:bold;background:#007da3;border-color:#007396;min-width:106px }
-.mw button.primary:hover:enabled { background:#005686 }
-.mw :disabled { opacity:.58;cursor:default }
-.mw :focus-visible { outline:2px solid #368ec4;outline-offset:1px }
-.mw input { width:15px;height:15px;accent-color:#007da3;vertical-align:middle;margin:0 }
+.mw button:hover:enabled,.mw select:hover:enabled { background:#e8ecee }
+.mw button:active:enabled { background:#d1d5d6 }
+.mw button.primary { color:white;font-weight:bold;background:var(--ds-cyan);border-color:#007396;min-width:106px }
+.mw button.primary:hover:enabled { background:#006d8f }
+.mw button.primary:active:enabled { background:var(--ds-steel) }
+.mw button.icon { width:32px;padding:0;border-color:transparent;background:transparent;color:var(--ds-gray);font-size:16px }
+.mw button.icon:hover:enabled { background:transparent;color:var(--ds-text) }
+.mw button.icon:active:enabled { background:transparent;color:var(--ds-blue) }
+.mw :disabled { opacity:.65;cursor:default }
+.mw button:focus-visible,.mw select:focus-visible,.mw textarea:focus-visible { border-color:var(--ds-blue);box-shadow:0 0 0 1px rgb(54 142 196 / 22%);outline:0 }
+.mw input:focus-visible { outline:1px solid var(--ds-blue);outline-offset:1px }
+.mw input { width:15px;height:15px;accent-color:var(--ds-cyan);vertical-align:middle;margin:0 }
 .mw label { display:flex;align-items:center;gap:6px }
-.mw .setup { background:#f7f8f8;padding:9px 12px }
-.mw .setup label { flex:1 1 190px;min-width:0 }
+.mw .setup { align-items:flex-end;background:white;border-bottom:1px solid var(--ds-outline);padding:8px 12px }
+.mw .setup label { flex:1 1 190px;min-width:0;flex-direction:column;align-items:stretch;gap:2px }
+.mw .setup label span { color:var(--ds-gray);font:10px/14px Arial,sans-serif;text-transform:uppercase }
 .mw .setup label:last-child { flex:3 1 310px }
-.mw .setup select { flex:1;min-width:0 }
-.mw .drop { border:1px dashed #7ba8bc;margin:12px;display:flex;align-items:center;justify-content:center;padding:16px;gap:12px;color:#005686;background:#f7fbfd }
-.mw .over { background:#daeff9;outline:2px solid #368ec4 }
-.mw .bar { background:#f4f5f6;border-top:2px solid #005686;border-bottom:1px solid #d1d4d4 }
-.mw .bar label { font-weight:bold;padding-right:6px }
-.mw .confirm,.mw .alert { padding:10px 12px;background:#fff6da;overflow-wrap:anywhere }
+.mw .drop { border:1px dashed var(--ds-outline-dark);margin:12px;display:flex;align-items:center;justify-content:center;padding:16px;gap:12px;color:var(--ds-gray);background:var(--ds-bg) }
+.mw .drop strong { color:var(--ds-text) }
+.mw .drop .ico { font-size:30px }
+.mw .over { background:var(--ds-section);border:1px solid var(--ds-blue);color:var(--ds-blue) }
+.mw .bar { align-items:flex-end;background:white;border-top:3px solid var(--ds-steel);border-bottom:1px solid #bec5c9;padding:8px 12px }
+.mw .bar .count { align-self:center;color:var(--ds-gray) }
+.mw .bar label { align-self:center;font-weight:bold;padding-right:6px }
+.mw .confirm,.mw .alert { padding:9px 12px;background:white;border-bottom:1px solid var(--ds-outline);overflow-wrap:anywhere }
+.mw .confirm { border-left:3px solid var(--ds-yellow) }
+.mw .alert { border-left:3px solid var(--ds-error);color:var(--ds-error) }
 .mw .scroll { overflow:auto;max-height:65vh }
 .mw table { width:100%;min-width:845px;text-align:left;border-spacing:0;table-layout:fixed }
-.mw th,.mw td { border-bottom:1px solid #d1d4d4;border-right:1px solid #e2e4e3;padding:6px 8px;overflow-wrap:anywhere }
-.mw th { background:#f4f5f6;font:400 11px/19px Arial,sans-serif;position:sticky;top:0;z-index:1 }
+.mw th,.mw td { border-bottom:1px solid var(--ds-outline-dark);border-right:1px solid var(--ds-outline);padding:5px 8px;overflow-wrap:anywhere }
+.mw th { background:var(--ds-section);color:var(--ds-text);font:400 11px/19px Arial,sans-serif;position:sticky;top:0;z-index:1 }
 .mw th:first-child,.mw td:first-child { width:35px;text-align:center }
 .mw th:nth-child(2) { width:24% }
 .mw th:nth-child(3) { width:99px }
@@ -51,26 +70,27 @@ body { margin:0 }
 .mw tbody tr.selected { background:#d1d5d6 }
 .mw td select { height:27px;font-size:12px;padding:0 4px;width:100% }
 .mw td small { display:block;margin-top:3px }
-.mw .pid { font:11px/14px Consolas,monospace;user-select:all }
-.mw .badge { display:inline-block;color:white;font:bold 11px/18px Arial,sans-serif;padding:0 5px;background:#007d9c;white-space:nowrap }
-.mw .FROZEN { background:#5e7f97 }
-.mw .RELEASED { background:#477738 }
-.mw .OBSOLETE { background:#a34842 }
-.mw .PRIVATE { background:#7a6595 }
-.mw .good { color:#306226 }
+.mw .pid { color:var(--ds-gray);font:11px/14px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all }
+.mw .badge { display:inline-block;color:white;border:1px solid #007b9e;font:bold 11px/18px Arial,sans-serif;padding:0 4px;background:#008aad;white-space:nowrap }
+.mw .FROZEN { background:#5e7f97;border-color:#547288 }
+.mw .RELEASED { background:var(--ds-green);border-color:var(--ds-dark-green) }
+.mw .OBSOLETE { background:#a34842;border-color:#844138 }
+.mw .PRIVATE { background:#7a6595;border-color:#6b5783 }
+.mw .good { color:var(--ds-dark-green) }
 .mw .warn { color:#864c00 }
-.mw .error { color:#96251c }
-.mw .info { color:#005686 }
-.mw .log { padding:10px 12px;background:#f4f5f6 }
-.mw .log textarea { display:block;width:100%;height:145px;margin:6px 0;font:12px/16px Consolas,monospace }
-.mw .empty { color:#52616a;text-align:center;padding:28px 8px }
-.mw footer { background:#f1f1f1;min-height:36px;font-size:12px }
-.mw .demo { color:#784608;background:#fff0cc;padding:3px 7px;font-size:11px;font-weight:bold }
+.mw .error { color:var(--ds-error) }
+.mw .info { color:var(--ds-steel) }
+.mw .log { padding:10px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline) }
+.mw .log textarea { display:block;width:100%;height:145px;margin:6px 0;font:12px/16px Consolas,monospace;border:1px solid var(--ds-field);border-radius:2px }
+.mw .empty { color:var(--ds-gray);text-align:center;padding:28px 8px }
+.mw footer { background:var(--ds-footer);min-height:36px;font-size:12px }
+.mw .demo { color:var(--ds-text);background:var(--ds-yellow);border:1px solid #e6b900;font:bold 11px/18px Arial,sans-serif;padding:0 4px }
 .mw .value { white-space:pre-wrap }
 @media(max-width:610px) {
   .mw .bar,.mw header,.mw .setup { padding:6px;gap:6px }
   .mw .drop { margin:7px;padding:10px }
   .mw .bar .right { margin-left:0 }
+  .mw .bar .run { flex:1 1 100% }
   .mw .setup label { flex-basis:100% }
 }
 @media(min-width:1200px) {
@@ -347,6 +367,10 @@ function demo() {
   };
 }
 
+// Etichette italiane degli stati di maturità. Il valore tecnico resta nel tooltip e nei dati.
+const stateLabels = { PRIVATE: "Privato", IN_WORK: "In corso", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" };
+const stateLabel = state => stateLabels[state] || state;
+
 const statuses = {
   READY: ["Pronto", "info"], BUSY: ["In corso…", "info"], DRY_RUN: ["Dry Run riuscito", "info"],
   COMPLETED: ["Promosso", "good"], STALE: ["Dati superati", "warn"], BLOCKED: ["Bloccato", "error"],
@@ -357,22 +381,36 @@ const statuses = {
 function mount(host, platform) {
   if (host.querySelector(".mw")) return;
   const local = !platform;
+  // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
   const icons = {
-    product: "M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5v5",
-    drop: "M12 2v13 M7 10l5 5 5-5 M3 14v6h18v-6",
-    export: "M5 10V3h9l5 5v2 M14 3v5h5 M12 11v10 M8 17l4 4 4-4 M5 13v8h2 M17 21h2v-8",
-    refresh: "M20 5v6h-6 M20 11a8 8 0 1 0-2 7",
-    promote: "M5 20V4 M9 10l6-6 6 6 M15 4v16"
+    product: ["component", "M12 3.5 19.5 7.7v8.6L12 20.5 4.5 16.3V7.7L12 3.5Z M12 3.5v8.6m0 0L4.5 7.7m7.5 4.4 7.5-4.4M12 12.1v8.4"],
+    drop: ["download", "M12 2v13 M7 10l5 5 5-5 M3 14v6h18v-6"],
+    export: ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
+    refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
+    promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
   };
-  const icon = (name, size = 16) => '<svg aria-hidden="true" width="' + size + '" height="' + size +
-    '" viewBox="0 0 24 24"><path d="' + icons[name] + '"/></svg>';
+  const icon = (name, size = 16) => '<span class="ico fonticon fonticon-' + icons[name][0] +
+    '" aria-hidden="true" style="font-size:' + size + 'px"><svg width="' + size + '" height="' + size +
+    '" viewBox="0 0 24 24"><path d="' + icons[name][1] + '"/></svg></span>';
+  // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
+  const fonticons = new Map();
+  function resolveIcons(root) {
+    for (const node of root.querySelectorAll(".ico.fonticon")) {
+      const name = [...node.classList].find(c => c.startsWith("fonticon-"));
+      if (!fonticons.has(name)) {
+        const content = getComputedStyle(node, "::before").content;
+        fonticons.set(name, !!content && !["none", "normal", '""'].includes(content));
+      }
+      node.classList.toggle("svg", !fonticons.get(name));
+    }
+  }
   const app = document.createElement("section");
   app.className = local ? "mw local" : "mw";
   // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
   app.innerHTML = `
-    <header>${icon("product", 23)}<h1>Maturity Watermark</h1>
+    <header>${icon("product", 20)}<h1>Maturity Watermark</h1>
       <span class="demo" hidden="hidden">DEMO LOCALE</span>
-      <button class="right export">${icon("export")}Esporta log</button>
+      <button class="right icon export" title="Esporta log" aria-label="Esporta log">${icon("export")}</button>
     </header>
     <div class="log" hidden="hidden">
       <strong>Log JSON</strong> · Se il download è bloccato, seleziona e copia il testo.
@@ -380,14 +418,14 @@ function mount(host, platform) {
       <button class="selectLog">Seleziona tutto</button> <button class="closeLog">Chiudi</button>
     </div>
     <div class="setup">
-      <label>Piattaforma <select class="tenant"></select></label>
-      <label>Security Context <select class="context"></select></label>
+      <label><span>Piattaforma</span><select class="tenant"></select></label>
+      <label><span>Security Context</span><select class="context"></select></label>
     </div>
     <div class="drop">${icon("drop", 30)}<div><strong>Trascina qui i Physical Product</strong>
       <div class="hint">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>
     </div>
     <div class="bar">
-      <button class="refresh">${icon("refresh")}Aggiorna</button>
+      <button class="icon refresh" title="Aggiorna" aria-label="Aggiorna">${icon("refresh")}</button>
       <button class="clear">Svuota</button>
       <span class="count"></span>
       <label class="right"><input class="dry" type="checkbox" checked="checked" />Dry Run</label>
@@ -406,6 +444,7 @@ function mount(host, platform) {
     </div>
     <footer role="status"><span class="summary"></span><span class="right hint"></span></footer>`;
   host.appendChild(app);
+  resolveIcons(app);
   const find = selector => app.querySelector(selector);
   const tenant = find(".tenant"), context = find(".context"), dry = find(".dry"), run = find(".run");
   const all = find(".all"), drop = find(".drop"), refresh = find(".refresh"), clear = find(".clear");
@@ -450,6 +489,7 @@ function mount(host, platform) {
     dry.disabled = locked;
     run.disabled = locked || !count;
     run.innerHTML = icon("promote") + (dry.checked ? "Esegui Dry Run" : local ? "Simula Promote" : "Promote");
+    resolveIcons(run);
     find(".export").disabled = !events.length;
     find(".empty").hidden = !!rows.length;
     find(".count").textContent = count + " selezionati su " + rows.length;
@@ -470,15 +510,17 @@ function mount(host, platform) {
       const selection = tr.insertCell();
       selection.append(cb);
       const product = tr.insertCell();
-      product.append(element("strong", p?.title || r.title), document.createTextNode(p ? " · " + p.revision : ""),
-        element("small", r.id, "pid"));
-      const state = r.observed?.state || p?.state;
-      tr.insertCell().append(state ? element("span", state, "badge " + state) : "—");
+      const pid = element("small", r.id, "pid");
+      pid.title = r.id;
+      product.append(element("strong", p?.title || r.title), document.createTextNode(p ? " · " + p.revision : ""), pid);
+      const state = r.observed?.state || p?.state, badge = state && element("span", stateLabel(state), "badge " + state);
+      if (badge) badge.title = state;
+      tr.insertCell().append(badge || "—");
       const target = tr.insertCell();
       if (p?.target) {
         const select = document.createElement("select");
         select.setAttribute("aria-label", "Destinazione " + r.id);
-        for (const s of p.options) select.append(option(s));
+        for (const s of p.options) select.append(option(s, stateLabel(s)));
         select.value = p.target;
         select.disabled = locked || !active;
         select.onchange = () => {
@@ -492,7 +534,7 @@ function mount(host, platform) {
       outcome.append(element("strong", label, css));
       if (r.detail) outcome.append(element("small", r.detail));
       if (needsReview(r) && r.observed)
-        outcome.append(element("small", "Ultima lettura · " + r.observed.state + " / " + (r.observed.watermark || "«vuoto»")));
+        outcome.append(element("small", "Ultima lettura · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || "«vuoto»")));
       tbody.append(tr);
       totals.set(label, 1 + (totals.get(label) || 0));
     }
@@ -624,7 +666,8 @@ function mount(host, platform) {
     find(".setup").hidden = true; find(".demo").hidden = false;
     drop.querySelector("strong").textContent = "Anteprima con cinque Physical Product di esempio";
     drop.querySelector(".hint").textContent = "Simula Promote per provare anche un rifiuto e un ripristino. Nessun accesso a 3DSpace.";
-    refresh.textContent = "Riavvia demo";
+    refresh.title = "Riavvia demo";
+    refresh.setAttribute("aria-label", "Riavvia demo");
     refresh.onclick = () => task(async () => { rows.length = 0; dry.checked = true; await initialize(); });
   } else {
     platform.dnd.droppable(drop, {
