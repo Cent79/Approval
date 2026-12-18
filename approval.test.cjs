@@ -319,7 +319,7 @@ test("from OBSOLETE: refused change writes nothing, failed PATCH never reverts t
     fx.api.write = write;
     const outcome = await fx.run();
     assert.equal(outcome.status, "REVIEW");
-    assert.match(outcome.detail, /Stato già cambiato in RELEASED/);
+    assert.match(outcome.detail, /Stato già cambiato in Rilasciato/);
     assert.deepEqual(fx.calls, [["POST", "RELEASED"]]);
   }
 });
@@ -404,4 +404,31 @@ test("index.html script contains no syntax rejected by Rhino 1.7R3", () => {
     // Rhino 1.7R3 segue ES3: parole riservate non ammesse come nomi di proprietà.
     ["reserved word as property", /\.\s*(return|catch|finally|default|delete|new|in|class|throw|continue)\b|[{,]\s*(default|return|catch|class|new|delete)\s*:/]])
     assert.doesNotMatch(code, pattern, name);
+});
+
+test("language follows 3DEXPERIENCE: Italian, English, others fall back to English", async () => {
+  const { setLanguage, t, stateLabel } = mod.exports;
+  try {
+    assert.equal(setLanguage("it-IT"), "it");
+    assert.equal(stateLabel("IN_WORK"), "In lavorazione");
+    assert.equal(t("Ruolo {0} non assegnato nello space {1}.", "Owner", "Design"), "Ruolo Owner non assegnato nello space Design.");
+    assert.equal(setLanguage("en"), "en");
+    assert.equal(stateLabel("IN_WORK"), "In Work");
+    assert.equal(t("Ruolo {0} non assegnato nello space {1}.", "Owner", "Design"), "Role Owner is not assigned in space Design.");
+    assert.match(accessFor({ ...me, couples: new Set([leaderContext]) }, { state: "RELEASED", space: "Team A", organization: "Company" }).error, /not assigned/);
+    const dry = await execute(demo(), { id: "x", target: "FROZEN", access: { error: t("Owner richiesto") } });
+    assert.equal(dry.detail, "Owner required");
+    assert.equal(setLanguage("fr"), "en");
+  } finally { setLanguage("it"); }
+});
+
+test("rows dragged to other widgets carry a 3DXContent payload readable by the drop parser", () => {
+  const { dragContent } = mod.exports;
+  const content = dragContent([{ id, kind: "product", title: "Carter" }, { id: "B".repeat(32), kind: "drawing", title: "Tavola" }],
+    { platformId: "R123", contextId: leaderContext, widgetId: "w1" });
+  assert.equal(content.protocol, "3DXContent");
+  assert.deepEqual(content.data.items.map(i => [i.objectType, i.serviceId, i.envId, i.contextId]),
+    [["VPMReference", "3DSpace", "R123", leaderContext], ["Drawing", "3DSpace", "R123", leaderContext]]);
+  const back = parseDrop(JSON.stringify(content), "R123");
+  assert.deepEqual(back.map(r => [r.id, r.kind, r.title, r.error]), [[id, "product", "Carter", ""], ["B".repeat(32), "drawing", "Tavola", ""]]);
 });

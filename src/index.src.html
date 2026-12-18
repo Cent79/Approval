@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/" lang="it">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/" lang="en">
 <head>
 <title>Approval · Maturity Watermark</title>
 <meta name="description" content="Promote dei Physical Product con verifica di MaturityWatermark" />
@@ -10,100 +10,213 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style type="text/css">/*<![CDATA[*/
 body { margin:0 }
-/* Token del design system 3DEXPERIENCE (ds/Design System/3DEXPERIENCE-Widget-Design-System.md) */
+/* Stile allineato ai widget nativi 3DEXPERIENCE (ENOVIA Content Explorer, WebUX DataGridView):
+   Arial 12px, testo #3d3d3d, intestazioni #f1f1f1 alte 38px, righe da 36px, separatori grigi,
+   badge di maturità arrotondati con i colori della piattaforma. */
 .mw { --ds-steel:#005686;--ds-blue:#368ec4;--ds-cyan:#007da3;--ds-text:#3d3d3d;--ds-gray:#77797c;
-  --ds-section:#f4f5f6;--ds-bg:#f9f9f9;--ds-footer:#f1f1f1;--ds-outline:#e2e4e3;--ds-outline-dark:#d1d4d4;
-  --ds-field:#b4b6ba;--ds-green:#57b847;--ds-dark-green:#477738;--ds-error:#b3261e;--ds-yellow:#ffce00 }
-.mw { background:white;color:var(--ds-text);font:13px/18px Arial,sans-serif;min-height:100%;border:1px solid var(--ds-outline) }
+  --ds-section:#f4f5f6;--ds-header:#f1f1f1;--ds-outline:#e2e4e3;--ds-outline-dark:#d1d4d4;
+  --ds-field:#b4b6ba;--ds-green:#57b847;--ds-dark-green:#477738;--ds-error:#ea4f37;--ds-orange:#e87b00;--ds-yellow:#ffce00 }
+.mw { background:white;color:var(--ds-text);font:12px/18px Arial,sans-serif;min-height:100%;display:flex;flex-direction:column }
 .mw * { box-sizing:border-box }
 .mw [hidden] { display:none!important }
-.mw header,.mw .bar,.mw .setup,.mw footer,.mw .confirm { display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 12px }
-.mw header { min-height:44px;border-bottom:1px solid var(--ds-outline);color:var(--ds-gray) }
-.mw h1 { font:bold 13px/24px Arial,sans-serif;margin:0;color:var(--ds-gray) }
 .mw .ico { display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1 }
 .mw .ico.fonticon > svg { display:none }
 .mw .ico.svg::before { content:none!important }
 .mw .ico.svg > svg { display:inline }
 .mw svg { vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round }
 .mw .right { margin-left:auto }
-.mw .hint,.mw small { color:var(--ds-gray);font:12px/16px Arial,sans-serif }
-.mw button,.mw select { color:var(--ds-text);font:13px Arial,sans-serif;border:1px solid var(--ds-field);background:white;height:31px;border-radius:2px;max-width:100%;padding:0 9px }
+.mw .hint,.mw small { color:var(--ds-gray);font:11px/15px Arial,sans-serif }
+/* Barra comandi come in Content Explorer: icone 22px a destra, conteggio a sinistra. */
+.mw .bar,.mw .confirm,.mw footer { display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:4px 8px }
+.mw .bar { min-height:38px;border-bottom:1px solid var(--ds-outline-dark) }
+.mw .bar .count { color:var(--ds-gray);padding-left:4px }
+.mw button,.mw select { color:var(--ds-text);font:12px Arial,sans-serif;border:1px solid var(--ds-field);background:white;height:28px;border-radius:4px;max-width:100%;padding:0 10px }
 .mw button { cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap }
-.mw button:hover:enabled,.mw select:hover:enabled { background:#e8ecee }
-.mw button:active:enabled { background:#d1d5d6 }
-.mw button.primary { color:white;font-weight:bold;background:var(--ds-cyan);border-color:#007396;min-width:106px }
-.mw button.primary:hover:enabled { background:#006d8f }
-.mw button.primary:active:enabled { background:var(--ds-steel) }
-.mw button.icon { width:32px;padding:0;border-color:transparent;background:transparent;color:var(--ds-gray);font-size:16px }
-.mw button.icon:hover:enabled { background:transparent;color:var(--ds-text) }
-.mw button.icon:active:enabled { background:transparent;color:var(--ds-blue) }
-.mw :disabled { opacity:.65;cursor:default }
-.mw .setup select:disabled { opacity:1;background:#f1f1f1;color:#77797c;border-color:#d1d4d4;-webkit-appearance:none;-moz-appearance:none;appearance:none }
-.mw button:focus-visible,.mw select:focus-visible,.mw textarea:focus-visible { border-color:var(--ds-blue);box-shadow:0 0 0 1px rgb(54 142 196 / 22%);outline:0 }
+.mw button:hover:enabled,.mw select:hover:enabled { background:var(--ds-section);border-color:var(--ds-gray) }
+.mw button:active:enabled { background:var(--ds-outline) }
+.mw button.primary { color:white;background:var(--ds-blue);border-color:var(--ds-blue) }
+.mw button.primary:hover:enabled { background:var(--ds-steel);border-color:var(--ds-steel) }
+.mw button.icon { width:30px;height:30px;padding:0;border-color:transparent;background:transparent;color:var(--ds-gray);border-radius:4px }
+.mw button.icon:hover:enabled { background:var(--ds-outline);color:var(--ds-text);border-color:transparent }
+.mw button.icon:active:enabled { color:var(--ds-blue) }
+.mw :disabled { opacity:.5;cursor:default }
+.mw button:focus-visible,.mw select:focus-visible,.mw textarea:focus-visible { border-color:var(--ds-blue);box-shadow:0 0 0 1px rgb(54 142 196 / 30%);outline:0 }
 .mw input:focus-visible { outline:1px solid var(--ds-blue);outline-offset:1px }
-.mw input { width:15px;height:15px;accent-color:var(--ds-cyan);vertical-align:middle;margin:0 }
+.mw input { width:14px;height:14px;accent-color:var(--ds-blue);vertical-align:middle;margin:0 }
 .mw label { display:flex;align-items:center;gap:6px }
-.mw .setup { align-items:flex-end;background:white;border-bottom:1px solid var(--ds-outline);padding:8px 12px }
-.mw .setup label { flex:1 1 190px;min-width:0;flex-direction:column;align-items:stretch;gap:2px }
-.mw .setup label span { color:var(--ds-gray);font:10px/14px Arial,sans-serif;text-transform:uppercase }
-.mw .setup label:last-child { flex:3 1 310px }
-.mw .drop { border:1px dashed var(--ds-outline-dark);margin:12px;display:flex;align-items:center;justify-content:center;padding:16px;gap:12px;color:var(--ds-gray);background:var(--ds-bg) }
-.mw .drop strong { color:var(--ds-text) }
-.mw .drop .ico { font-size:30px }
-.mw .over { background:var(--ds-section);border:1px solid var(--ds-blue);color:var(--ds-blue) }
-.mw .bar { align-items:flex-end;background:white;border-top:3px solid var(--ds-steel);border-bottom:1px solid #bec5c9;padding:8px 12px }
-.mw .bar .count { align-self:center;color:var(--ds-gray) }
-.mw .bar label { align-self:center;font-weight:bold;padding-right:6px }
-.mw .confirm,.mw .alert { padding:9px 12px;background:white;border-bottom:1px solid var(--ds-outline);overflow-wrap:anywhere }
-.mw .confirm { border-left:3px solid var(--ds-yellow) }
-.mw .alert { border-left:3px solid var(--ds-error);color:var(--ds-error) }
-.mw .scroll { overflow:auto;max-height:65vh }
-.mw table { width:100%;min-width:980px;text-align:left;border-spacing:0;table-layout:fixed }
-.mw th,.mw td { border-bottom:1px solid var(--ds-outline-dark);border-right:1px solid var(--ds-outline);padding:5px 8px;overflow-wrap:anywhere }
-.mw th { background:var(--ds-section);color:var(--ds-text);font:400 11px/19px Arial,sans-serif;position:sticky;top:0;z-index:1 }
-.mw th:first-child,.mw td:first-child { width:35px;text-align:center }
-.mw th:nth-child(2) { width:21% }
-.mw th:nth-child(3) { width:11% }
-.mw th:nth-child(4) { width:13% }
-.mw th:nth-child(5) { width:99px }
-.mw th:nth-child(6) { width:129px }
-.mw th:nth-child(7) { width:14% }
-.mw tbody tr:nth-child(even) { background:#f7f8f8 }
-.mw tbody tr:hover { background:#e8ecee }
-.mw tbody tr.selected { background:#d1d5d6 }
-.mw td select { height:27px;font-size:12px;padding:0 4px;width:100% }
-.mw td small { display:block;margin-top:3px }
-.mw .pid { color:var(--ds-gray);font:11px/14px Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:all }
-.mw .badge { display:inline-block;color:white;border:1px solid #007b9e;font:bold 11px/18px Arial,sans-serif;padding:0 4px;background:#008aad;white-space:nowrap }
-.mw .FROZEN { background:#5e7f97;border-color:#547288 }
-.mw .RELEASED { background:var(--ds-green);border-color:var(--ds-dark-green) }
-.mw .OBSOLETE { background:#a34842;border-color:#844138 }
-.mw .PRIVATE { background:#7a6595;border-color:#6b5783 }
+.mw .sep { width:1px;height:22px;background:var(--ds-outline-dark);margin:0 4px }
+.mw .drop { border:1px dashed var(--ds-field);border-radius:4px;margin:8px;display:flex;align-items:center;justify-content:center;padding:10px;gap:10px;color:var(--ds-gray) }
+.mw .drop strong { color:var(--ds-text);font-weight:normal }
+.mw .over { background:#e6f1f8;border:1px solid var(--ds-blue);color:var(--ds-blue) }
+.mw .confirm,.mw .alert { padding:8px 12px;border-bottom:1px solid var(--ds-outline-dark);overflow-wrap:anywhere }
+.mw .confirm { background:#fff8db;border-left:4px solid var(--ds-yellow) }
+.mw .alert { background:#fdecea;border-left:4px solid var(--ds-error);color:#b03018 }
+.mw .scroll { overflow:auto;flex:1 1 auto;max-height:70vh }
+/* Griglia */
+.mw table { width:100%;min-width:1000px;text-align:left;border-spacing:0;table-layout:fixed }
+.mw th,.mw td { border-right:1px solid var(--ds-outline-dark);padding:0 7px;overflow:hidden;text-overflow:ellipsis }
+.mw th { background:var(--ds-header);color:var(--ds-text);font:400 12px/18px Arial,sans-serif;height:38px;white-space:nowrap;
+  border-bottom:1px solid var(--ds-field);position:sticky;top:0;z-index:1 }
+.mw td { height:36px;line-height:18px;border-bottom:1px solid var(--ds-outline);padding-top:4px;padding-bottom:4px }
+.mw th:first-child,.mw td:first-child { width:34px;text-align:center;padding:0 }
+.mw th:nth-child(2) { width:84px }
+.mw td:nth-child(2) { padding:0 7px }
+.mw th:nth-child(3) { width:21% }
+.mw th:nth-child(4) { width:84px }
+.mw th:nth-child(5) { width:10% }
+.mw th:nth-child(6) { width:12% }
+.mw th:nth-child(7) { width:104px }
+.mw th:nth-child(8) { width:136px }
+.mw th:nth-child(9) { width:13% }
+.mw tbody tr:hover { background:var(--ds-section) }
+.mw tbody tr.selected { background:#d5e8f2 }
+.mw tbody tr[draggable="true"] { cursor:grab }
+.mw td select { height:26px;padding:0 4px;width:100% }
+.mw .thumb { display:block;width:48px;height:36px;object-fit:contain;margin:auto }
+.mw .title { display:flex;align-items:center;gap:6px;min-width:0 }
+.mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:var(--ds-gray) }
+.mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.mw td small { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+/* Badge di maturità WebUX: 20px, raggio 4px, colori di Content Explorer. */
+.mw .badge { display:inline-block;height:20px;font:12px/20px Arial,sans-serif;padding:0 6px;border-radius:4px;white-space:nowrap;color:white;background:var(--ds-cyan) }
+.mw .badge.PRIVATE { background:var(--ds-outline-dark);color:var(--ds-text) }
+.mw .badge.FROZEN { background:#757575 }
+.mw .badge.RELEASED { background:var(--ds-green) }
+.mw .badge.OBSOLETE { background:white;color:black;box-shadow:inset 0 0 0 1px var(--ds-field) }
 .mw .good { color:var(--ds-dark-green) }
-.mw .warn { color:#864c00 }
-.mw .error { color:var(--ds-error) }
+.mw .warn { color:#b25e00 }
+.mw .error { color:#cc3f2a }
 .mw .info { color:var(--ds-steel) }
-.mw .log { padding:10px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline) }
-.mw .log textarea { display:block;width:100%;height:145px;margin:6px 0;font:12px/16px Consolas,monospace;border:1px solid var(--ds-field);border-radius:2px }
+.mw .log { padding:8px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline-dark) }
+.mw .log textarea { display:block;width:100%;height:145px;margin:6px 0;font:11px/15px Consolas,monospace;border:1px solid var(--ds-field);border-radius:4px }
 .mw .empty { color:var(--ds-gray);text-align:center;padding:28px 8px }
-.mw footer { background:var(--ds-footer);min-height:36px;font-size:12px }
-.mw .demo { color:var(--ds-text);background:var(--ds-yellow);border:1px solid #e6b900;font:bold 11px/18px Arial,sans-serif;padding:0 4px }
+.mw footer { margin-top:auto;border-top:1px solid var(--ds-outline-dark);background:var(--ds-header);min-height:28px;color:var(--ds-gray);font-size:11px }
+.mw .demo { color:var(--ds-text);background:var(--ds-yellow);border-radius:4px;font:11px/18px Arial,sans-serif;padding:0 6px }
 .mw .value { white-space:pre-wrap }
 @media(max-width:610px) {
-  .mw .bar,.mw header,.mw .setup { padding:6px;gap:6px }
-  .mw .drop { margin:7px;padding:10px }
-  .mw .bar .right { margin-left:0 }
+  .mw .drop { margin:6px;padding:8px }
   .mw .bar .run { flex:1 1 100% }
-  .mw .setup label { flex-basis:100% }
 }
 @media(min-width:1200px) {
-  .mw.local { margin:28px auto;max-width:1220px;min-height:0 }
+  .mw.local { margin:28px auto;max-width:1240px;min-height:0;border:1px solid var(--ds-outline-dark) }
 }
 /*]]>*/</style>
 <script type="text/javascript">
 //<![CDATA[
 (function () {
 "use strict";
+
+// Lingua dell'interfaccia: segue quella impostata in 3DEXPERIENCE (widget.lang).
+// Testi in italiano nel codice, traduzione inglese qui; le altre lingue usano l'inglese.
+const english = {
+  "Errore senza dettagli": "Error without details",
+  "Owner richiesto": "Owner required",
+  "Ruolo corrente": "Current role",
+  "Space dell’oggetto non disponibile.": "Object space not available.",
+  "Ruolo {0} non assegnato nello space {1}.": "Role {0} is not assigned in space {1}.",
+  "Trascina uno o più Physical Product o Drawing dalla piattaforma.": "Drag one or more Physical Products or Drawings from the platform.",
+  "Physical ID mancante o non valido.": "Physical ID missing or not valid.",
+  "Oggetto di un altro tenant.": "Object from another tenant.",
+  "Servizio diverso da 3DSpace.": "Service other than 3DSpace.",
+  "Tipo non supportato. Trascina il riferimento di un Physical Product o un Drawing.": "Type not supported. Drag a Physical Product reference or a Drawing.",
+  "Dati modificati. Aggiorna la tabella.": "Data changed. Refresh the table.",
+  "Transizione non consentita o non più disponibile.": "Transition not allowed or no longer available.",
+  "Transizione disponibile": "Transition available",
+  "ruolo": "role",
+  "Il watermark sarà scritto dopo il cambio di stato.": "The watermark will be written after the state change.",
+  "I permessi di scrittura saranno verificati dal server durante l’esecuzione.": "Write permissions will be checked by the server during execution.",
+  "Watermark invariato. Cambio di stato non eseguito.": "Watermark unchanged. State change not performed.",
+  "Aggiornamento non verificabile.": "Update could not be verified.",
+  "Cambio di stato sospeso. Controlla l’oggetto.": "State change suspended. Check the object.",
+  "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
+  "Stato e watermark verificati.": "State and watermark verified.",
+  "Stato finale inatteso.": "Unexpected final state.",
+  "Esito incerto o dati cambiati. Nessun ripristino.": "Uncertain outcome or data changed. No rollback.",
+  "Esito incerto o dati cambiati.": "Uncertain outcome or data changed.",
+  "Watermark già corretto, nessuna modifica.": "Watermark already correct, no change.",
+  "Valore originale ripristinato e verificato.": "Original value restored and verified.",
+  "Ripristino rifiutato.": "Rollback refused.",
+  "Ripristino non confermato. Verifica stato e attributo prima di intervenire.": "Rollback not confirmed. Check state and attribute before acting.",
+  "Verifica manuale necessaria.": "Manual check required.",
+  "Nessuna modifica.": "No change.",
+  "Watermark cambiato durante il cambio di stato. Aggiornamento sospeso.": "Watermark changed during the state change. Update suspended.",
+  "Stato verificato. Watermark già corretto.": "State verified. Watermark already correct.",
+  "Stato cambiato, poi watermark scritto e verificato.": "State changed, then watermark written and verified.",
+  "Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.": "State already changed to {0}, watermark not confirmed. Update the attribute manually.",
+  "Controllo iniziale": "Initial check",
+  "Verifica destinazione": "Target check",
+  "Aggiornamento watermark": "Watermark update",
+  "Verifica watermark": "Watermark check",
+  "Cambio di stato": "State change",
+  "Verifica cambio di stato": "State change check",
+  "Ripristino": "Rollback",
+  "Verifica ripristino": "Rollback check",
+  "3DSpace non disponibile tramite Compass.": "3DSpace not available through Compass.",
+  "Piattaforma corrente non disponibile tramite Compass.": "Current platform not available through Compass.",
+  "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.": "The server refuses the value because the attribute is defined as unique and another object already has the same value. Remove the uniqueness constraint from the attribute in the data model.",
+  "URL 3DSpace Cloud non valida.": "3DSpace Cloud URL not valid.",
+  "Token CSRF assente.": "CSRF token missing.",
+  "oltre il tempo massimo.": "timed out.",
+  "Sessione 3DPassport non valida.": "3DPassport session not valid.",
+  "nessuna risposta": "no response",
+  "risposta mancante o con errore applicativo.": "missing response or application error.",
+  "Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze).": "Preferred credentials not set. Choose them in 3DEXPERIENCE (profile menu → Preferences).",
+  "Nessun ruolo disponibile per l’utente.": "No role available for the user.",
+  "Credenziali dell’utente non disponibili.": "User credentials not available.",
+  "Physical ID non valido.": "Physical ID not valid.",
+  "Risposta priva di ID corrispondente o cestamp.": "Response without matching ID or cestamp.",
+  "Il riferimento non è un Physical Product (VPMReference).": "The reference is not a Physical Product (VPMReference).",
+  "Attributo {0} assente o non testuale. Controlla nome DB e permessi.": "Attribute {0} missing or not text. Check the DB name and permissions.",
+  "Maturity state non supportato. Verifica la policy dell’oggetto.": "Maturity state not supported. Check the object policy.",
+  "Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant.": "getNextStates response not recognized. Check results[].id and nextStates on the tenant.",
+  "Moduli 3DEXPERIENCE non disponibili. Verifica la configurazione come Additional App attendibile.": "3DEXPERIENCE modules not available. Check the configuration as a trusted Additional App.",
+  // Interfaccia
+  "Pronto": "Ready", "In corso…": "Running…", "Dry Run riuscito": "Dry Run passed", "Completato": "Completed",
+  "Dati superati": "Outdated data", "Bloccato": "Blocked", "Cambio stato rifiutato": "State change refused",
+  "Ripristinato": "Rolled back", "Da verificare": "To be checked", "Ripristino fallito": "Rollback failed",
+  "Esporta log": "Export log", "Aggiorna": "Refresh", "Svuota": "Clear", "Riavvia demo": "Restart demo",
+  "Log JSON": "JSON log", "Se il download è bloccato, seleziona e copia il testo.": "If the download is blocked, select and copy the text.",
+  "Seleziona tutto": "Select all", "Chiudi": "Close", "Annulla": "Cancel", "Conferma cambio di stato": "Confirm state change",
+  "Trascina qui Physical Product o Drawing": "Drop Physical Products or Drawings here",
+  "3DSearch, Bookmark Editor o ENOVIA Content Explorer": "3DSearch, Bookmark Editor or ENOVIA Content Explorer",
+  "Anteprima con cinque Physical Product e un Drawing di esempio": "Preview with five sample Physical Products and one Drawing",
+  "Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.": "Simulates promote and demote, a refusal with rollback and a Drawing in OBSOLETE. No access to 3DSpace.",
+  "DEMO LOCALE": "LOCAL DEMO",
+  "Seleziona tutti gli oggetti disponibili": "Select all available objects",
+  "Oggetti e MaturityWatermark": "Objects and MaturityWatermark",
+  "Miniatura": "Thumbnail", "Titolo": "Title", "Revisione": "Revision", "Space": "Space",
+  "Ruolo per l’operazione": "Role for the operation", "Stato di maturità": "Maturity state", "Destinazione": "Target",
+  "Watermark": "Watermark", "Esito": "Outcome", "Nessun oggetto caricato": "No objects loaded",
+  "Esegui Dry Run": "Run Dry Run", "Simula cambio di stato": "Simulate state change", "Cambia stato": "Change state",
+  "{0} selezionati su {1}": "{0} of {1} selected",
+  "Cambiare lo stato di {0} oggetti su {1}?": "Change the state of {0} objects on {1}?",
+  "Ruoli usati": "Roles used",
+  "Dry Run · Nessuna scrittura": "Dry Run · No writes", "Solo simulazione": "Simulation only",
+  "Modifiche reali · Conferma richiesta": "Real changes · Confirmation required",
+  "Seleziona {0}": "Select {0}", "Destinazione {0}": "Target {0}", "«vuoto»": "«empty»",
+  "Ultima lettura": "Last read", "Operazione in corso… Non chiudere il widget.": "Operation running… Do not close the widget.",
+  "Pronto per il caricamento": "Ready to load", "Lettura delle credenziali…": "Reading credentials…",
+  "Nessuno stato di destinazione disponibile.": "No target state available.",
+  "Oggetti già presenti ignorati · {0}": "Objects already listed ignored · {0}",
+  "Credenziali non ancora disponibili. Attendi o premi Aggiorna.": "Credentials not available yet. Wait or press Refresh.",
+  "Completa l’operazione corrente, poi ripeti il trascinamento.": "Finish the current operation, then drop again.",
+  "Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle.": "Rows to be checked were kept. Check them in 3DSpace before reloading.",
+  "Ci sono esiti da verificare. Svuotare la tabella conservando il log?": "Some outcomes need checking. Clear the table and keep the log?",
+  "Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.": "Check the reported outcomes in 3DSpace. Export the log before closing.",
+  "Trascina le righe su altri widget": "Drag rows to other widgets",
+  "Piattaforma": "Platform", "Contesto corrente": "Current context", "Piattaforma corrente": "Current platform",
+  "Credenziali in lettura…": "Reading credentials…"
+};
+let language = "it";
+function setLanguage(value) {
+  language = /^it/i.test(String(value || "")) ? "it" : "en";
+  return language;
+}
+// t("Testo {0}", valore): testo nella lingua corrente con i segnaposto sostituiti.
+function t(text, ...values) {
+  const base = language === "en" && english[text] || text;
+  return base.replace(/\{(\d)\}/g, (all, i) => String(values[Number(i)]));
+}
 
 // Operazioni indipendenti per Physical Product e Drawing. Le mutazioni non vengono ritentate.
 const states = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
@@ -116,7 +229,7 @@ const technical = value => {
 const watermarkFor = target => target === "RELEASED" ? "" : target;
 const validId = id => typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
 const same = (a, b) => a.stamp === b.stamp && a.state === b.state && a.watermark === b.watermark;
-const message = error => error?.message || "Errore senza dettagli";
+const message = error => error?.message || t("Errore senza dettagli");
 const rejected = description => Object.assign(new Error(description), { rejected: true });
 // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
 const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
@@ -131,11 +244,11 @@ const needsOwner = from => from === "RELEASED" || from === "OBSOLETE";
 function accessFor(me, item, target) {
   const owner = needsOwner(item.state);
   const role = owner ? ownerRole : me.preferred.role;
-  const access = { role, label: roleLabel(role), required: owner ? "Owner richiesto" : "Ruolo corrente" };
-  if (!item.space || !item.organization) return { ...access, error: "Space dell’oggetto non disponibile." };
+  const access = { role, label: roleLabel(role), required: owner ? t("Owner richiesto") : t("Ruolo corrente") };
+  if (!item.space || !item.organization) return { ...access, error: t("Space dell’oggetto non disponibile.") };
   access.context = [role, item.organization, item.space].join(".");
   if (!me.couples.has(access.context))
-    access.error = "Ruolo " + access.label + " non assegnato nello space " + item.space + ".";
+    access.error = t("Ruolo {0} non assegnato nello space {1}.", access.label, item.space);
   return access;
 }
 // Per leggere le transizioni si usa il ruolo più ampio che l'utente ha nello space dell'oggetto.
@@ -155,17 +268,17 @@ function parseDrop(raw, tenant) {
   const payload = typeof raw === "string" ? JSON.parse(raw) : raw;
   const items = payload?.data?.items;
   if (!Array.isArray(items) || !items.length || (payload.protocol && payload.protocol !== "3DXContent"))
-    throw Error("Trascina uno o più Physical Product o Drawing dalla piattaforma.");
+    throw Error(t("Trascina uno o più Physical Product o Drawing dalla piattaforma."));
   return items.map(item => {
     const id = item?.objectId;
     const title = typeof item?.displayName === "string" ? item.displayName : "Oggetto";
     const kind = Object.keys(kinds).find(k => kinds[k].types.includes(item?.objectType));
     let error = "";
-    if (!validId(id)) error = "Physical ID mancante o non valido.";
-    else if (item.envId && item.envId !== tenant) error = "Oggetto di un altro tenant.";
-    else if (item.serviceId && item.serviceId !== "3DSpace") error = "Servizio diverso da 3DSpace.";
+    if (!validId(id)) error = t("Physical ID mancante o non valido.");
+    else if (item.envId && item.envId !== tenant) error = t("Oggetto di un altro tenant.");
+    else if (item.serviceId && item.serviceId !== "3DSpace") error = t("Servizio diverso da 3DSpace.");
     else if (item.objectType && !kind)
-      error = "Tipo non supportato. Trascina il riferimento di un Physical Product o un Drawing.";
+      error = t("Tipo non supportato. Trascina il riferimento di un Physical Product o un Drawing.");
     return { id: validId(id) ? id.toUpperCase() : "", title, kind, error };
   });
 }
@@ -209,18 +322,18 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
   if (plan.access?.error) return result("BLOCKED", plan.access.error);
   try {
     before = await check(phase);
-    if (!same(plan, before)) return result("STALE", "Dati modificati. Aggiorna la tabella.");
+    if (!same(plan, before)) return result("STALE", t("Dati modificati. Aggiorna la tabella."));
     phase = "Verifica destinazione";
     const next = await api.nextStates(id, context);
     if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target))
-      return result("BLOCKED", "Transizione non consentita o non più disponibile.");
+      return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
     const move = direction(before.state, target);
     // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
     const afterChange = before.state === "OBSOLETE";
-    if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") +
-      (plan.access ? ", ruolo " + plan.access.label : "") + ")." +
-      (afterChange ? " Il watermark sarà scritto dopo il cambio di stato." : "") +
-      " I permessi di scrittura saranno verificati dal server durante l’esecuzione.");
+    if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") +
+      (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." +
+      (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") +
+      " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
     if (afterChange) return await changeThenWrite(move);
 
     let updated = before;
@@ -233,9 +346,9 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
       catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
       updated = await check("Verifica watermark");
       if (problem?.rejected && same(before, updated))
-        return result("BLOCKED", message(problem) + " Watermark invariato. Cambio di stato non eseguito.");
+        return result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
       if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired)
-        return result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Cambio di stato sospeso. Controlla l’oggetto.");
+        return result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
     }
     phase = "Cambio di stato";
     mutation = true;
@@ -245,12 +358,12 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
     const final = await check("Verifica cambio di stato");
     if (final.state === target && final.watermark === desired)
-      return result("COMPLETED", failure ? "Stato e watermark confermati dopo errore REST." : "Stato e watermark verificati.");
+      return result("COMPLETED", failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati."));
 
     if (failure?.rejected !== true || !same(final, updated))
-      return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati. Nessun ripristino.");
+      return result("REVIEW", (failure ? message(failure) : t("Stato finale inatteso.")) + " " + t("Esito incerto o dati cambiati. Nessun ripristino."));
     if (before.watermark === desired)
-      return result("FAILED", message(failure) + " Watermark già corretto, nessuna modifica.");
+      return result("FAILED", message(failure) + " " + t("Watermark già corretto, nessuna modifica."));
 
     phase = "Ripristino";
     log("ROLLBACK", { original: before.watermark, stamp: final.stamp });
@@ -259,13 +372,13 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     catch (e) { rollbackError = e; log("ROLLBACK_ERROR", { detail: message(e) }); }
     const restored = await check("Verifica ripristino");
     if (restored.state === before.state && restored.watermark === before.watermark)
-      return result("ROLLED_BACK", message(failure) + " Valore originale ripristinato e verificato.");
+      return result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato."));
     if (rollbackError?.rejected && same(restored, final))
-      return result("ROLLBACK_FAILED", message(failure) + " Ripristino rifiutato. " + message(rollbackError));
-    return result("REVIEW", "Ripristino non confermato. Verifica stato e attributo prima di intervenire.");
+      return result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError));
+    return result("REVIEW", t("Ripristino non confermato. Verifica stato e attributo prima di intervenire."));
   } catch (e) {
-    return result(mutation ? "REVIEW" : "BLOCKED", phase + " — " + message(e) +
-      (mutation ? " Verifica manuale necessaria." : ""));
+    return result(mutation ? "REVIEW" : "BLOCKED", t(phase) + " — " + message(e) +
+      (mutation ? " " + t("Verifica manuale necessaria.") : ""));
   }
 
   // Ordine inverso: cambio di stato, verifica, poi PATCH con il cestamp letto nel nuovo stato.
@@ -280,13 +393,13 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     const moved = await check("Verifica cambio di stato");
     if (moved.state !== target) {
       if (failure?.rejected && same(moved, before))
-        return result("FAILED", message(failure) + " Nessuna modifica.");
-      return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati.");
+        return result("FAILED", message(failure) + " " + t("Nessuna modifica."));
+      return result("REVIEW", (failure ? message(failure) : t("Stato finale inatteso.")) + " " + t("Esito incerto o dati cambiati."));
     }
     if (moved.watermark !== before.watermark)
-      return result("REVIEW", "Watermark cambiato durante il cambio di stato. Aggiornamento sospeso.");
+      return result("REVIEW", t("Watermark cambiato durante il cambio di stato. Aggiornamento sospeso."));
     if (moved.watermark === desired)
-      return result("COMPLETED", "Stato verificato. Watermark già corretto.");
+      return result("COMPLETED", t("Stato verificato. Watermark già corretto."));
     phase = "Aggiornamento watermark";
     log("PATCH", { before: moved });
     let stamp, problem;
@@ -294,16 +407,16 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
     const updated = await check("Verifica watermark");
     if (!problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired)
-      return result("COMPLETED", "Stato cambiato, poi watermark scritto e verificato.");
-    return result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") +
-      " Stato già cambiato in " + target + ", watermark non confermato. Aggiorna l’attributo manualmente.");
+      return result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato."));
+    return result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) +
+      " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
   }
 }
 
 // Selezione di tenant e contesto solo da Compass e Get Me.
 function discover(compass) {
   return new Promise((resolve, reject) => {
-    const fail = () => reject(Error("3DSpace non disponibile tramite Compass."));
+    const fail = () => reject(Error(t("3DSpace non disponibile tramite Compass.")));
     const timer = setTimeout(fail, 25000);
     compass.getServiceUrl({
       serviceName: "3DSpace",
@@ -321,7 +434,7 @@ function discover(compass) {
 // Il widget usa sempre la piattaforma del dashboard (x3dPlatformId); senza di essa solo se è l’unica.
 function currentPlatform(services, current) {
   const match = current ? services.filter(s => s.platformId === current) : services.length === 1 ? services : [];
-  if (!match.length) throw Error("Piattaforma corrente non disponibile tramite Compass.");
+  if (!match.length) throw Error(t("Piattaforma corrente non disponibile tramite Compass."));
   return match.slice(0, 1);
 }
 
@@ -333,7 +446,7 @@ function serverReason(response) {
     : typeof body?.error === "string" ? body.error : "";
   if (!text) return "";
   if (/unique constraint/i.test(text))
-    return "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.";
+    return t("Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.");
   return "Server: " + text.replace(/\s+/g, " ").slice(0, 300);
 }
 
@@ -341,7 +454,7 @@ function transport(waf, service, context) {
   const base = new URL(service.url);
   if (base.protocol !== "https:" || !base.hostname.endsWith(".3dexperience.3ds.com") ||
       base.username || base.password || base.port || base.search || base.hash || !service.platformId)
-    throw Error("URL 3DSpace Cloud non valida.");
+    throw Error(t("URL 3DSpace Cloud non valida."));
   const root = base.href.replace(/\/$/, "") + "/resources/";
   let csrf;
   async function request(path, method = "GET", body, override) {
@@ -354,7 +467,7 @@ function transport(waf, service, context) {
     if (method !== "GET") {
       if (!csrf) {
         const token = await request("v1/application/CSRF");
-        if (typeof token?.csrf?.value !== "string" || !token.csrf.value) throw Error("Token CSRF assente.");
+        if (typeof token?.csrf?.value !== "string" || !token.csrf.value) throw Error(t("Token CSRF assente."));
         csrf = token.csrf.value;
       }
       headers.ENO_CSRF_TOKEN = csrf;
@@ -362,21 +475,21 @@ function transport(waf, service, context) {
     }
     const label = method + " " + path.split("?")[0].split("/").pop();
     return new Promise((resolve, reject) => {
-      const timeout = () => reject(Error(label + " oltre il tempo massimo."));
+      const timeout = () => reject(Error(label + " " + t("oltre il tempo massimo.")));
       waf.authenticatedRequest(url.href, {
         method, headers, data: JSON.stringify(body), type: "json", cache: -1, timeout: 30000,
         onTimeout: timeout,
-        onPassportError() { csrf = null; reject(Error("Sessione 3DPassport non valida.")); },
+        onPassportError() { csrf = null; reject(Error(t("Sessione 3DPassport non valida."))); },
         onFailure(error, response) {
           const code = Number(error?.status || error?.httpStatus);
           if (code === 401 || code === 403) csrf = null;
           const reason = serverReason(response);
-          const detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + "." + (reason ? " " + reason : "");
+          const detail = label + " — " + (code ? "HTTP " + code : t("nessuna risposta")) + "." + (reason ? " " + reason : "");
           reject([400, 401, 403, 404, 405, 409, 412, 422].includes(code) ? rejected(detail) : Error(detail));
         },
         onComplete(response) {
           if (!response || typeof response !== "object" || response.error || response.errors?.length || response.success === false)
-            return reject(Error(label + " — risposta mancante o con errore applicativo."));
+            return reject(Error(label + " — " + t("risposta mancante o con errore applicativo.")));
           resolve(response);
         }
       });
@@ -399,13 +512,13 @@ async function credentials(waf, service) {
   const pc = person.preferredcredentials;
   const preferred = { role: pc?.role?.name, organization: pc?.organization?.name, space: pc?.collabspace?.name };
   if (![preferred.role, preferred.organization, preferred.space].every(p => typeof p === "string" && p))
-    throw Error("Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze).");
-  if (!couples.size) throw Error("Nessun ruolo disponibile per l’utente.");
+    throw Error(t("Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze)."));
+  if (!couples.size) throw Error(t("Nessun ruolo disponibile per l’utente."));
   return { preferred, couples };
 }
 
 function cloud(waf, service, me) {
-  if (!me?.preferred?.role) throw Error("Credenziali dell’utente non disponibili.");
+  if (!me?.preferred?.role) throw Error(t("Credenziali dell’utente non disponibili."));
   const current = [me.preferred.role, me.preferred.organization, me.preferred.space].join(".");
   // Senza ruolo specifico si legge con le credenziali correnti.
   const request = transport(waf, service, current);
@@ -429,14 +542,14 @@ function cloud(waf, service, me) {
     }
   };
   function item(id, kind) {
-    if (!validId(id)) throw Error("Physical ID non valido.");
+    if (!validId(id)) throw Error(t("Physical ID non valido."));
     return models[kind].path + id;
   }
   function member(response, id) {
     const data = response.member;
     if (!Array.isArray(data) || data.length !== 1 || data[0]?.id?.toUpperCase() !== id ||
         typeof data[0].cestamp !== "string" || !data[0].cestamp)
-      throw Error("Risposta priva di ID corrispondente o cestamp.");
+      throw Error(t("Risposta priva di ID corrispondente o cestamp."));
     return data[0];
   }
   async function fetch(id, context) {
@@ -461,11 +574,11 @@ function cloud(waf, service, me) {
     async read(id, context) {
       const { kind, m } = await fetch(id, context);
       const model = models[kind];
-      if (!model.valid(m)) throw Error("Il riferimento non è un Physical Product (VPMReference).");
+      if (!model.valid(m)) throw Error(t("Il riferimento non è un Physical Product (VPMReference)."));
       const watermark = m[model.attributes]?.[attribute];
-      if (typeof watermark !== "string") throw Error("Attributo " + attribute + " assente o non testuale. Controlla nome DB e permessi.");
+      if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
       const state = technical(m.state);
-      if (!states.includes(state)) throw Error("Maturity state non supportato. Verifica la policy dell’oggetto.");
+      if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
       return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp,
         space: typeof m.collabspace === "string" ? m.collabspace : "",
         organization: typeof m.organization === "string" ? m.organization : "" };
@@ -477,7 +590,7 @@ function cloud(waf, service, me) {
       const entry = data?.[0];
       if (!Array.isArray(data) || data.length !== 1 || entry?.id?.toUpperCase() !== id ||
           !Array.isArray(entry.nextStates) || !entry.nextStates.every(s => typeof s === "string"))
-        throw Error("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant.");
+        throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
       rawStates.set(id, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
       return entry.nextStates.map(technical);
     },
@@ -539,9 +652,12 @@ function demo() {
   };
 }
 
-// Etichette italiane degli stati di maturità. Il valore tecnico resta nel tooltip e nei dati.
-const stateLabels = { PRIVATE: "Privato", IN_WORK: "In corso", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" };
-const stateLabel = state => stateLabels[state] || state;
+// Etichette degli stati di maturità come in 3DEXPERIENCE. Il valore tecnico resta nel tooltip e nei dati.
+const stateLabels = {
+  it: { PRIVATE: "Privato", IN_WORK: "In lavorazione", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" },
+  en: { PRIVATE: "Private", IN_WORK: "In Work", FROZEN: "Frozen", RELEASED: "Released", OBSOLETE: "Obsolete" }
+};
+const stateLabel = state => stateLabels[language][state] || state;
 
 const statuses = {
   READY: ["Pronto", "info"], BUSY: ["In corso…", "info"], DRY_RUN: ["Dry Run riuscito", "info"],
@@ -550,15 +666,30 @@ const statuses = {
   REVIEW: ["Da verificare", "error"], ROLLBACK_FAILED: ["Ripristino fallito", "error"]
 };
 
+// Contenuto 3DXContent per trascinare le righe su altri widget (stesso formato di 3DSearch e Content Explorer).
+function dragContent(items, env) {
+  return {
+    protocol: "3DXContent", version: "1.1", source: "Approval", widgetId: env.widgetId,
+    data: { items: items.map(item => ({
+      envId: env.platformId, serviceId: "3DSpace", contextId: env.contextId || "",
+      objectId: item.id, objectType: item.kind === "drawing" ? "Drawing" : "VPMReference",
+      displayName: item.title, displayType: kinds[item.kind] ? kinds[item.kind].label : ""
+    })) }
+  };
+}
+
 function mount(host, platform) {
   if (host.querySelector(".mw")) return;
   const local = !platform;
+  if (document.documentElement) document.documentElement.lang = language;
   // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
   const icons = {
     product: ["component", "M12 3.5 19.5 7.7v8.6L12 20.5 4.5 16.3V7.7L12 3.5Z M12 3.5v8.6m0 0L4.5 7.7m7.5 4.4 7.5-4.4M12 12.1v8.4"],
+    drawing: ["doc", "M6 3h9l4 4v14H6z M15 3v4h4 M9 13h7 M9 17h5"],
     drop: ["download", "M12 2v13 M7 10l5 5 5-5 M3 14v6h18v-6"],
     export: ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
     refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
+    clear: ["trash", "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"],
     promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
   };
   const icon = (name, size = 16) => '<span class="ico fonticon fonticon-' + icons[name][0] +
@@ -580,49 +711,46 @@ function mount(host, platform) {
   app.className = local ? "mw local" : "mw";
   // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
   app.innerHTML = `
-    <header>${icon("product", 20)}<h1>Maturity Watermark</h1>
-      <span class="demo" hidden="hidden">DEMO LOCALE</span>
-      <button class="right icon export" title="Esporta log" aria-label="Esporta log">${icon("export")}</button>
-    </header>
-    <div class="log" hidden="hidden">
-      <strong>Log JSON</strong> · Se il download è bloccato, seleziona e copia il testo.
-      <textarea readonly="readonly" aria-label="Log JSON"></textarea>
-      <button class="selectLog">Seleziona tutto</button> <button class="closeLog">Chiudi</button>
-    </div>
-    <div class="setup">
-      <label><span>Piattaforma</span><select class="tenant"></select></label>
-      <label><span>Ruolo corrente</span><select class="context" aria-label="Credenziali preferite dell’utente"></select></label>
-    </div>
-    <div class="drop">${icon("drop", 30)}<div><strong>Trascina qui Physical Product o Drawing</strong>
-      <div class="hint">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>
-    </div>
     <div class="bar">
-      <button class="icon refresh" title="Aggiorna" aria-label="Aggiorna">${icon("refresh")}</button>
-      <button class="clear">Svuota</button>
       <span class="count"></span>
+      <span class="demo" hidden="hidden">${t("DEMO LOCALE")}</span>
       <label class="right"><input class="dry" type="checkbox" checked="checked" />Dry Run</label>
       <button class="primary run"></button>
+      <span class="sep"></span>
+      <button class="icon refresh" title="${t("Aggiorna")}" aria-label="${t("Aggiorna")}">${icon("refresh", 20)}</button>
+      <button class="icon clear" title="${t("Svuota")}" aria-label="${t("Svuota")}">${icon("clear", 20)}</button>
+      <button class="icon export" title="${t("Esporta log")}" aria-label="${t("Esporta log")}">${icon("export", 20)}</button>
+    </div>
+    <div class="log" hidden="hidden">
+      <strong>${t("Log JSON")}</strong> · ${t("Se il download è bloccato, seleziona e copia il testo.")}
+      <textarea readonly="readonly" aria-label="${t("Log JSON")}"></textarea>
+      <button class="selectLog">${t("Seleziona tutto")}</button> <button class="closeLog">${t("Chiudi")}</button>
+    </div>
+    <div class="drop">${icon("drop", 22)}<div><strong>${t("Trascina qui Physical Product o Drawing")}</strong>
+      <div class="hint">${t("3DSearch, Bookmark Editor o ENOVIA Content Explorer")}</div></div>
     </div>
     <div class="confirm" hidden="hidden"><strong></strong>
-      <button class="right cancel">Annulla</button><button class="primary accept">Conferma cambio di stato</button>
+      <button class="right cancel">${t("Annulla")}</button><button class="primary accept">${t("Conferma cambio di stato")}</button>
     </div>
     <div class="alert" role="alert" hidden="hidden"></div>
-    <div class="scroll"><table aria-label="Oggetti e MaturityWatermark">
-      <thead><tr><th><input class="all" type="checkbox" aria-label="Seleziona tutti gli oggetti disponibili" /></th>
-        <th>Oggetto · Revisione</th><th>Space</th><th>Ruolo per l’operazione</th><th>Stato attuale</th><th>Destinazione</th>
-        <th>Watermark</th><th>Esito</th>
+    <div class="scroll"><table aria-label="${t("Oggetti e MaturityWatermark")}">
+      <thead><tr><th><input class="all" type="checkbox" aria-label="${t("Seleziona tutti gli oggetti disponibili")}" /></th>
+        <th>${t("Miniatura")}</th><th>${t("Titolo")}</th><th>${t("Revisione")}</th><th>${t("Space")}</th>
+        <th>${t("Ruolo per l’operazione")}</th><th>${t("Stato di maturità")}</th><th>${t("Destinazione")}</th>
+        <th>${t("Watermark")}</th><th>${t("Esito")}</th>
       </tr></thead><tbody></tbody></table>
-      <div class="empty">Nessun oggetto caricato</div>
+      <div class="empty">${t("Nessun oggetto caricato")}</div>
     </div>
     <footer role="status"><span class="summary"></span><span class="right hint"></span></footer>`;
   host.appendChild(app);
   resolveIcons(app);
   const find = selector => app.querySelector(selector);
-  const tenant = find(".tenant"), context = find(".context"), dry = find(".dry"), run = find(".run");
+  const dry = find(".dry"), run = find(".run");
   const all = find(".all"), drop = find(".drop"), refresh = find(".refresh"), clear = find(".clear");
   const confirm = find(".confirm"), alert = find(".alert"), tbody = find("tbody");
   const rows = [], events = [];
-  let services = [], api, busy = false, confirming = false;
+  // Piattaforma e contesto correnti: mostrati nelle opzioni del widget, non nel corpo.
+  let services = [], api, busy = false, confirming = false, platformId = "", contextId = "", iconBase = "";
   // Scelta del Dry Run conservata tra le sessioni: preferenza del widget via setValue (senza dichiarazione XML,
   // che 3DDashboard non accetta in questo widget), localStorage nella demo.
   function savedDry() {
@@ -637,11 +765,22 @@ function mount(host, platform) {
       else platform.uwa.setValue("dryRun", String(value));
     } catch (e) { /* preferenza non salvabile: resta la scelta corrente */ }
   }
+  // Voce informativa nelle opzioni del widget (menu Proprietà): una lista con il solo valore corrente.
+  function preference(name, label, value, text) {
+    if (local) return;
+    const uwa = platform.uwa, options = [{ value, label: text }];
+    try {
+      const existing = typeof uwa.getPreference === "function" ? uwa.getPreference(name) : null;
+      if (existing) Object.assign(existing, { label, options, defaultValue: value });
+      else uwa.addPreference({ name, type: "list", label, defaultValue: value, options });
+      uwa.setValue(name, value);
+    } catch (e) { /* opzioni non disponibili: il contesto resta nel log e nei tooltip */ }
+  }
   dry.checked = savedDry();
   function notify(text = "") { alert.textContent = text; alert.hidden = !text; }
   function record(data) {
     find(".log").hidden = true;
-    events.push({ time: new Date().toISOString(), tenant: tenant.value, context: context.value, ...data });
+    events.push({ time: new Date().toISOString(), tenant: platformId, context: contextId, ...data });
     find(".export").disabled = false;
   }
   function element(tag, text, css = "") {
@@ -650,24 +789,52 @@ function mount(host, platform) {
     child.className = css;
     return child;
   }
-  function option(value, text = value) {
-    const node = element("option", text);
-    node.value = value;
-    return node;
-  }
   function valueText(value) {
-    return element("span", value === "" ? "«vuoto»" : value ?? "—", value === "" ? "hint" : "value");
+    return element("span", value === "" ? t("«vuoto»") : value ?? "—", value === "" ? "hint" : "value");
+  }
+  // Icone di tipo e miniature delle risorse 3DSpace usate da Content Explorer; SVG nella demo o se mancano.
+  const typeFiles = { product: "I_VPMNavProduct", drawing: "I_VPMNavDrawing" };
+  function picture(kind, large) {
+    const name = kind === "drawing" ? "drawing" : "product";
+    const fallback = () => {
+      const span = document.createElement("span");
+      span.innerHTML = icon(name, large ? 30 : 20);
+      const node = span.firstChild;
+      if (large) node.classList.add("thumb");
+      resolveIcons(span);
+      return node;
+    };
+    if (!iconBase) return fallback();
+    const img = document.createElement("img");
+    img.alt = "";
+    img.className = large ? "thumb" : "";
+    img.src = iconBase + (large ? "large/" + typeFiles[name] + "108x144.png" : "small/" + typeFiles[name] + ".png");
+    img.onerror = () => { if (img.parentNode) img.parentNode.replaceChild(fallback(), img); };
+    return img;
   }
   const eligible = r => !!r.plan?.target && !r.plan.access?.error && ["READY", "DRY_RUN"].includes(r.status);
   const selected = () => rows.filter(r => eligible(r) && r.selected);
   const needsReview = r => ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
+  // Trascinamento verso altri widget: la riga, oppure tutte le righe selezionate se la riga è selezionata.
+  function draggable(tr, r) {
+    const list = (r.selected && eligible(r) ? selected() : [r]).map(x => ({ id: x.id, kind: x.plan.kind, title: x.plan.title }));
+    const content = JSON.stringify(dragContent(list, { platformId, contextId, widgetId: local ? "" : platform.uwa.id }));
+    tr.title = t("Trascina le righe su altri widget");
+    if (!local && platform.dnd && typeof platform.dnd.draggable === "function") {
+      platform.dnd.draggable(tr, { data: content });
+      return;
+    }
+    tr.setAttribute("draggable", "true");
+    tr.ondragstart = event => {
+      event.dataTransfer.setData("text/plain", content);
+      event.dataTransfer.effectAllowed = "copy";
+    };
+  }
 
   function render() {
     const locked = busy || confirming, count = selected().length;
     const available = rows.filter(eligible).length;
     const totals = new Map();
-    tenant.disabled = true; // sempre la piattaforma corrente del dashboard
-    context.disabled = true; // credenziali preferite dell'utente, solo informative
     all.disabled = locked || !available;
     all.checked = count > 0 && count === available;
     all.indeterminate = count > 0 && count < available;
@@ -675,18 +842,18 @@ function mount(host, platform) {
     refresh.disabled = locked;
     dry.disabled = locked;
     run.disabled = locked || !count;
-    run.innerHTML = icon("promote") + (dry.checked ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
+    run.innerHTML = icon("promote") + t(dry.checked ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
     resolveIcons(run);
     find(".export").disabled = !events.length;
     find(".empty").hidden = !!rows.length;
-    find(".count").textContent = count + " selezionati su " + rows.length;
+    find(".count").textContent = t("{0} selezionati su {1}", count, rows.length);
     confirm.hidden = !confirming;
     const roles = new Map();
     for (const r of selected()) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
-    find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value +
-      (roles.size ? "? Ruoli usati: " + [...roles].map(([role, n]) => role + " " + n).join(", ") : "?");
-    find("footer .hint").textContent = dry.checked ? "Dry Run · Nessuna scrittura" :
-      local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta";
+    find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) +
+      (roles.size ? " " + t("Ruoli usati") + ": " + [...roles].map(([role, n]) => role + " " + n).join(", ") : "");
+    find("footer .hint").textContent = t(dry.checked ? "Dry Run · Nessuna scrittura" :
+      local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
     tbody.replaceChildren();
     for (const r of rows) {
       const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
@@ -694,23 +861,23 @@ function mount(host, platform) {
       cb.type = "checkbox";
       cb.checked = active && r.selected;
       cb.disabled = locked || !active;
-      cb.setAttribute("aria-label", "Seleziona " + r.id);
+      cb.setAttribute("aria-label", t("Seleziona {0}", r.id));
       cb.onchange = () => { r.selected = cb.checked; render(); };
       if (cb.checked) tr.className = "selected";
-      const selection = tr.insertCell();
-      selection.append(cb);
-      const product = tr.insertCell();
-      const pid = element("small", r.id, "pid");
-      pid.title = r.id;
-      const kind = kinds[p?.kind || r.kind]?.label;
-      product.append(element("strong", p?.title || r.title), document.createTextNode(p ? " · " + p.revision : ""), pid);
-      if (kind) product.append(element("small", kind, "hint"));
+      tr.insertCell().append(cb);
+      const kind = p?.kind || r.kind;
+      tr.insertCell().append(picture(kind, true));
+      const title = tr.insertCell(), name = element("div", "", "title");
+      name.append(picture(kind, false), element("span", p?.title || r.title));
+      title.append(name);
+      title.title = (p?.title || r.title) + "\n" + (kinds[kind]?.label || "") + " · " + r.id;
+      tr.insertCell().textContent = p?.revision || "—";
       tr.insertCell().textContent = p?.space || "—";
       const role = tr.insertCell(), access = p?.access;
       if (access) {
-        role.append(element("strong", access.label), element("small", access.required, access.role === ownerRole ? "warn" : "hint"));
-        if (access.error) role.append(element("small", access.error, "error"));
-        role.title = access.context || "";
+        role.append(element("span", access.label, access.role === ownerRole ? "warn" : ""));
+        role.title = access.required + (access.context ? " · " + access.context : "");
+        if (access.error) { role.append(element("small", access.error, "error")); role.title += "\n" + access.error; }
       } else role.textContent = "—";
       const state = r.observed?.state || p?.state, badge = state && element("span", stateLabel(state), "badge " + state);
       if (badge) badge.title = state;
@@ -718,11 +885,15 @@ function mount(host, platform) {
       const target = tr.insertCell();
       if (p?.target) {
         const select = document.createElement("select");
-        select.setAttribute("aria-label", "Destinazione " + r.id);
+        select.setAttribute("aria-label", t("Destinazione {0}", r.id));
         for (const [move, label] of [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]) {
           const group = document.createElement("optgroup");
           group.label = label;
-          for (const s of p.options) if (direction(p.state, s) === move) group.append(option(s, stateLabel(s)));
+          for (const s of p.options) if (direction(p.state, s) === move) {
+            const node = element("option", stateLabel(s));
+            node.value = s;
+            group.append(node);
+          }
           if (group.children.length) select.append(group);
         }
         select.value = p.target;
@@ -740,16 +911,17 @@ function mount(host, platform) {
         if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
       } else mark.textContent = "—";
       const [label, css] = statuses[r.status], outcome = tr.insertCell();
-      outcome.append(element("strong", label, css));
-      if (r.detail) outcome.append(element("small", r.detail));
+      outcome.append(element("span", t(label), css));
+      if (r.detail) { outcome.append(element("small", r.detail)); outcome.title = r.detail; }
       if (needsReview(r) && r.observed)
-        outcome.append(element("small", "Ultima lettura · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || "«vuoto»")));
+        outcome.append(element("small", t("Ultima lettura") + " · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || t("«vuoto»"))));
+      if (p && !locked) draggable(tr, r);
       tbody.append(tr);
-      totals.set(label, 1 + (totals.get(label) || 0));
+      totals.set(t(label), 1 + (totals.get(t(label)) || 0));
     }
-    find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." :
+    find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") :
       [...totals].map(([label, n]) => label + " " + n).join(" · ") ||
-      (api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
+      t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
   }
 
   async function task(action) {
@@ -770,7 +942,7 @@ function mount(host, platform) {
       if (previous && plan.options.includes(previous.target)) withAccess(api, Object.assign(plan, { target: previous.target }));
       row.plan = plan;
       row.status = plan.target ? "READY" : "BLOCKED";
-      row.detail = plan.target ? "" : plan.reason || "Nessuno stato di destinazione disponibile.";
+      row.detail = plan.target ? "" : plan.reason || t("Nessuno stato di destinazione disponibile.");
       row.selected = !!plan.target && !plan.access?.error && (previous ? wasSelected : true);
     } catch (e) {
       row.status = "BLOCKED";
@@ -788,32 +960,34 @@ function mount(host, platform) {
       if (ref.error) record({ event: "DROP_REJECTED", id: ref.id, detail: ref.error });
       else { api.hint?.(ref.id, ref.kind); await inspect(row); }
     }
-    if (duplicates) notify("Oggetti già presenti ignorati · " + duplicates);
+    if (duplicates) notify(t("Oggetti già presenti ignorati · {0}", duplicates));
   }
   async function connect() {
     api = null;
     dry.checked = savedDry();
-    const service = services.find(s => s.platformId === tenant.value);
+    const service = services.find(s => s.platformId === platformId);
     if (!service) return;
+    iconBase = service.url.replace(/\/$/, "") + "/snresources/images/icons/";
     const me = await credentials(platform.waf, service);
     const p = me.preferred;
-    context.replaceChildren(option([p.role, p.organization, p.space].join("."),
-      roleLabel(p.role) + " · " + p.organization + " · " + p.space));
+    contextId = [p.role, p.organization, p.space].join(".");
+    preference("approvalContext", t("Contesto corrente"), contextId, roleLabel(p.role) + " · " + p.organization + " · " + p.space);
     api = cloud(platform.waf, service, me);
   }
   async function initialize() {
     if (local) {
       api = demo();
+      platformId = "DEMO";
+      const p = api.me.preferred;
+      contextId = [p.role, p.organization, p.space].join(".");
       await load(api.ids.map((id, i) => ({ id, kind: api.kinds[i] })));
       return;
     }
     services = [];
     api = null;
-    tenant.replaceChildren(option("", "Piattaforma corrente"));
-    context.replaceChildren(option("", "Credenziali in lettura…"));
     services = currentPlatform(await discover(platform.compass), platform.uwa.getValue("x3dPlatformId"));
-    tenant.replaceChildren(option(services[0].platformId));
-    tenant.value = services[0].platformId;
+    platformId = services[0].platformId;
+    preference("approvalPlatform", t("Piattaforma"), platformId, platformId);
     await connect();
   }
   function reload() {
@@ -821,12 +995,12 @@ function mount(host, platform) {
       if (!rows.length) return initialize();
       dry.checked = savedDry();
       for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
-      if (rows.some(needsReview)) notify("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle.");
+      if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
     });
   }
   refresh.onclick = reload;
   clear.onclick = () => {
-    if (rows.some(needsReview) && !window.confirm("Ci sono esiti da verificare. Svuotare la tabella conservando il log?")) return;
+    if (rows.some(needsReview) && !window.confirm(t("Ci sono esiti da verificare. Svuotare la tabella conservando il log?"))) return;
     rows.length = 0; dry.checked = savedDry(); notify(); render();
   };
   all.onchange = () => { for (const row of rows) row.selected = eligible(row) && all.checked; render(); };
@@ -841,7 +1015,7 @@ function mount(host, platform) {
         if (row.status !== "DRY_RUN") row.selected = false;
       }
       dry.checked = savedDry();
-      if (rows.some(needsReview)) notify("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.");
+      if (rows.some(needsReview)) notify(t("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere."));
     });
   }
   run.onclick = () => {
@@ -866,11 +1040,11 @@ function mount(host, platform) {
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   };
   if (local) {
-    find(".setup").hidden = true; find(".demo").hidden = false;
-    drop.querySelector("strong").textContent = "Anteprima con cinque Physical Product e un Drawing di esempio";
-    drop.querySelector(".hint").textContent = "Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.";
-    refresh.title = "Riavvia demo";
-    refresh.setAttribute("aria-label", "Riavvia demo");
+    find(".demo").hidden = false;
+    drop.querySelector("strong").textContent = t("Anteprima con cinque Physical Product e un Drawing di esempio");
+    drop.querySelector(".hint").textContent = t("Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.");
+    refresh.title = t("Riavvia demo");
+    refresh.setAttribute("aria-label", t("Riavvia demo"));
     refresh.onclick = () => task(async () => { rows.length = 0; dry.checked = savedDry(); await initialize(); });
   } else {
     platform.dnd.droppable(drop, {
@@ -878,9 +1052,9 @@ function mount(host, platform) {
       leave() { drop.classList.remove("over"); },
       drop(raw) {
         drop.classList.remove("over");
-        if (busy || confirming) return notify("Completa l’operazione corrente, poi ripeti il trascinamento.");
-        if (!api) return notify("Credenziali non ancora disponibili. Attendi o premi Aggiorna.");
-        task(() => load(parseDrop(raw, tenant.value)));
+        if (busy || confirming) return notify(t("Completa l’operazione corrente, poi ripeti il trascinamento."));
+        if (!api) return notify(t("Credenziali non ancora disponibili. Attendi o premi Aggiorna."));
+        task(() => load(parseDrop(raw, platformId)));
       }
     });
     platform.uwa.addEvent("onRefresh", reload);
@@ -892,8 +1066,12 @@ function mount(host, platform) {
 }
 
 function start(uwa) {
+  // Lingua impostata in 3DEXPERIENCE: widget.lang, con il parametro lang dell'iframe come riserva.
+  let lang = uwa.lang;
+  try { lang = lang || new URLSearchParams(window.location.search).get("lang"); } catch (e) { /* nessun parametro */ }
+  setLanguage(lang || (window.navigator && window.navigator.language));
   function fail() {
-    uwa.body.textContent = "Moduli 3DEXPERIENCE non disponibili. Verifica la configurazione come Additional App attendibile.";
+    uwa.body.textContent = t("Moduli 3DEXPERIENCE non disponibili. Verifica la configurazione come Additional App attendibile.");
   }
   try {
     require(["DS/WAFData/WAFData", "DS/DataDragAndDrop/DataDragAndDrop", "DS/i3DXCompassServices/i3DXCompassServices"],
@@ -903,9 +1081,16 @@ function start(uwa) {
 if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "function") {
   widget.addEvent("onLoad", function () { start(widget); });
 } else if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", function () { mount(document.body, null); });
+  document.addEventListener("DOMContentLoaded", function () {
+    // Demo: ?lang=en|it, altrimenti la lingua del browser.
+    let lang = "";
+    try { lang = new URLSearchParams(window.location.search).get("lang"); } catch (e) { /* nessun parametro */ }
+    setLanguage(lang || window.navigator.language);
+    mount(document.body, null);
+  });
 } else if (typeof module !== "undefined") {
-  module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction };
+  module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
+    watermarkFor, direction, setLanguage, t, stateLabel, dragContent };
 }
 }());
 //]]>
