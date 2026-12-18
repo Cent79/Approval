@@ -8,6 +8,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 2. **Regole di dominio.**
    - `states` = `PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE`. `normalize` accetta `IN_WORK`, `In Work`, `dslc:MaturityStateInWork`.
    - `watermarkFor(target)`: il nome tecnico, tranne `RELEASED` che scrive `""`.
+   - Storico dei rilasci: `releaseKeys` (Revision/Approver/ApprovedDate × 01..03), `releaseDate(date)` (formato 3DSpace in UTC), `releaseHistory(history, revision, approver, date)` (scalatura e slot 01), `historyConfirmed` e `historySame` per le verifiche. `api.read` restituisce `history` solo se l’oggetto ha tutti e nove gli attributi; `api.write(id, value, stamp, context, extra)` unisce `extra` al PATCH del watermark; `api.user` è il nome per Approver01.
    - `direction(from, to)`: PROMOTE o DEMOTE secondo l’ordine di `states`.
    - Ruoli: `ownerRole = VPLMProjectAdministrator`. `needsOwner(from)` è vero in uscita da RELEASED o OBSOLETE. `accessFor(me, item, target)` restituisce `{ role, label, required, context, error }`, con `context = ruolo.organizzazione.space` dell’oggetto. `widestContext` (Owner se disponibile, altrimenti il ruolo corrente) serve solo per leggere le transizioni.
 3. **Drop.** `parseDrop(raw, tenant)` accetta il protocollo `3DXContent`, scarta tenant diversi, tipi non supportati e duplicati. `kinds` elenca i tipi accettati: product (`VPMReference`, `dseng:EngItem`, `Physical Product`) e drawing (`Drawing`, `dsdrw:Drawing`).
@@ -24,18 +25,19 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 6. **Integrazioni di piattaforma.**
    - `subjectTags(rows)` e `filteredIds(event)` gestiscono i 6WTags.
    - `dragContent(items, env)` crea il contenuto 3DXContent per trascinare le righe su altri widget.
-7. **UI: `mount(host, platform)`.** Costruisce la barra comandi, la griglia (colonne in `columns`, celle in una mappa `cells` aggiunte in ordine di colonna), l’ordinamento, il ridimensionamento, Trova/Cerca, i filtri di tipo, il proxy 6WTags, il drag & drop e le preferenze.
+7. **Parallelismo.** `inPool(items, parallel, worker)` con `parallel = 6` per caricare, rileggere ed eseguire le righe. `transport` condivide una sola promessa CSRF tra le chiamate parallele. `preview` lancia indice 6W e getNextStates insieme.
+8. **UI: `mount(host, platform)`.** Costruisce la barra comandi, la griglia (colonne in `columns`, celle in una mappa `cells` aggiunte in ordine di colonna), l’ordinamento, il ridimensionamento, Trova/Cerca, i filtri di tipo, il proxy 6WTags, il drag & drop e le preferenze.
    - `preference(name, label, value, options)` dichiara una preferenza UWA a runtime, in sola lettura se ha meno di due opzioni.
    - `chooseContext()` e `contextChanged()` gestiscono il contesto scelto nelle opzioni (`approvalContext`).
    - `useNativeAssets(space)` carica le icone di Content Explorer e il CSS dei glifi WebUX da 3DSpace.
    - `connect()`, `initialize()` e `reload()` gestiscono l’avvio. Eventi UWA: `onRefresh` → `reload`, `endEdit` → `contextChanged`.
-8. **`start(uwa)`.** Punto d’ingresso. In piattaforma usa `widget` e i moduli AMD `DS/WAFData/WAFData`, `DS/DataDragAndDrop/DataDragAndDrop`, `DS/i3DXCompassServices/i3DXCompassServices`, `DS/TagNavigatorProxy/TagNavigatorProxy`. Fuori dalla piattaforma avvia `demo()`.
+9. **`start(uwa)`.** Punto d’ingresso. In piattaforma usa `widget` e i moduli AMD `DS/WAFData/WAFData`, `DS/DataDragAndDrop/DataDragAndDrop`, `DS/i3DXCompassServices/i3DXCompassServices`, `DS/TagNavigatorProxy/TagNavigatorProxy`. Fuori dalla piattaforma avvia `demo()`.
 
 ## Esportazioni per i test
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService`
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, releaseHistory, releaseDate`
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 

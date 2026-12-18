@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
 const mod = {};
 new Function("module", script)(mod);
-const { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform } = mod.exports;
+const { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, releaseHistory, releaseDate } = mod.exports;
 
 const id = "ABCDEF0123456789ABCDEF0123456789";
 const service = { platformId: "R123", url: "https://r123-eu1-space.3dexperience.3ds.com/enovia" };
@@ -34,13 +34,14 @@ test("Compass service discovery, Get Me and untrusted host rejection", async () 
   } });
   assert.equal(services[0], service);
   const found = await credentials({ authenticatedRequest(url, options) {
-    assert.match(url, /pno\/person\?current=true&select=preferredcredentials&select=collabspaces&tenant=R123/);
+    assert.match(url, /pno\/person\?current=true&select=preferredcredentials&select=collabspaces&select=firstname&select=lastname&tenant=R123/);
     const pair = { role: { name: "VPLMProjectAdministrator" }, organization: { name: "Company" } };
     const leader = { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" } };
-    options.onComplete({ collabspaces: [{ name: "Team A", couples: [pair, leader, pair] }],
+    options.onComplete({ firstname: "Davide", lastname: "Centomo", name: "dcentomo", collabspaces: [{ name: "Team A", couples: [pair, leader, pair] }],
       preferredcredentials: { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" }, collabspace: { name: "Team A" } } });
   } }, service);
   assert.deepEqual(found.preferred, me.preferred);
+  assert.equal(found.name, "Davide Centomo");
   assert.deepEqual([...found.couples].sort(), [...me.couples].sort());
   // Contesti impersonabili per le opzioni del widget: senza duplicati, ordinati per space e ruolo.
   assert.deepEqual(found.contexts.map(c => c.role), ["VPLMProjectAdministrator", "VPLMProjectLeader"]);
@@ -52,10 +53,11 @@ function fixture(overrides = {}) {
   const item = { id, title: "Test", revision: "A", state: "IN_WORK", watermark: "custom", stamp: "1", ...overrides };
   const calls = [], events = [];
   const api = {
-    async read() { return { ...item }; },
+    async read() { return { ...item, history: item.history && { ...item.history } }; },
     async nextStates() { return ["PRIVATE", "FROZEN", "RELEASED", "UNKNOWN"]; },
-    async write(key, value, stamp) {
-      calls.push(["PATCH", value, stamp]);
+    async write(key, value, stamp, context, extra) {
+      calls.push(extra ? ["PATCH", value, stamp, extra] : ["PATCH", value, stamp]);
+      if (extra) item.history = { ...extra };
       assert.equal(key, id);
       assert.equal(stamp, item.stamp);
       item.watermark = value;
@@ -464,4 +466,62 @@ test("6WTags: native categories per loaded row, filter keeps only the subjects r
   assert.equal(filteredIds({ allfilters: {}, filteredSubjectList: [] }), null);
   assert.equal(filteredIds(undefined), null);
   assert.deepEqual([...filteredIds({ allfilters: { "ds6w:what/ds6w:status": [{}] }, filteredSubjectList: ["pid://" + id.toLowerCase()] })], [id]);
+});
+
+const emptyHistory = () => ({ Revision01: "", Approver01: "", ApprovedDate01: "", Revision02: "", Approver02: "",
+  ApprovedDate02: "", Revision03: "", Approver03: "", ApprovedDate03: "" });
+
+test("release history: shift when Revision01 differs (empty too), overwrite slot 01 for the same revision", () => {
+  const old = { Revision01: "A", Approver01: "Anna", ApprovedDate01: "1/2/2026 9:00:00 AM",
+    Revision02: "0", Approver02: "Bruno", ApprovedDate02: "1/1/2025 9:00:00 AM",
+    Revision03: "-", Approver03: "Carla", ApprovedDate03: "1/1/2024 9:00:00 AM" };
+  assert.deepEqual(releaseHistory(old, "B", "Davide Centomo", "12/18/2026 10:15:00 PM"), {
+    Revision01: "B", Approver01: "Davide Centomo", ApprovedDate01: "12/18/2026 10:15:00 PM",
+    Revision02: "A", Approver02: "Anna", ApprovedDate02: "1/2/2026 9:00:00 AM",
+    Revision03: "0", Approver03: "Bruno", ApprovedDate03: "1/1/2025 9:00:00 AM" });
+  assert.deepEqual(releaseHistory(old, "A", "Davide Centomo", "d"), { ...old, Approver01: "Davide Centomo", ApprovedDate01: "d" });
+  const first = releaseHistory(emptyHistory(), "A", "Davide Centomo", "d");
+  assert.deepEqual(first, { ...emptyHistory(), Revision01: "A", Approver01: "Davide Centomo", ApprovedDate01: "d" });
+  assert.equal(releaseDate(new Date(Date.UTC(2026, 11, 22, 18, 15, 47))), "12/22/2026 6:15:47 PM");
+  assert.equal(releaseDate(new Date(Date.UTC(2026, 0, 5, 0, 7, 3))), "1/5/2026 12:07:03 AM");
+});
+
+test("promote to RELEASED writes the release history in the watermark PATCH, before changeState", async () => {
+  const history = { ...emptyHistory(), Revision01: "0", Approver01: "Anna", ApprovedDate01: "1/2/2026 9:00:00 AM" };
+  const { api, run, calls, item } = fixture({ state: "FROZEN", watermark: "FROZEN", history });
+  api.user = "Davide Centomo";
+  const result = await run();
+  assert.equal(result.status, "COMPLETED");
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], ["POST", "RELEASED"]);
+  const [, value, , extra] = calls[0];
+  assert.equal(value, "");
+  assert.deepEqual({ ...extra, ApprovedDate01: "" }, { ...emptyHistory(), Revision01: "A", Approver01: "Davide Centomo",
+    Revision02: "0", Approver02: "Anna", ApprovedDate02: "1/2/2026 9:00:00 AM" });
+  assert.match(extra.ApprovedDate01, /^\d{1,2}\/\d{1,2}\/\d{4} \d{1,2}:\d{2}:\d{2} [AP]M$/);
+  assert.equal(item.history.Revision01, "A");
+  // Watermark già corretto: il PATCH parte comunque per lo storico.
+  const again = fixture({ state: "FROZEN", watermark: "", history: emptyHistory() });
+  again.api.user = "Davide Centomo";
+  assert.equal((await again.run()).status, "COMPLETED");
+  assert.equal(again.calls[0][0], "PATCH");
+  // Nessuno storico per gli altri passaggi, per oggetti senza attributi e senza utente blocca.
+  const frozen = fixture({ history: emptyHistory() });
+  frozen.api.user = "Davide Centomo";
+  frozen.plan.target = "FROZEN";
+  assert.equal((await frozen.run()).status, "COMPLETED");
+  assert.equal(frozen.calls[0].length, 3);
+  const nouser = fixture({ history: emptyHistory() });
+  assert.equal((await nouser.run()).status, "BLOCKED");
+  assert.deepEqual(nouser.calls, []);
+});
+
+test("refused release restores watermark and the previous history", async () => {
+  const history = { ...emptyHistory(), Revision01: "0", Approver01: "Anna", ApprovedDate01: "1/2/2026 9:00:00 AM" };
+  const { api, run, calls, item } = fixture({ history: { ...history } });
+  api.user = "Davide Centomo";
+  api.promote = refusal;
+  assert.equal((await run()).status, "ROLLED_BACK");
+  assert.deepEqual(calls[1], ["PATCH", "custom", "2", history]);
+  assert.deepEqual(item.history, history);
 });
