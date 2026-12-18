@@ -333,17 +333,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         var _pc$role, _pc$organization, _pc$collabspace;
         var couples = new Set(),
           contexts = [];
-        var _iterator13 = _createForOfIteratorHelper(person.collabspaces || []),
-          _step13;
+        var _iterator14 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step14;
         try {
-          for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
-            var space = _step13.value;
-            var _iterator14 = _createForOfIteratorHelper(space.couples || []),
-              _step14;
+          for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+            var space = _step14.value;
+            var _iterator15 = _createForOfIteratorHelper(space.couples || []),
+              _step15;
             try {
-              for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+              for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
                 var _pair$role, _pair$organization;
-                var pair = _step14.value;
+                var pair = _step15.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (!parts.every(function (p) {
                   return typeof p === "string" && p;
@@ -356,15 +356,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 });
               }
             } catch (err) {
-              _iterator14.e(err);
+              _iterator15.e(err);
             } finally {
-              _iterator14.f();
+              _iterator15.f();
             }
           }
         } catch (err) {
-          _iterator13.e(err);
+          _iterator14.e(err);
         } finally {
-          _iterator13.f();
+          _iterator14.f();
         }
         var pc = person.preferredcredentials;
         var preferred = {
@@ -404,9 +404,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       // Lo stato non viene mai riportato indietro in automatico.
       var changeThenWrite = function changeThenWrite(move) {
         try {
-          function _temp25() {
+          function _temp27() {
             return Promise.resolve(check("Verifica cambio di stato")).then(function (moved) {
-              function _temp23() {
+              function _temp25() {
                 return Promise.resolve(problem ? check("Verifica watermark") : written("Verifica watermark", response)).then(function (updated) {
                   return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired ? result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato.")) : result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
                 });
@@ -422,7 +422,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 before: moved
               });
               var stamp, problem, response;
-              var _temp22 = _catch(function () {
+              var _temp24 = _catch(function () {
                 return Promise.resolve(api.write(id, desired, moved.stamp, context)).then(function (_api$write2) {
                   response = _api$write2;
                   stamp = stampOf(response);
@@ -433,7 +433,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   detail: message(e)
                 });
               });
-              return _temp22 && _temp22.then ? _temp22.then(_temp23) : _temp23(_temp22);
+              return _temp24 && _temp24.then ? _temp24.then(_temp25) : _temp25(_temp24);
             });
           }
           phase = "Cambio di stato";
@@ -443,7 +443,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             watermarkAfterChange: true
           });
           var failure;
-          var _temp24 = _catch(function () {
+          var _temp26 = _catch(function () {
             return Promise.resolve(api.promote(id, target, context)).then(function () {});
           }, function (e) {
             failure = e;
@@ -452,7 +452,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
             });
           });
-          return Promise.resolve(_temp24 && _temp24.then ? _temp24.then(_temp25) : _temp25(_temp24));
+          return Promise.resolve(_temp26 && _temp26.then ? _temp26.then(_temp27) : _temp27(_temp26));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -522,6 +522,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return value && _typeof(value) === "object" ? value.stamp : value;
       };
       if ((_plan$access3 = plan.access) !== null && _plan$access3 !== void 0 && _plan$access3.error) return Promise.resolve(result("BLOCKED", plan.access.error));
+      if (plan.lockedBy) return Promise.resolve(result("BLOCKED", t("Oggetto bloccato da {0}.", plan.lockedBy)));
       return Promise.resolve(_catch(function () {
         // Lettura e transizioni disponibili in parallelo.
         var nextPromise = api.nextStates(id, context);
@@ -531,13 +532,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           if (!same(plan, before)) return result("STALE", t("Dati modificati. Aggiorna la tabella."));
           phase = "Verifica destinazione";
           return Promise.resolve(nextPromise).then(function (next) {
-            var _exit5 = false;
-            function _temp21(_result6) {
-              var _exit6 = false;
-              if (_exit5) return _result6;
-              function _temp19(_result9) {
-                if (_exit6) return _result9;
-                function _temp17() {
+            var _exit6 = false;
+            function _temp23(_result7) {
+              var _exit7 = false;
+              if (_exit6) return _result7;
+              function _temp21(_result0) {
+                if (_exit7) return _result0;
+                function _temp19() {
                   // changeState conferma lo stato raggiunto: con watermark e storico già verificati non serve rileggere.
                   if (!failure && reached === target && updated.watermark === desired && (!release || historyConfirmed(release, updated.history))) {
                     observed = _objectSpread(_objectSpread({}, updated), {}, {
@@ -550,7 +551,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                     return result("COMPLETED", t("Stato e watermark verificati.") + (release ? " " + t("Storico rilascio scritto.") : ""));
                   }
                   return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
-                    function _temp15() {
+                    function _temp17() {
                       return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
                         return restored.state === before.state && restored.watermark === before.watermark && (!release || historySame(restored.history, before.history)) ? result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato.")) : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError)) : result("REVIEW", t("Ripristino non confermato. Verifica stato e attributo prima di intervenire."));
                       });
@@ -564,7 +565,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                       stamp: _final.stamp
                     });
                     var rollbackError;
-                    var _temp14 = _catch(function () {
+                    var _temp16 = _catch(function () {
                       return Promise.resolve(api.write(id, before.watermark, _final.stamp, context, release ? before.history : undefined)).then(function () {});
                     }, function (e) {
                       rollbackError = e;
@@ -572,7 +573,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                         detail: message(e)
                       });
                     });
-                    return _temp14 && _temp14.then ? _temp14.then(_temp15) : _temp15(_temp14);
+                    return _temp16 && _temp16.then ? _temp16.then(_temp17) : _temp17(_temp16);
                   });
                 }
                 phase = "Cambio di stato";
@@ -581,7 +582,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   updated: updated
                 });
                 var failure, reached;
-                var _temp16 = _catch(function () {
+                var _temp18 = _catch(function () {
                   return Promise.resolve(api.promote(id, target, context)).then(function (_api$promote) {
                     reached = _api$promote;
                   });
@@ -592,23 +593,23 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                     rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
                   });
                 });
-                return _temp16 && _temp16.then ? _temp16.then(_temp17) : _temp17(_temp16);
+                return _temp18 && _temp18.then ? _temp18.then(_temp19) : _temp19(_temp18);
               }
               var updated = before;
-              var _temp18 = function () {
+              var _temp20 = function () {
                 if (before.watermark !== desired || release) {
-                  function _temp13() {
+                  function _temp15() {
                     return Promise.resolve(problem ? check("Verifica watermark") : written("Verifica watermark", response)).then(function (_check2) {
                       updated = _check2;
                       if (problem !== null && problem !== void 0 && problem.rejected && same(before, updated)) {
-                        var _result7 = result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
-                        _exit6 = true;
-                        return _result7;
+                        var _result8 = result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
+                        _exit7 = true;
+                        return _result8;
                       }
                       if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired || release && !historyConfirmed(release, updated.history)) {
-                        var _result8 = result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
-                        _exit6 = true;
-                        return _result8;
+                        var _result9 = result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
+                        _exit7 = true;
+                        return _result9;
                       }
                     });
                   }
@@ -619,7 +620,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                     release: release
                   });
                   var stamp, problem, response;
-                  var _temp12 = _catch(function () {
+                  var _temp14 = _catch(function () {
                     return Promise.resolve(api.write(id, desired, before.stamp, context, release)).then(function (_api$write) {
                       response = _api$write;
                       stamp = stampOf(response);
@@ -630,10 +631,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                       detail: message(e)
                     });
                   });
-                  return _temp12 && _temp12.then ? _temp12.then(_temp13) : _temp13(_temp12);
+                  return _temp14 && _temp14.then ? _temp14.then(_temp15) : _temp15(_temp14);
                 }
               }();
-              return _temp18 && _temp18.then ? _temp18.then(_temp19) : _temp19(_temp18);
+              return _temp20 && _temp20.then ? _temp20.then(_temp21) : _temp21(_temp20);
             }
             if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
             var move = direction(before.state, target);
@@ -645,15 +646,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             if (release && !user) return result("BLOCKED", t("Utente corrente non disponibile per Approver01."));
             var releaseNote = release ? " " + t("Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.", release.Revision01, user, before.history.Revision01 !== before.revision ? ", " + t("valori precedenti scalati") : "") : "";
             if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") + (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." + (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") + releaseNote + " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
-            var _temp20 = function () {
+            var _temp22 = function () {
               if (afterChange) {
                 return Promise.resolve(changeThenWrite(move)).then(function (_await$changeThenWrit) {
-                  _exit5 = true;
+                  _exit6 = true;
                   return _await$changeThenWrit;
                 });
               }
             }();
-            return _temp20 && _temp20.then ? _temp20.then(_temp21) : _temp21(_temp20);
+            return _temp22 && _temp22.then ? _temp22.then(_temp23) : _temp23(_temp22);
           });
         });
       }, function (e) {
@@ -675,9 +676,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         {
           return _catch(function () {
             return Promise.resolve(pending).then(function (info) {
-              var _exit4 = false;
-              function _temp11(_result5) {
-                if (_exit4) return _result5;
+              var _exit5 = false;
+              function _temp13(_result6) {
+                if (_exit5) return _result6;
                 // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
                 var at = states.indexOf(item.state);
                 var promotes = states.filter(function (s, i) {
@@ -695,11 +696,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               if (info) {
                 item.latest = info.latest;
                 if (info.reserved !== undefined) item.reservedBy = info.reserved ? info.reservedBy || item.reservedBy || "—" : "";
+                // Bloccato da un altro utente: la scrittura fallirebbe e, in un batch, farebbe rifiutare tutto il gruppo.
+                item.lockedBy = info.reserved && info.reservedBy && api.user && info.reservedBy !== api.user ? info.reservedBy : "";
                 item.part = info.part;
                 item.typeIcon = info.typeIcon;
               }
               var next;
-              var _temp10 = _catch(function () {
+              var _temp12 = _catch(function () {
                 return Promise.resolve(nextPromise).then(function (_nextPromise) {
                   next = _nextPromise;
                 });
@@ -708,10 +711,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   options: [],
                   reason: message(e)
                 });
-                _exit4 = true;
+                _exit5 = true;
                 return _item$options$reason;
               });
-              return _temp10 && _temp10.then ? _temp10.then(_temp11) : _temp11(_temp10);
+              return _temp12 && _temp12.then ? _temp12.then(_temp13) : _temp13(_temp12);
             });
           }, function () {});
         }
@@ -743,6 +746,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
     "Stato e watermark verificati.": "State and watermark verified.",
     "Storico rilascio scritto.": "Release history written.",
+    "Oggetto bloccato da {0}.": "Object locked by {0}.",
+    "Risposta priva dell’oggetto richiesto.": "Response without the requested object.",
+    "Risposta bulkupdate non riconosciuta.": "Unrecognized bulkupdate response.",
     "Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.": "Release history: Revision01 = {0}, Approver01 = {1}{2}.",
     "valori precedenti scalati": "previous values shifted",
     "Utente corrente non disponibile per Approver01.": "Current user not available for Approver01.",
@@ -1246,54 +1252,24 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   }
 
   // Raccoglie le richieste arrivate entro window ms con la stessa chiave (es. Security Context) e le invia
-  // in un'unica chiamata. send(key, ids) restituisce una Map id → valore. Se la chiamata multipla fallisce
-  // (basta un oggetto non valido per far rifiutare tutto) ogni oggetto viene richiesto da solo.
+  // in un'unica chiamata. send(key, items) riceve [{ id, arg }] e restituisce una Map id → valore.
+  // Se la chiamata multipla è rifiutata (sul tenant basta un oggetto non valido) il gruppo viene diviso a metà
+  // e ritentato, fino a isolare l'oggetto che la blocca: gli altri passano comunque.
   function batcher(send, max, window) {
     var open = new Map();
     function dispatch(key, items) {
-      var ids = items.map(function (i) {
-        return i.id;
-      }).filter(function (v, i, a) {
-        return a.indexOf(v) === i;
-      });
-      var settle = function settle(list, values) {
-        return list.forEach(function (i) {
+      send(key, items).then(function (values) {
+        return items.forEach(function (i) {
           return values.has(i.id) ? i.resolve(values.get(i.id)) : i.reject(Error(t("Risposta priva dell’oggetto richiesto.")));
         });
-      };
-      send(key, ids).then(function (values) {
-        return settle(items, values);
       }, function (error) {
-        if (ids.length === 1) return items.forEach(function (i) {
-          return i.reject(error);
-        });
-        var _iterator3 = _createForOfIteratorHelper(ids),
-          _step3;
-        try {
-          var _loop = function _loop() {
-            var one = _step3.value;
-            var mine = items.filter(function (i) {
-              return i.id === one;
-            });
-            send(key, [one]).then(function (values) {
-              return settle(mine, values);
-            }, function (e) {
-              return mine.forEach(function (i) {
-                return i.reject(e);
-              });
-            });
-          };
-          for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-            _loop();
-          }
-        } catch (err) {
-          _iterator3.e(err);
-        } finally {
-          _iterator3.f();
-        }
+        if (items.length === 1) return items[0].reject(error);
+        var half = Math.ceil(items.length / 2);
+        dispatch(key, items.slice(0, half));
+        dispatch(key, items.slice(half));
       });
     }
-    return function (key, id) {
+    return function (key, id, arg) {
       return new Promise(function (resolve, reject) {
         var group = open.get(key);
         if (!group) {
@@ -1308,6 +1284,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         }
         group.push({
           id: id,
+          arg: arg,
           resolve: resolve,
           reject: reject
         });
@@ -1318,19 +1295,46 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       });
     };
   }
+  var uniqueIds = function uniqueIds(items) {
+    return items.map(function (i) {
+      return i.id;
+    }).filter(function (v, i, a) {
+      return a.indexOf(v) === i;
+    });
+  };
   function cloud(waf, service, me, searchUrl) {
     var _me$preferred;
+    // PATCH singolo con la maschera Details: la risposta contiene l'oggetto aggiornato e vale come verifica.
+    var patchOne = function patchOne(id, kind, value, stamp, context, extra) {
+      try {
+        return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "PATCH", models[kind].patch(stamp, value, extra), context)).then(function (response) {
+          var m = member(response, id);
+          var updated;
+          try {
+            updated = toItem(id, kind, m);
+          } catch (e) {
+            updated = undefined;
+          }
+          return {
+            stamp: m.cestamp,
+            item: updated
+          };
+        });
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }; // dseng:EngItem/bulkupdate: fino a 50 Physical Product, ognuno con il suo cestamp. Un solo oggetto usa il PATCH singolo.
     var fetch = function fetch(id, context) {
       try {
-        var _exit7 = false;
-        function _temp27(_result1) {
-          if (_exit7) return _result1;
+        var _exit8 = false;
+        function _temp29(_result10) {
+          if (_exit8) return _result10;
           throw last;
         }
         // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
         var order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
         var last;
-        var _temp26 = _forOf(order, function (kind) {
+        var _temp28 = _forOf(order, function (kind) {
           return _catch(function () {
             return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "GET", undefined, context)).then(function (_request2) {
               var m = member(_request2, id);
@@ -1339,7 +1343,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 kind: kind,
                 m: m
               };
-              _exit7 = true;
+              _exit8 = true;
               return _kind$m;
             });
           }, function (e) {
@@ -1347,9 +1351,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             if (!e.rejected) throw e;
           });
         }, function () {
-          return _exit7;
+          return _exit8;
         });
-        return Promise.resolve(_temp26 && _temp26.then ? _temp26.then(_temp27) : _temp27(_temp26));
+        return Promise.resolve(_temp28 && _temp28.then ? _temp28.then(_temp29) : _temp29(_temp28));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1438,8 +1442,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         modified: typeof m.modified === "string" ? m.modified : ""
       };
     }
-    var searchBatch = batcher(function (key, ids) {
+    var searchBatch = batcher(function (key, items) {
       try {
+        var ids = uniqueIds(items);
         return Promise.resolve(searchRequest(waf, searchBase, service.platformId, {
           label: "approval",
           locale: "en",
@@ -1467,8 +1472,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       }
     }, 50, 40);
     // getNextStates con più oggetti in data[] (verificato sul tenant; un oggetto non valido fa rifiutare tutta la chiamata).
-    var nextBatch = batcher(function (context, ids) {
+    var nextBatch = batcher(function (context, items) {
       try {
+        var ids = uniqueIds(items);
         // Le specifiche dslc disponibili rispondono con results[]; il tenant risponde con data[].
         return Promise.resolve(request(lifecycle + "getNextStates", "POST", {
           data: ids.map(function (id) {
@@ -1480,11 +1486,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           var data = Array.isArray(response.results) ? response.results : response.data;
           if (!Array.isArray(data)) throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
           var values = new Map();
-          var _iterator4 = _createForOfIteratorHelper(data),
-            _step4;
+          var _iterator3 = _createForOfIteratorHelper(data),
+            _step3;
           try {
-            for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-              var entry = _step4.value;
+            for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+              var entry = _step3.value;
               var key = typeof (entry === null || entry === void 0 ? void 0 : entry.id) === "string" ? entry.id.toUpperCase() : "";
               if (!ids.includes(key) || !Array.isArray(entry.nextStates) || !entry.nextStates.every(function (s) {
                 return typeof s === "string";
@@ -1495,9 +1501,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               values.set(key, entry.nextStates.map(technical));
             }
           } catch (err) {
-            _iterator4.e(err);
+            _iterator3.e(err);
           } finally {
-            _iterator4.f();
+            _iterator3.f();
           }
           if (ids.length === 1 && !values.has(ids[0])) throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
           return values;
@@ -1506,6 +1512,102 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return Promise.reject(e);
       }
     }, 100, 40);
+    var writeBatch = batcher(function (context, items) {
+      try {
+        var _exit2 = false;
+        function _temp6(_result3) {
+          return _exit2 ? _result3 : Promise.resolve(request(models.product.path.replace(/\/$/, "") + "/bulkupdate?$mask=" + models.product.mask, "POST", items.map(function (_ref) {
+            var id = _ref.id,
+              arg = _ref.arg;
+            return _objectSpread({
+              id: id
+            }, models.product.patch(arg.stamp, arg.value, arg.extra));
+          }), context || undefined)).then(function (response) {
+            var list = Array.isArray(response.member) ? response.member : Array.isArray(response) ? response : undefined;
+            if (!list) throw Error(t("Risposta bulkupdate non riconosciuta."));
+            var values = new Map();
+            var _iterator4 = _createForOfIteratorHelper(list),
+              _step4;
+            try {
+              var _loop = function _loop() {
+                var m = _step4.value;
+                var key = typeof (m === null || m === void 0 ? void 0 : m.id) === "string" ? m.id.toUpperCase() : "";
+                if (!items.some(function (i) {
+                  return i.id === key;
+                }) || typeof m.cestamp !== "string" || !m.cestamp) return 1; // continue
+                var updated;
+                try {
+                  updated = toItem(key, "product", m);
+                } catch (e) {
+                  updated = undefined;
+                }
+                values.set(key, {
+                  stamp: m.cestamp,
+                  item: updated
+                });
+              };
+              for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+                if (_loop()) continue;
+              }
+            } catch (err) {
+              _iterator4.e(err);
+            } finally {
+              _iterator4.f();
+            }
+            return values;
+          });
+        }
+        var _temp5 = function () {
+          if (items.length === 1) {
+            var _items$ = items[0],
+              id = _items$.id,
+              arg = _items$.arg;
+            return Promise.resolve(patchOne(id, "product", arg.value, arg.stamp, context || undefined, arg.extra)).then(function (_patchOne) {
+              var _Map = new Map([[id, _patchOne]]);
+              _exit2 = true;
+              return _Map;
+            });
+          }
+        }();
+        return Promise.resolve(_temp5 && _temp5.then ? _temp5.then(_temp6) : _temp6(_temp5));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }, 50, 150);
+    // changeState con più oggetti in data[] (fino a 100). Lo stato raggiunto, se la risposta lo indica, evita la rilettura.
+    var promoteBatch = batcher(function (key, items) {
+      try {
+        var context = key.slice(0, key.lastIndexOf("|")) || undefined;
+        return Promise.resolve(request(lifecycle + "changeState", "POST", {
+          data: items.map(function (i) {
+            return {
+              id: i.id,
+              nextState: i.arg
+            };
+          })
+        }, context)).then(function (response) {
+          var list = Array.isArray(response === null || response === void 0 ? void 0 : response.results) ? response.results : response === null || response === void 0 ? void 0 : response.data;
+          var reached = new Map();
+          var _iterator5 = _createForOfIteratorHelper(Array.isArray(list) ? list : []),
+            _step5;
+          try {
+            for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+              var e = _step5.value;
+              if (typeof (e === null || e === void 0 ? void 0 : e.id) === "string" && typeof e.maturityState === "string") reached.set(e.id.toUpperCase(), technical(e.maturityState));
+            }
+          } catch (err) {
+            _iterator5.e(err);
+          } finally {
+            _iterator5.f();
+          }
+          return new Map(items.map(function (i) {
+            return [i.id, reached.get(i.id)];
+          }));
+        });
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }, 100, 150);
     return {
       me: me,
       user: me.name,
@@ -1513,9 +1615,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         if (kinds[kind]) known.set(id, kind);
       },
       read: function read(id, context) {
-        return Promise.resolve(fetch(id, context)).then(function (_ref) {
-          var kind = _ref.kind,
-            m = _ref.m;
+        return Promise.resolve(fetch(id, context)).then(function (_ref2) {
+          var kind = _ref2.kind,
+            m = _ref2.m;
           return toItem(id, kind, m);
         });
       },
@@ -1528,52 +1630,28 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       nextStates: function nextStates(id, context) {
         return nextBatch(context || "", id);
       },
+      // Physical Product: PATCH multiplo (bulkupdate) per Security Context; Drawing: PATCH singolo.
       write: function write(id, value, stamp, context, extra) {
         try {
-          function _temp5(_fetch) {
+          function _temp7(_fetch) {
             var kind = _known$get || _fetch.kind;
-            // Con la maschera Details la risposta del PATCH contiene l'oggetto aggiornato: vale come verifica, senza GET.
-            return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "PATCH", models[kind].patch(stamp, value, extra), context)).then(function (response) {
-              var m = member(response, id);
-              var updated;
-              try {
-                updated = toItem(id, kind, m);
-              } catch (e) {
-                updated = undefined;
-              }
-              return {
-                stamp: m.cestamp,
-                item: updated
-              };
+            return kind !== "product" ? patchOne(id, kind, value, stamp, context, extra) : writeBatch(context || "", id, {
+              value: value,
+              stamp: stamp,
+              extra: extra
             });
           }
           var _known$get = known.get(id);
-          return Promise.resolve(_known$get ? _temp5(_known$get) : Promise.resolve(fetch(id, context)).then(_temp5));
+          return Promise.resolve(_known$get ? _temp7(_known$get) : Promise.resolve(fetch(id, context)).then(_temp7));
         } catch (e) {
           return Promise.reject(e);
         }
       },
+      // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
+      // Oggetti con lo stesso Security Context e la stessa destinazione cambiano stato con una sola chiamata.
       promote: function promote(id, nextState, context) {
-        try {
-          var _rawStates$get;
-          // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
-          var raw = ((_rawStates$get = rawStates.get(id)) === null || _rawStates$get === void 0 ? void 0 : _rawStates$get[nextState]) || nextState;
-          return Promise.resolve(request(lifecycle + "changeState", "POST", {
-            data: [{
-              id: id,
-              nextState: raw
-            }]
-          }, context)).then(function (response) {
-            // Stato raggiunto secondo la risposta (results[] o data[] con maturityState), se presente.
-            var list = Array.isArray(response === null || response === void 0 ? void 0 : response.results) ? response.results : response === null || response === void 0 ? void 0 : response.data;
-            var entry = Array.isArray(list) ? list.find(function (e) {
-              return typeof (e === null || e === void 0 ? void 0 : e.id) === "string" && e.id.toUpperCase() === id;
-            }) : undefined;
-            return typeof (entry === null || entry === void 0 ? void 0 : entry.maturityState) === "string" ? technical(entry.maturityState) : undefined;
-          });
-        } catch (e) {
-          return Promise.reject(e);
-        }
+        var _rawStates$get;
+        return promoteBatch((context || "") + "|" + nextState, id, ((_rawStates$get = rawStates.get(id)) === null || _rawStates$get === void 0 ? void 0 : _rawStates$get[nextState]) || nextState);
       }
     };
   }
@@ -1581,13 +1659,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   // La demo è disponibile solo fuori da UWA e non chiama servizi remoti.
   function demo() {
     var examples = [["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"], ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"], ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"], ["product", "Albero di trasmissione", "C.1", "FROZEN", "RELEASED", "IN_WORK"], ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"], ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"]];
-    var data = new Map(examples.map(function (_ref2, i) {
-      var _ref3 = _toArray(_ref2),
-        kind = _ref3[0],
-        title = _ref3[1],
-        revision = _ref3[2],
-        state = _ref3[3],
-        next = _arrayLikeToArray(_ref3).slice(4);
+    var data = new Map(examples.map(function (_ref3, i) {
+      var _ref4 = _toArray(_ref3),
+        kind = _ref4[0],
+        title = _ref4[1],
+        revision = _ref4[2],
+        state = _ref4[3],
+        next = _arrayLikeToArray(_ref4).slice(4);
       var id = (i + 1).toString().padStart(32, "0");
       return [id, {
         id: id,
@@ -1726,12 +1804,12 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   // Tipo, stato di maturità e Collaborative Space usano le categorie native; destinazione, ruolo ed esito sono categorie del widget.
   function subjectTags(rows) {
     var tags = {};
-    var _iterator5 = _createForOfIteratorHelper(rows),
-      _step5;
+    var _iterator6 = _createForOfIteratorHelper(rows),
+      _step6;
     try {
-      for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
         var _r$observed;
-        var r = _step5.value;
+        var r = _step6.value;
         var p = r.plan;
         if (!p || !kinds[p.kind]) continue;
         var state = ((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || p.state;
@@ -1768,9 +1846,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         tags["pid://" + r.id] = list;
       }
     } catch (err) {
-      _iterator5.e(err);
+      _iterator6.e(err);
     } finally {
-      _iterator5.f();
+      _iterator6.f();
     }
     return tags;
   }
@@ -1807,7 +1885,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   }
 
   // Esegue worker su ogni elemento con al massimo limit chiamate in corso.
-  var parallel = 6,
+  // Esecuzione: righe tutte insieme (fino a 50) così le scritture e i cambi di stato confluiscono nei batch.
+  var parallel = 50,
     loadParallel = 20;
   function inPool(items, limit, worker) {
     var next = 0;
@@ -1821,9 +1900,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   function mount(host, platform) {
     var initialize = function initialize() {
       try {
-        var _exit3 = false;
-        function _temp1(_result4) {
-          if (_exit3) return _result4;
+        var _exit4 = false;
+        function _temp11(_result5) {
+          if (_exit4) return _result5;
           services = [];
           api = null;
           return Promise.resolve(discover(platform.compass)).then(function (_discover) {
@@ -1836,7 +1915,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             return Promise.resolve(connect()).then(function () {});
           });
         }
-        var _temp0 = function () {
+        var _temp10 = function () {
           if (local) {
             api = demo();
             platformId = "DEMO";
@@ -1848,11 +1927,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 kind: api.kinds[i]
               };
             }))).then(function () {
-              _exit3 = true;
+              _exit4 = true;
             });
           }
         }();
-        return Promise.resolve(_temp0 && _temp0.then ? _temp0.then(_temp1) : _temp1(_temp0));
+        return Promise.resolve(_temp10 && _temp10.then ? _temp10.then(_temp11) : _temp11(_temp10));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1889,11 +1968,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       try {
         var duplicates = 0;
         var fresh = [];
-        var _iterator12 = _createForOfIteratorHelper(refs),
-          _step12;
+        var _iterator13 = _createForOfIteratorHelper(refs),
+          _step13;
         try {
           var _loop5 = function _loop5() {
-            var ref = _step12.value;
+            var ref = _step13.value;
             if (!ref.error && rows.some(function (r) {
               return !r.error && r.id === ref.id;
             })) {
@@ -1915,14 +1994,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               fresh.push(row);
             }
           };
-          for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
+          for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
             if (_loop5()) continue;
           }
           // Lettura delle righe nuove in parallelo.
         } catch (err) {
-          _iterator12.e(err);
+          _iterator13.e(err);
         } finally {
-          _iterator12.f();
+          _iterator13.f();
         }
         return Promise.resolve(inPool(fresh, loadParallel, inspect)).then(function () {
           if (duplicates) notify(t("Oggetti già presenti ignorati · {0}", duplicates));
@@ -1933,7 +2012,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }; // Icone della barra e glifi della griglia presi dalle risorse 3DSpace di Content Explorer.
     var inspect = function inspect(row) {
       try {
-        function _temp9() {
+        function _temp1() {
           var _row$plan, _row$plan2;
           record({
             id: row.id,
@@ -1954,7 +2033,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           selected: false
         });
         render();
-        var _temp8 = _catch(function () {
+        var _temp0 = _catch(function () {
           return Promise.resolve(preview(api, row.id)).then(function (plan) {
             var _plan$access;
             if (previous && plan.options.includes(previous.target)) withAccess(api, Object.assign(plan, {
@@ -1969,7 +2048,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           row.status = "BLOCKED";
           row.detail = message(e);
         });
-        return Promise.resolve(_temp8 && _temp8.then ? _temp8.then(_temp9) : _temp9(_temp8));
+        return Promise.resolve(_temp0 && _temp0.then ? _temp0.then(_temp1) : _temp1(_temp0));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1980,19 +2059,19 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         busy = true;
         notify();
         render();
-        var _temp7 = _finallyRethrows(function () {
+        var _temp9 = _finallyRethrows(function () {
           return _catch(function () {
             return Promise.resolve(action()).then(function () {});
           }, function (e) {
             notify(message(e));
           });
-        }, function (_wasThrown, _result3) {
+        }, function (_wasThrown, _result4) {
           busy = false;
           render();
-          if (_wasThrown) throw _result3;
-          return _result3;
+          if (_wasThrown) throw _result4;
+          return _result4;
         });
-        return Promise.resolve(_temp7 && _temp7.then ? _temp7.then(function () {}) : void 0);
+        return Promise.resolve(_temp9 && _temp9.then ? _temp9.then(function () {}) : void 0);
       } catch (e) {
         return Promise.reject(e);
       }
@@ -2044,11 +2123,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
     var fonticons = new Map();
     function resolveIcons(root) {
-      var _iterator6 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon, .ico.wux3ds")),
-        _step6;
+      var _iterator7 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon, .ico.wux3ds")),
+        _step7;
       try {
-        for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
-          var node = _step6.value;
+        for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+          var node = _step7.value;
           var name = _toConsumableArray(node.classList).find(function (c) {
             return c.startsWith("fonticon-") || c.startsWith("wux-ui-3ds-") && c !== "wux-ui-3ds-1x";
           });
@@ -2059,9 +2138,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           node.classList.toggle("svg", !fonticons.get(name));
         }
       } catch (err) {
-        _iterator6.e(err);
+        _iterator7.e(err);
       } finally {
-        _iterator6.f();
+        _iterator7.f();
       }
     }
     // Glifi WebUX usati da Content Explorer (font DSFontIcon di wux-3ds-fonticons.css); SVG se il font non c'è.
@@ -2527,17 +2606,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       all.checked = count > 0 && count === available;
       all.indeterminate = count > 0 && count < available;
       clear.disabled = locked || !rows.length;
-      var _iterator7 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
-        _step7;
+      var _iterator8 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
+        _step8;
       try {
-        for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
-          var b = _step7.value;
+        for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+          var b = _step8.value;
           b.setAttribute("aria-pressed", types.has(b.dataset.type) ? "true" : "false");
         }
       } catch (err) {
-        _iterator7.e(err);
+        _iterator8.e(err);
       } finally {
-        _iterator7.f();
+        _iterator8.f();
       }
       find(".tool.find").setAttribute("aria-pressed", queryMode === "find" ? "true" : "false");
       find(".tool.search").setAttribute("aria-pressed", queryMode === "search" ? "true" : "false");
@@ -2563,33 +2642,33 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       } catch (e) {/* titolo invariato */}
       confirm.hidden = !confirming;
       var roles = new Map();
-      var _iterator8 = _createForOfIteratorHelper(selected()),
-        _step8;
+      var _iterator9 = _createForOfIteratorHelper(selected()),
+        _step9;
       try {
-        for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
-          var r = _step8.value;
+        for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+          var r = _step9.value;
           if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
         }
       } catch (err) {
-        _iterator8.e(err);
+        _iterator9.e(err);
       } finally {
-        _iterator8.f();
+        _iterator9.f();
       }
-      find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) + (roles.size ? " " + t("Ruoli usati") + ": " + _toConsumableArray(roles).map(function (_ref4) {
-        var _ref5 = _slicedToArray(_ref4, 2),
-          role = _ref5[0],
-          n = _ref5[1];
+      find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) + (roles.size ? " " + t("Ruoli usati") + ": " + _toConsumableArray(roles).map(function (_ref5) {
+        var _ref6 = _slicedToArray(_ref5, 2),
+          role = _ref6[0],
+          n = _ref6[1];
         return role + " " + n;
       }).join(", ") : "");
       find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
       tbody.replaceChildren();
       var shown = rows.filter(visible);
-      var _iterator9 = _createForOfIteratorHelper(ordered().filter(visible)),
-        _step9;
+      var _iterator0 = _createForOfIteratorHelper(ordered().filter(visible)),
+        _step0;
       try {
         var _loop3 = function _loop3() {
           var _kinds$kind, _r$observed3;
-          var r = _step9.value;
+          var r = _step0.value;
           var p = r.plan,
             tr = document.createElement("tr"),
             active = eligible(r);
@@ -2659,11 +2738,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 _label = _arr2$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
-              var _iterator0 = _createForOfIteratorHelper(p.options),
-                _step0;
+              var _iterator1 = _createForOfIteratorHelper(p.options),
+                _step1;
               try {
-                for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
-                  var s = _step0.value;
+                for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
+                  var s = _step1.value;
                   if (direction(p.state, s) === move) {
                     var node = element("option", stateLabel(s));
                     node.value = s;
@@ -2671,9 +2750,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   }
                 }
               } catch (err) {
-                _iterator0.e(err);
+                _iterator1.e(err);
               } finally {
-                _iterator0.f();
+                _iterator1.f();
               }
               if (group.children.length) select.append(group);
             }
@@ -2707,35 +2786,35 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             outcome.append(element("span", note, "detail"));
             outcome.title = t(label) + "\n" + note;
           }
-          var _iterator1 = _createForOfIteratorHelper(columns),
-            _step1;
+          var _iterator10 = _createForOfIteratorHelper(columns),
+            _step10;
           try {
-            for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
-              var _c = _step1.value;
+            for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+              var _c = _step10.value;
               tr.append(cells[_c.key] || document.createElement("td"));
             }
           } catch (err) {
-            _iterator1.e(err);
+            _iterator10.e(err);
           } finally {
-            _iterator1.f();
+            _iterator10.f();
           }
           resolveIcons(tr);
           if (p && !locked) draggable(tr, r);
           tbody.append(tr);
           totals.set(t(label), 1 + (totals.get(t(label)) || 0));
         };
-        for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+        for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
           _loop3();
         }
       } catch (err) {
-        _iterator9.e(err);
+        _iterator0.e(err);
       } finally {
-        _iterator9.f();
+        _iterator0.f();
       }
-      find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref6) {
-        var _ref7 = _slicedToArray(_ref6, 2),
-          label = _ref7[0],
-          n = _ref7[1];
+      find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref7) {
+        var _ref8 = _slicedToArray(_ref7, 2),
+          label = _ref8[0],
+          n = _ref8[1];
         return label + " " + n;
       }).join(" · ") || (filter ? "" : t(api ? "Pronto per il caricamento" : "Lettura delle credenziali…")));
       publishTags();
@@ -2785,10 +2864,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     function reload() {
       return task(function () {
         try {
-          var _exit2 = false;
-          function _temp6(_contextChanged) {
+          var _exit3 = false;
+          function _temp8(_contextChanged) {
             if (_contextChanged) {
-              _exit2 = true;
+              _exit3 = true;
               return;
             }
             return Promise.resolve(inPool(rows.filter(function (row) {
@@ -2799,7 +2878,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           }
           if (!rows.length) return initialize();
           setDry(savedDry());
-          return Promise.resolve(local ? _temp6(!local && contextChanged()) : Promise.resolve(!local && contextChanged()).then(_temp6));
+          return Promise.resolve(local ? _temp8(!local && contextChanged()) : Promise.resolve(!local && contextChanged()).then(_temp8));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -2826,19 +2905,19 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         simulation = isDry();
       return task(function () {
         try {
-          // Righe indipendenti: fino a {parallel} in contemporanea per ridurre il tempo totale.
-          var _iterator10 = _createForOfIteratorHelper(batch),
-            _step10;
+          // Righe in parallelo (fino a parallel): PATCH e cambi di stato vicini nel tempo confluiscono nei batch.
+          var _iterator11 = _createForOfIteratorHelper(batch),
+            _step11;
           try {
-            for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
-              var row = _step10.value;
+            for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+              var row = _step11.value;
               row.status = "BUSY";
               row.detail = "";
             }
           } catch (err) {
-            _iterator10.e(err);
+            _iterator11.e(err);
           } finally {
-            _iterator10.f();
+            _iterator11.f();
           }
           render();
           return Promise.resolve(inPool(batch, parallel, function (row) {
@@ -2899,23 +2978,23 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return URL.revokeObjectURL(link.href);
       }, 60000);
     };
-    var _iterator11 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
-      _step11;
+    var _iterator12 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
+      _step12;
     try {
       var _loop6 = function _loop6() {
-        var b = _step11.value;
+        var b = _step12.value;
         b.onclick = function () {
           if (types.has(b.dataset.type)) types["delete"](b.dataset.type);else types.add(b.dataset.type);
           render();
         };
       };
-      for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+      for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
         _loop6();
       }
     } catch (err) {
-      _iterator11.e(err);
+      _iterator12.e(err);
     } finally {
-      _iterator11.f();
+      _iterator12.f();
     }
     var queryBox = find(".query");
     function openQuery(mode) {
