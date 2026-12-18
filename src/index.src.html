@@ -94,6 +94,10 @@ html,body { height:100%;margin:0 }
 .mw td.mark .ico { width:22px;height:22px;line-height:22px;font-size:16px;color:#57b847;vertical-align:middle }
 .mw td.mark .wux-ui-3ds-check { font-size:15.6px }
 .mw td.mark .ico.free { color:#b4b6ba }
+/* Disegni sostitutivi se il font WebUX non si carica: tratto pieno come i glifi di Content Explorer. */
+.mw td.mark .ico.svg svg { stroke-width:2.6 }
+.mw td.mark .wux-ui-3ds-key.svg svg,.mw td.mark .wux-ui-3ds-lock-open.svg svg { fill:currentColor;stroke-width:1.2 }
+.mw td.mark .wux-ui-3ds-lock-open.svg svg { fill:none;stroke-width:2.2 }
 .mw td .detail { color:#77797c;margin-left:6px }
 /* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
 .mw .badge { display:inline-block;vertical-align:middle;height:20px;padding:1px 3px;font:400 12px/18px Arial,sans-serif;border-radius:4px;white-space:nowrap;text-align:center;color:white;background:#007da3 }
@@ -539,11 +543,13 @@ function transport(waf, service, context) {
 // Il server convalida comunque ogni Security Context inviato.
 async function credentials(waf, service) {
   const person = await transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces");
-  const couples = new Set();
+  const couples = new Set(), contexts = [];
   for (const space of person.collabspaces || []) {
     for (const pair of space.couples || []) {
       const parts = [pair.role?.name, pair.organization?.name, space.name];
-      if (parts.every(p => typeof p === "string" && p)) couples.add(parts.join("."));
+      if (!parts.every(p => typeof p === "string" && p) || couples.has(parts.join("."))) continue;
+      couples.add(parts.join("."));
+      contexts.push({ role: parts[0], organization: parts[1], space: parts[2] });
     }
   }
   const pc = person.preferredcredentials;
@@ -551,7 +557,9 @@ async function credentials(waf, service) {
   if (![preferred.role, preferred.organization, preferred.space].every(p => typeof p === "string" && p))
     throw Error(t("Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze)."));
   if (!couples.size) throw Error(t("Nessun ruolo disponibile per l’utente."));
-  return { preferred, couples };
+  // Tutti i contesti impersonabili dall'utente, per space e ruolo: si sceglie nelle opzioni del widget.
+  contexts.sort((a, b) => (a.space + "." + a.role).localeCompare(b.space + "." + b.role));
+  return { preferred, couples, contexts };
 }
 
 // Servizio 3DSearch federato: da Compass, altrimenti dal nome host di 3DSpace ("-space." → "-fedsearch.").
@@ -819,7 +827,7 @@ function mount(host, platform) {
     search: ["search", "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z M15.5 15.5 20 20"],
     dry: ["eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
     check: ["check", "M5 12.5l4.5 4.5L19 7"],
-    key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M16.5 7.5h.01"],
+    key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M15.5 7.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z"],
     unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"]
   };
   const icon = (name, size = 16) => '<span class="ico fonticon fonticon-' + icons[name][0] +
@@ -907,15 +915,39 @@ function mount(host, platform) {
     } catch (e) { /* preferenza non salvabile: resta la scelta corrente */ }
   }
   // Voce informativa nelle opzioni del widget (menu Proprietà): una lista con il solo valore corrente.
-  function preference(name, label, value, text) {
+  // Voce nelle opzioni del widget (menu Proprietà). Con un solo valore la lista è di sola lettura.
+  function preference(name, label, value, options) {
     if (local) return;
-    const uwa = platform.uwa, options = [{ value, label: text }];
+    const uwa = platform.uwa, readonly = options.length < 2;
     try {
       const existing = typeof uwa.getPreference === "function" ? uwa.getPreference(name) : null;
-      if (existing) Object.assign(existing, { label, options, defaultValue: value });
-      else uwa.addPreference({ name, type: "list", label, defaultValue: value, options });
+      const definition = { name, type: "list", label, defaultValue: value, options, readonly, disabled: readonly };
+      if (existing) Object.assign(existing, definition);
+      else uwa.addPreference(definition);
       uwa.setValue(name, value);
     } catch (e) { /* opzioni non disponibili: il contesto resta nel log e nei tooltip */ }
+  }
+  const contextKey = c => [c.role, c.organization, c.space].join(".");
+  const contextText = c => roleLabel(c.role) + " · " + c.organization + " · " + c.space;
+  let me = null, currentService = null;
+  // Contesto scelto nelle opzioni (default: credenziali preferite). È il ruolo di partenza: in esecuzione
+  // il widget usa per ogni oggetto il ruolo minimo richiesto, se l'utente può impersonarlo nello space dell'oggetto.
+  function chooseContext() {
+    const saved = platform.uwa.getValue("approvalContext");
+    const chosen = me.contexts.find(c => contextKey(c) === saved) ||
+      me.contexts.find(c => contextKey(c) === contextKey(me.default)) || me.default;
+    me.preferred = chosen;
+    contextId = contextKey(chosen);
+    api = cloud(platform.waf, currentService, me);
+    return chosen;
+  }
+  // Dopo la modifica delle opzioni: nuovo contesto di partenza e righe rilette con i ruoli adattati.
+  async function contextChanged() {
+    if (!me || platform.uwa.getValue("approvalContext") === contextId) return false;
+    chooseContext();
+    for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
+    record({ event: "CONTEXT", context: contextId });
+    return true;
   }
   // Colonne: larghezza ridimensionabile trascinando il bordo dell'intestazione, ordinamento con un clic.
   const statusText = r => t(statuses[r.status][0]);
@@ -1289,11 +1321,12 @@ function mount(host, platform) {
     const space = service.url.replace(/\/$/, "");
     iconBase = space + "/snresources/images/icons/";
     useNativeAssets(space);
-    const me = await credentials(platform.waf, service);
-    const p = me.preferred;
-    contextId = [p.role, p.organization, p.space].join(".");
-    preference("approvalContext", t("Contesto corrente"), contextId, roleLabel(p.role) + " · " + p.organization + " · " + p.space);
-    api = cloud(platform.waf, service, me);
+    me = await credentials(platform.waf, service);
+    me.default = me.preferred;
+    currentService = service;
+    const chosen = chooseContext();
+    const options = (me.contexts.length ? me.contexts : [chosen]).map(c => ({ value: contextKey(c), label: contextText(c) }));
+    preference("approvalContext", t("Contesto corrente"), contextKey(chosen), options);
   }
   async function initialize() {
     if (local) {
@@ -1308,13 +1341,14 @@ function mount(host, platform) {
     api = null;
     services = currentPlatform(await discover(platform.compass), platform.uwa.getValue("x3dPlatformId"));
     platformId = services[0].platformId;
-    preference("approvalPlatform", t("Piattaforma"), platformId, platformId);
+    preference("approvalPlatform", t("Piattaforma"), platformId, [{ value: platformId, label: platformId }]);
     await connect();
   }
   function reload() {
     return task(async () => {
       if (!rows.length) return initialize();
       setDry(savedDry());
+      if (!local && await contextChanged()) return;
       for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
       if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
     });
@@ -1401,6 +1435,8 @@ function mount(host, platform) {
       }
     });
     platform.uwa.addEvent("onRefresh", reload);
+    // Salvataggio delle opzioni del widget: applica subito il contesto scelto.
+    platform.uwa.addEvent("endEdit", () => task(() => contextChanged()));
     connectTags();
   }
   window.addEventListener("beforeunload", event => {
