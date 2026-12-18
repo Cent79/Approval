@@ -165,7 +165,7 @@ test("no Promote after unverified PATCH or write denial in protected states", as
   assert.deepEqual(calls, []);
 });
 
-function mockService(httpStatus = 0) {
+function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityState: "In Work", nextStates: ["Released"] }] }) {
   const calls = [];
   const item = { id, title: "Test", type: "VPMReference", state: "In Work", revision: "B",
     cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "old" } };
@@ -175,7 +175,7 @@ function mockService(httpStatus = 0) {
     const body = options.data && JSON.parse(options.data);
     calls.push({ endpoint, method, headers, body });
     if (url.includes("application/CSRF")) return onComplete({ csrf: { value: "private-token" } });
-    if (url.includes("getNextStates")) return onComplete({ data: [{ id, nextStates: ["RELEASED"] }] });
+    if (url.includes("getNextStates")) return onComplete(nextStates);
     if (url.includes("changeState")) {
       if (httpStatus) return onFailure({ httpStatus });
       item.state = "RELEASED";
@@ -203,11 +203,12 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
     assert.equal(endpoint.searchParams.get("tenant"), "R123");
     assert.equal(headers.SecurityContext, encodeURIComponent(context));
     if (method !== "GET") assert.equal(headers.ENO_CSRF_TOKEN, "private-token");
+    assert.equal(headers["Accept-Language"], "en");
   }
   assert.deepEqual(calls.filter(c => c.body).map(c => c.body), [
     { data: [{ id }] }, { data: [{ id }] },
     { cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "" } },
-    { data: [{ id, nextState: "RELEASED" }] }
+    { data: [{ id, nextState: "Released" }] }
   ]);
   assert.equal(calls.at(-1).method, "GET");
 });
@@ -231,4 +232,15 @@ test("missing and empty enterprise attribute are distinct, mismatched IDs reject
   item.id = "0".repeat(32);
   await assert.rejects(api.read(id), /ID/);
   await assert.rejects(api.nextStates(item.id), /getNextStates/);
+});
+
+test("getNextStates: results[] and legacy data[], dslc state names passed back unchanged", async () => {
+  const dslc = mockService(0, { results: [{ id, nextStates: ["dslc:MaturityStateFrozen", "dslc:MaturityStateReleased"] }] });
+  assert.deepEqual(await dslc.api.nextStates(id), ["FROZEN", "RELEASED"]);
+  await dslc.api.promote(id, "RELEASED");
+  assert.deepEqual(dslc.calls.at(-1).body, { data: [{ id, nextState: "dslc:MaturityStateReleased" }] });
+  const legacy = mockService(0, { data: [{ id, nextStates: ["IN_WORK", "Released"] }] });
+  assert.deepEqual(await legacy.api.nextStates(id), ["IN_WORK", "RELEASED"]);
+  const empty = mockService(0, { results: [] });
+  await assert.rejects(empty.api.nextStates(id), /getNextStates/);
 });
