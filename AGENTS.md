@@ -14,7 +14,7 @@ Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la mat
    - niente parole riservate come nomi di proprietà se non passano dai plugin Babel (sono già attivi `member-expression-literals`, `property-literals`, `reserved-words`);
    - Babel converte la sintassi ma non aggiunge polyfill: le API successive a ES5 (es. `Object.entries`, `Array.prototype.includes`) funzionano solo se il browser le ha. Rhino serve solo a compilare; lo script gira nel browser.
    Se lo script non compila, il widget mostra *This Web App cannot be loaded right now* (`WidgetCompilerException`).
-3. **Prima di ogni commit:** `npm run build`, poi `npm test` (27 test con Node 20+, tutti verdi). Se puoi, esegui anche il controllo Rhino descritto in `docs/workflow.md`.
+3. **Prima di ogni commit:** `npm run build`, poi `npm test` (30 test con Node 20+, tutti verdi). Se puoi, esegui anche il controllo Rhino descritto in `docs/workflow.md`.
 4. **Non scrivere sul tenant** (PATCH, changeState, altro) senza il consenso esplicito del proprietario. Le letture (GET, getNextStates, ricerca federata) sono ammesse.
 5. **Unisci una PR solo quando il proprietario lo chiede** ("unisci", "fai il merge"). Usa lo squash.
 6. **Sul clone locale del proprietario** (`C:\Users\davide.centomo\AI\3DExperience\Approval`):

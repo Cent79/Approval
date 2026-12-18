@@ -151,6 +151,10 @@ const english = {
   "Cambio di stato sospeso. Controlla l’oggetto.": "State change suspended. Check the object.",
   "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
   "Stato e watermark verificati.": "State and watermark verified.",
+  "Storico rilascio scritto.": "Release history written.",
+  "Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.": "Release history: Revision01 = {0}, Approver01 = {1}{2}.",
+  "valori precedenti scalati": "previous values shifted",
+  "Utente corrente non disponibile per Approver01.": "Current user not available for Approver01.",
   "Stato finale inatteso.": "Unexpected final state.",
   "Esito incerto o dati cambiati. Nessun ripristino.": "Uncertain outcome or data changed. No rollback.",
   "Esito incerto o dati cambiati.": "Uncertain outcome or data changed.",
@@ -256,6 +260,30 @@ const technical = value => {
   return (dslc ? dslc[1].replace(/([a-z])([A-Z])/g, "$1_$2") : text).toUpperCase().replace(/\s+/g, "_");
 };
 const watermarkFor = target => target === "RELEASED" ? "" : target;
+// Storico dei rilasci sui Physical Product: tre gruppi Revision/Approver/ApprovedDate, 01 è il più recente.
+const releaseFields = ["Revision", "Approver", "ApprovedDate"], releaseSlots = ["01", "02", "03"];
+const releaseKeys = releaseSlots.flatMap(n => releaseFields.map(f => f + n));
+// Data nel formato restituito da 3DSpace per gli attributi data ("12/22/2026 6:15:47 PM"), in UTC.
+function releaseDate(date) {
+  const h = date.getUTCHours(), pad = n => (n < 10 ? "0" : "") + n;
+  return (date.getUTCMonth() + 1) + "/" + date.getUTCDate() + "/" + date.getUTCFullYear() + " " +
+    ((h + 11) % 12 + 1) + ":" + pad(date.getUTCMinutes()) + ":" + pad(date.getUTCSeconds()) + " " + (h < 12 ? "AM" : "PM");
+}
+// Valori da scrivere prima del rilascio: se Revision01 non è la revisione corrente (anche se vuoto) i gruppi
+// scalano di uno (02 → 03, 01 → 02, il vecchio 03 si perde), poi 01 riceve revisione, utente e data correnti.
+function releaseHistory(history, revision, approver, date) {
+  const next = {};
+  for (const key of releaseKeys) next[key] = history[key];
+  if (history.Revision01 !== revision)
+    for (let i = releaseSlots.length - 1; i > 0; i--)
+      for (const f of releaseFields) next[f + releaseSlots[i]] = history[f + releaseSlots[i - 1]];
+  next.Revision01 = revision; next.Approver01 = approver; next.ApprovedDate01 = date;
+  return next;
+}
+// Verifica dopo il PATCH: tutto identico, tranne ApprovedDate01 che il server può riformattare (basta che sia valorizzato).
+const historyConfirmed = (expected, actual) => !!actual && releaseKeys.every(k =>
+  k === "ApprovedDate01" ? !!actual[k] : actual[k] === expected[k]);
+const historySame = (a, b) => !a && !b || !!a && !!b && releaseKeys.every(k => a[k] === b[k]);
 const validId = id => typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
 const same = (a, b) => a.stamp === b.stamp && a.state === b.state && a.watermark === b.watermark;
 const message = error => error?.message || t("Errore senza dettagli");
@@ -314,10 +342,13 @@ function parseDrop(raw, tenant) {
 
 async function preview(api, id) {
   const item = await api.read(id);
-  // Informativo: se l'indice 6W non risponde le colonne di Content Explorer restano vuote.
-  if (typeof api.info === "function") {
+  // Indice 6W e transizioni in parallelo. L'indice è informativo: se non risponde le colonne restano vuote.
+  const pending = typeof api.info === "function" ? api.info(id).catch(() => undefined) : Promise.resolve();
+  const nextPromise = api.nextStates(id, api.me ? widestContext(api.me, item) : undefined);
+  nextPromise.catch(() => {});
+  {
     try {
-      const info = await api.info(id);
+      const info = await pending;
       if (info) {
         item.latest = info.latest;
         if (info.reserved !== undefined) item.reservedBy = info.reserved ? info.reservedBy || item.reservedBy || "—" : "";
@@ -327,7 +358,7 @@ async function preview(api, id) {
     } catch (e) { /* colonne informative vuote */ }
   }
   let next;
-  try { next = await api.nextStates(id, api.me ? widestContext(api.me, item) : undefined); }
+  try { next = await nextPromise; }
   catch (e) { return { ...item, options: [], reason: message(e) }; }
   // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
   const at = states.indexOf(item.state);
@@ -371,24 +402,32 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     const move = direction(before.state, target);
     // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
     const afterChange = before.state === "OBSOLETE";
+    // Promote verso RELEASED: storico dei rilasci scritto nello stesso PATCH del watermark, prima del cambio di stato.
+    const user = api.user || "";
+    const release = move === "PROMOTE" && target === "RELEASED" && before.history && !afterChange ?
+      releaseHistory(before.history, before.revision, user, releaseDate(new Date())) : undefined;
+    if (release && !user) return result("BLOCKED", t("Utente corrente non disponibile per Approver01."));
+    const releaseNote = release ? " " + t("Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.", release.Revision01, user,
+      before.history.Revision01 !== before.revision ? ", " + t("valori precedenti scalati") : "") : "";
     if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") +
       (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." +
-      (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") +
+      (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") + releaseNote +
       " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
     if (afterChange) return await changeThenWrite(move);
 
     let updated = before;
-    if (before.watermark !== desired) {
+    if (before.watermark !== desired || release) {
       phase = "Aggiornamento watermark";
       mutation = true;
-      log("PATCH", { before });
+      log("PATCH", { before, release });
       let stamp, problem;
-      try { stamp = await api.write(id, desired, before.stamp, context); }
+      try { stamp = await api.write(id, desired, before.stamp, context, release); }
       catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
       updated = await check("Verifica watermark");
       if (problem?.rejected && same(before, updated))
         return result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
-      if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired)
+      if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired ||
+          release && !historyConfirmed(release, updated.history))
         return result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
     }
     phase = "Cambio di stato";
@@ -398,21 +437,22 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     try { await api.promote(id, target, context); }
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
     const final = await check("Verifica cambio di stato");
-    if (final.state === target && final.watermark === desired)
-      return result("COMPLETED", failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati."));
+    if (final.state === target && final.watermark === desired && (!release || historyConfirmed(release, final.history)))
+      return result("COMPLETED", (failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati.")) +
+        (release ? " " + t("Storico rilascio scritto.") : ""));
 
     if (failure?.rejected !== true || !same(final, updated))
       return result("REVIEW", (failure ? message(failure) : t("Stato finale inatteso.")) + " " + t("Esito incerto o dati cambiati. Nessun ripristino."));
-    if (before.watermark === desired)
+    if (before.watermark === desired && !release)
       return result("FAILED", message(failure) + " " + t("Watermark già corretto, nessuna modifica."));
 
     phase = "Ripristino";
     log("ROLLBACK", { original: before.watermark, stamp: final.stamp });
     let rollbackError;
-    try { await api.write(id, before.watermark, final.stamp, context); }
+    try { await api.write(id, before.watermark, final.stamp, context, release ? before.history : undefined); }
     catch (e) { rollbackError = e; log("ROLLBACK_ERROR", { detail: message(e) }); }
     const restored = await check("Verifica ripristino");
-    if (restored.state === before.state && restored.watermark === before.watermark)
+    if (restored.state === before.state && restored.watermark === before.watermark && (!release || historySame(restored.history, before.history)))
       return result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato."));
     if (rollbackError?.rejected && same(restored, final))
       return result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError));
@@ -506,12 +546,12 @@ function transport(waf, service, context) {
     const headers = { "Accept-Language": "en" };
     if (securityContext) headers.SecurityContext = encodeURIComponent(securityContext);
     if (method !== "GET") {
-      if (!csrf) {
-        const token = await request("v1/application/CSRF");
+      // Un solo token per sessione, condiviso anche dalle righe eseguite in parallelo.
+      if (!csrf) csrf = request("v1/application/CSRF").then(token => {
         if (typeof token?.csrf?.value !== "string" || !token.csrf.value) throw Error(t("Token CSRF assente."));
-        csrf = token.csrf.value;
-      }
-      headers.ENO_CSRF_TOKEN = csrf;
+        return token.csrf.value;
+      });
+      try { headers.ENO_CSRF_TOKEN = await csrf; } catch (e) { csrf = null; throw e; }
       headers["Content-Type"] = "application/json";
     }
     const label = method + " " + path.split("?")[0].split("/").pop();
@@ -542,7 +582,7 @@ function transport(waf, service, context) {
 // Credenziali dell'utente da Get Me: ruolo corrente (credenziali preferite) e ruoli per space.
 // Il server convalida comunque ogni Security Context inviato.
 async function credentials(waf, service) {
-  const person = await transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces");
+  const person = await transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces&select=firstname&select=lastname");
   const couples = new Set(), contexts = [];
   for (const space of person.collabspaces || []) {
     for (const pair of space.couples || []) {
@@ -559,7 +599,10 @@ async function credentials(waf, service) {
   if (!couples.size) throw Error(t("Nessun ruolo disponibile per l’utente."));
   // Tutti i contesti impersonabili dall'utente, per space e ruolo: si sceglie nelle opzioni del widget.
   contexts.sort((a, b) => (a.space + "." + a.role).localeCompare(b.space + "." + b.role));
-  return { preferred, couples, contexts };
+  // Nome e cognome per Approver01; il login se mancano.
+  const name = [person.firstname, person.lastname].filter(p => typeof p === "string" && p).join(" ") ||
+    (typeof person.name === "string" ? person.name : "");
+  return { preferred, couples, contexts, name };
 }
 
 // Servizio 3DSearch federato: da Compass, altrimenti dal nome host di 3DSpace ("-space." → "-fedsearch.").
@@ -613,14 +656,14 @@ function cloud(waf, service, me, searchUrl) {
     product: {
       path: "v1/modeler/dseng/dseng:EngItem/", mask: "dsmveng:EngItemMask.Details",
       attributes: "dseno:EnterpriseAttributes", valid: m => m.type === "VPMReference",
-      patch: (stamp, value) => ({ cestamp: stamp, "dseno:EnterpriseAttributes": { [attribute]: value } })
+      patch: (stamp, value, extra) => ({ cestamp: stamp, "dseno:EnterpriseAttributes": { ...extra, [attribute]: value } })
     },
     drawing: {
       path: "v1/modeler/dsdrw/dsdrw:Drawing/", mask: "dsmvdrw:DrawingMask.Details",
       // Chiave verificata sul tenant: la GET restituisce dsdrw:EnterpriseAttributes
       // (l'OpenAPI riporta dsdrw:DrawingEnterpriseAttributes, non usata dal servizio).
       attributes: "dsdrw:EnterpriseAttributes", valid: () => true,
-      patch: (stamp, value) => ({ cestamp: stamp, "dsdrw:EnterpriseAttributes": { [attribute]: value } })
+      patch: (stamp, value, extra) => ({ cestamp: stamp, "dsdrw:EnterpriseAttributes": { ...extra, [attribute]: value } })
     }
   };
   function item(id, kind) {
@@ -652,6 +695,7 @@ function cloud(waf, service, me, searchUrl) {
   }
   return {
     me,
+    user: me.name,
     hint(id, kind) { if (kinds[kind]) known.set(id, kind); },
     async read(id, context) {
       const { kind, m } = await fetch(id, context);
@@ -661,7 +705,10 @@ function cloud(waf, service, me, searchUrl) {
       if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
       const state = technical(m.state);
       if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
-      return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp,
+      // Storico dei rilasci: solo se l'oggetto ha tutti e nove gli attributi (oggi i Physical Product).
+      const ea = m[model.attributes] || {};
+      const history = releaseKeys.every(k => typeof ea[k] === "string") ? Object.fromEntries(releaseKeys.map(k => [k, ea[k]])) : undefined;
+      return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp, history,
         space: typeof m.collabspace === "string" ? m.collabspace : "",
         organization: typeof m.organization === "string" ? m.organization : "",
         // Riserva da dseng (chiave "reservedby" sul tenant); i Drawing non la espongono: vale la ricerca 6W.
@@ -690,9 +737,9 @@ function cloud(waf, service, me, searchUrl) {
       rawStates.set(id, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
       return entry.nextStates.map(technical);
     },
-    async write(id, value, stamp, context) {
+    async write(id, value, stamp, context, extra) {
       const kind = known.get(id) || (await fetch(id, context)).kind;
-      const response = await request(item(id, kind), "PATCH", models[kind].patch(stamp, value), context);
+      const response = await request(item(id, kind), "PATCH", models[kind].patch(stamp, value, extra), context);
       return member(response, id).cestamp;
     },
     async promote(id, nextState, context) {
@@ -717,7 +764,9 @@ function demo() {
     const id = (i + 1).toString().padStart(32, "0");
     return [id, { id, kind, title, revision, state, watermark: watermarkFor(state), stamp: "1", next,
       space: i === 3 ? "Fornitori" : "Progettazione", organization: "Azienda",
-      reservedBy: "", modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString() }];
+      reservedBy: "", modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString(),
+      history: kind === "product" ? Object.fromEntries(releaseKeys.map(k => [k, i === 3 && /01$/.test(k) ?
+        { Revision01: "B.1", Approver01: "Utente Demo", ApprovedDate01: "11/4/2026 3:20:00 PM" }[k] : ""])) : undefined }];
   }));
   const ids = [...data.keys()];
   // Utente demo: Leader come ruolo corrente, Owner solo in Progettazione.
@@ -727,19 +776,21 @@ function demo() {
   return {
     ids,
     me,
+    user: "Utente Demo",
     kinds: ids.map(id => data.get(id).kind),
-    async read(id) { const { next, ...item } = data.get(id); return item; },
+    async read(id) { const { next, ...item } = data.get(id); return { ...item, history: item.history && { ...item.history } }; },
     async nextStates(id) { return data.get(id).next; },
     async info(id) {
       const i = ids.indexOf(id);
       return { latest: i !== 4, reserved: i === 1 || i === 5, reservedBy: "Utente Demo", part: i === 2 || i === 4 };
     },
-    async write(id, value, stamp) {
+    async write(id, value, stamp, context, extra) {
       const item = data.get(id);
       // La policy della demo vieta la scrittura negli stati FROZEN e OBSOLETE.
       if (["FROZEN", "OBSOLETE"].includes(item.state)) throw rejected("Scrittura negata in " + item.state + ".");
       if (stamp !== item.stamp) throw rejected("Conflitto di modifica.");
       item.watermark = value;
+      if (extra && item.history) Object.assign(item.history, extra);
       item.stamp = String(Number(stamp) + 1);
       return item.stamp;
     },
@@ -807,6 +858,13 @@ function dragContent(items, env) {
   };
 }
 
+// Esegue worker su ogni elemento con al massimo limit chiamate in corso.
+const parallel = 6;
+function inPool(items, limit, worker) {
+  let next = 0;
+  const lane = () => next < items.length ? Promise.resolve(worker(items[next++])).then(lane) : Promise.resolve();
+  return Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+}
 function mount(host, platform) {
   if (host.querySelector(".mw")) return;
   const local = !platform;
@@ -945,7 +1003,7 @@ function mount(host, platform) {
   async function contextChanged() {
     if (!me || platform.uwa.getValue("approvalContext") === contextId) return false;
     chooseContext();
-    for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
+    await inPool(rows.filter(row => !row.error && !needsReview(row)), parallel, inspect);
     record({ event: "CONTEXT", context: contextId });
     return true;
   }
@@ -1279,13 +1337,16 @@ function mount(host, platform) {
   }
   async function load(refs) {
     let duplicates = 0;
+    const fresh = [];
     for (const ref of refs) {
       if (!ref.error && rows.some(r => !r.error && r.id === ref.id)) { duplicates++; continue; }
       const row = { ...ref, status: "BLOCKED", detail: ref.error };
       rows.push(row);
       if (ref.error) record({ event: "DROP_REJECTED", id: ref.id, detail: ref.error });
-      else { api.hint?.(ref.id, ref.kind); await inspect(row); }
+      else { api.hint?.(ref.id, ref.kind); fresh.push(row); }
     }
+    // Lettura delle righe nuove in parallelo.
+    await inPool(fresh, parallel, inspect);
     if (duplicates) notify(t("Oggetti già presenti ignorati · {0}", duplicates));
   }
   // Icone della barra e glifi della griglia presi dalle risorse 3DSpace di Content Explorer.
@@ -1349,7 +1410,7 @@ function mount(host, platform) {
       if (!rows.length) return initialize();
       setDry(savedDry());
       if (!local && await contextChanged()) return;
-      for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
+      await inPool(rows.filter(row => !row.error && !needsReview(row)), parallel, inspect);
       if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
     });
   }
@@ -1363,11 +1424,14 @@ function mount(host, platform) {
     confirming = false;
     const batch = selected(), simulation = isDry();
     return task(async () => {
-      for (const row of batch) {
-        row.status = "BUSY"; row.detail = ""; render();
+      // Righe indipendenti: fino a {parallel} in contemporanea per ridurre il tempo totale.
+      for (const row of batch) { row.status = "BUSY"; row.detail = ""; }
+      render();
+      await inPool(batch, parallel, async row => {
         Object.assign(row, await execute(api, row.plan, simulation, record));
         if (row.status !== "DRY_RUN") row.selected = false;
-      }
+        render();
+      });
       setDry(savedDry());
       if (rows.some(needsReview)) notify(t("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere."));
     });
@@ -1470,7 +1534,8 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
   });
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
-    watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService };
+    watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
+    releaseHistory, releaseDate };
 }
 }());
 //]]>

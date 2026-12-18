@@ -23,6 +23,8 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 
 - `GET/PATCH {space}/resources/v1/modeler/dseng/dseng:EngItem/{id}?$mask=dsmveng:EngItemMask.Details`.
 - L’attributo si trova in `member[].dseno:EnterpriseAttributes.MaturityWatermark`, e il PATCH richiede `cestamp`.
+- **Storico dei rilasci** (verificato il 18/12/2026 sul prodotto BL002): in `dseno:EnterpriseAttributes` ci sono `Revision01..03`, `Approver01..03`, `ApprovedDate01..03`, tutti stringhe (vuote se non valorizzate). Le date tornano nel formato `12/22/2026 6:15:47 PM`. Il Drawing BL002-2 espone solo `MaturityWatermark`. **Non ancora verificato:** che il PATCH accetti la data in quel formato (il widget la scrive in UTC) e il fuso con cui il server la restituisce.
+- Get Me accetta `select=firstname&select=lastname`: il widget usa nome e cognome per `Approver01` (riserva: `name`, il login).
 - La prenotazione è nella chiave **`reservedby`**, tutta minuscola, e contiene il login, non il nome. Il codice accetta anche `reservedBy`.
 - `modified` ha il formato `12/18/2026 9:18:30 PM`.
 

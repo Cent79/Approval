@@ -19,6 +19,8 @@
 | Watermark | Nome tecnico dello stato; RELEASED scrive `""` | Requisito iniziale. |
 | Ordine delle scritture | PATCH poi changeState, tranne da OBSOLETE dove è changeState poi PATCH | Da OBSOLETE l’attributo non è modificabile prima del cambio (PR 4). |
 | Ripristino | Solo dopo un rifiuto HTTP esplicito e con dati identici; mai dopo timeout, 5xx o dubbi | Sicurezza dei dati. |
+| Storico dei rilasci | Solo promote verso RELEASED dei Physical Product, nello stesso PATCH del watermark; scala se Revision01 ≠ revisione corrente; Approver = nome e cognome | Richiesta del proprietario (PR 15), un solo PATCH per la velocità. |
+| Velocità | Fino a 6 righe in parallelo, letture indipendenti in parallelo | Richiesta del proprietario (PR 15). |
 | Dry Run | Interruttore ricordato con `widget.setValue("dryRun")` | PR 4, PR 11. |
 | Lingua | `widget.lang`: italiano se `it`, inglese altrimenti | PR 9. |
 | Lock e Is Latest Revision | Dall’indice 6W, come CE | dsdrw non espone la prenotazione (PR 12). |
@@ -43,9 +45,11 @@
 | 12 | Icone di CE nella barra; Lock, Is Latest Revision e tipo dall’indice 6W; filtri di tipo; Trova e Cerca. |
 | 13 | Tutti i contesti impersonabili nelle opzioni, piattaforma in sola lettura, SVG di riserva più marcati. |
 | 14 | Documentazione per gli agenti (`AGENTS.md`, `docs/`), controllo Rhino e CI che verifica build, test e documentazione. |
+| 15 | Storico dei rilasci (Revision/Approver/ApprovedDate 01..03) scritto prima del rilascio con scalatura; righe in parallelo (6). |
 
 ## Domande aperte
 
 - **Retrocessione da RELEASED a FROZEN:** con la regola attuale richiede l’Owner, perché si esce da RELEASED. Il proprietario non ha confermato se è l’interpretazione voluta.
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
+- **Storico dei rilasci:** il formato e il fuso orario di `ApprovedDate01` accettati dal PATCH non sono verificati; i Drawing restano esclusi finché non hanno gli attributi; da OBSOLETE → RELEASED (demote) lo storico non si scrive.
 - Le verifiche sul tenant ancora da fare sono elencate in fondo a `docs/tenant-3dexperience.md`.
