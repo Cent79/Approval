@@ -47,7 +47,7 @@
 | 13 | Tutti i contesti impersonabili nelle opzioni, piattaforma in sola lettura, SVG di riserva più marcati. |
 | 14 | Documentazione per gli agenti (`AGENTS.md`, `docs/`), controllo Rhino e CI che verifica build, test e documentazione. |
 | 15 | Storico dei rilasci (Revision/Approver/ApprovedDate 01..03) scritto prima del rilascio con scalatura; righe in parallelo (6). |
-| 16 | Letture in batch (getNextStates fino a 100, ricerca 6W con OR), caricamento 20 righe alla volta, verifica dalle risposte di PATCH e changeState (4 chiamate per oggetto invece di 6). |
+| 16 | Letture in batch (getNextStates fino a 100, ricerca 6W con OR), caricamento 20 righe alla volta, verifica dalle risposte di PATCH e changeState (4 chiamate per oggetto invece di 6). Collaudata dal proprietario sul tenant: funziona ed è decisamente più veloce. |
 
 ## Domande aperte
 

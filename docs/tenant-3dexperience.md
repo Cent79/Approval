@@ -41,6 +41,7 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 - `POST {space}/resources/v1/modeler/dslc/maturity/getNextStates` con corpo `{ "data": [{ "id": "…" }] }`. La risposta ha `results[]` o `data[]`, con `nextStates` come array di stringhe.
 - `POST {space}/resources/v1/modeler/dslc/maturity/changeState` con corpo `{ "data": [{ "id": "…", "nextState": "RELEASED" }] }`. Lo stesso servizio fa promote e demote.
 - **Batch verificato il 18/12/2026** (sola lettura): getNextStates con due oggetti in `data[]` risponde `data[]` con un elemento per oggetto (`id`, `nextStates`, `maturityState`, `policy`). Con un id inesistente nella lista **l’intera chiamata è rifiutata** (HTTP 404 `LCERROR404000`), quindi il widget ripiega su chiamate singole. changeState in batch **non** è usato: probabile comportamento tutto-o-niente, da provare su oggetti sacrificabili.
+- **Collaudo del proprietario il 18/12/2026:** la versione con letture in batch e verifica dalle risposte (PR 16) funziona sul tenant di staging ed è decisamente più veloce. Non è stato ancora controllato nel log se la verifica viene dalle risposte (`source: "PATCH"` / `"changeState"`) o dalle riletture.
 - La risposta di changeState dovrebbe contenere `results[]` con `maturityState` (specifiche dslc); se manca, il widget rilegge l’oggetto. Da verificare sul tenant.
 - Si invia sempre `Accept-Language: en`, perché `state` è tradotto secondo la lingua.
 - Non si invia `DS-Change-Authoring-Context`: gli oggetti sotto Change Control verranno rifiutati.
