@@ -28,8 +28,13 @@ html,body { height:100%;margin:0 }
 .mw .hint,.mw small { color:var(--ds-gray);font:11px/15px Arial,sans-serif }
 /* Barra comandi come in Content Explorer: icone 22px a destra, conteggio a sinistra. */
 .mw .bar,.mw .confirm,.mw footer { display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:4px 8px }
-.mw .bar { min-height:38px;border-bottom:1px solid var(--ds-outline-dark) }
-.mw .bar .count { color:var(--ds-gray);padding-left:4px }
+/* Barra comandi come Content Explorer: solo icone 22px, senza bordi, separatori verticali. */
+.mw .bar { min-height:34px;padding:2px 6px;gap:2px }
+.mw .bar .tool { width:28px;height:28px;padding:0;border:0;border-radius:0;background:transparent;color:#368ec4 }
+.mw .bar .tool:hover:enabled { background:#e2e4e3;border:0 }
+.mw .bar .tool[aria-pressed="true"] { background:#d1d4d4 }
+.mw .bar .tool .ico { width:22px;height:22px }
+.mw .bar .sep { width:1px;height:22px;background:#d1d4d4;margin:0 4px }
 .mw button,.mw select { color:var(--ds-text);font:12px Arial,sans-serif;border:1px solid var(--ds-field);background:white;height:28px;border-radius:4px;max-width:100%;padding:0 10px }
 .mw button { cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap }
 .mw button:hover:enabled,.mw select:hover:enabled { background:var(--ds-section);border-color:var(--ds-gray) }
@@ -62,7 +67,7 @@ html,body { height:100%;margin:0 }
    righe alterne bianco / #f4f5f6, righe selezionate #d1d4d4. */
 .mw table { min-width:100%;text-align:left;border-spacing:0;table-layout:fixed }
 .mw th,.mw td { padding:0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:#3d3d3d;font-size:12px }
-.mw th { background:#f1f1f1;font-weight:400;line-height:36px;height:38px;text-align:center;
+.mw th { background:#f1f1f1;font-weight:400;line-height:36px;height:38px;text-align:left;
   border-right:1px solid #b4b6ba;border-bottom:1px solid #b4b6ba;position:sticky;top:0;z-index:1;user-select:none;cursor:pointer }
 .mw th.fixed { cursor:default }
 .mw th .arrow { color:#77797c;margin-left:4px;font-size:9px }
@@ -78,6 +83,9 @@ html,body { height:100%;margin:0 }
 .mw .title img,.mw .title .ico { width:22px;height:22px;flex-shrink:0;color:#77797c }
 .mw .title span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 .mw td.link { color:#368ec4 }
+.mw td.mark { text-align:center;padding:0 }
+.mw td.mark .ico { color:#57b847;vertical-align:middle }
+.mw td.mark .ico.free { color:#b4b6ba }
 .mw td .detail { color:#77797c;margin-left:6px }
 /* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
 .mw .badge { display:inline-block;vertical-align:middle;height:20px;padding:1px 3px;font:400 12px/18px Arial,sans-serif;border-radius:4px;white-space:nowrap;text-align:center;color:white;background:#007da3 }
@@ -97,7 +105,6 @@ html,body { height:100%;margin:0 }
 .mw .demo { color:var(--ds-text);background:var(--ds-yellow);border-radius:4px;font:11px/18px Arial,sans-serif;padding:0 6px }
 .mw .value { white-space:pre-wrap }
 @media(max-width:610px) {
-  .mw .bar .run { flex:1 1 100% }
 }
 @media(min-width:1200px) {
   .mw.local { margin:28px auto;max-width:1240px;height:auto;border:1px solid var(--ds-outline-dark) }
@@ -185,7 +192,7 @@ const english = {
   "Seleziona tutti gli oggetti disponibili": "Select all available objects",
   "Oggetti e MaturityWatermark": "Objects and MaturityWatermark",
   "Aggiungi": "Add", "Titolo": "Title", "Revisione": "Revision", "Space": "Space",
-  "Ruolo per l’operazione": "Role for the operation", "Stato di maturità": "Maturity state", "Destinazione": "Target",
+  "Ruolo per l’operazione": "Role for the operation", "Stato di maturità": "Maturity State", "Destinazione": "Target",
   "Watermark": "Watermark", "Esito": "Outcome", "Nessun oggetto caricato": "No objects loaded",
   "Esegui Dry Run": "Run Dry Run", "Simula cambio di stato": "Simulate state change", "Cambia stato": "Change state",
   "{0} selezionati su {1}": "{0} of {1} selected",
@@ -206,7 +213,12 @@ const english = {
   "Trascina le righe su altri widget": "Drag rows to other widgets",
   "Piattaforma": "Platform", "Contesto corrente": "Current context", "Piattaforma corrente": "Current platform",
   "Credenziali in lettura…": "Reading credentials…",
-  "Ruolo": "Role", "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}"
+  "Ruolo": "Role", "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}",
+  "È l’ultima revisione": "Is Latest Revision", "Blocco": "Lock", "Data di modifica": "Modification Date",
+  "Spazio collaborativo": "Collaborative Space",
+  "Ultima revisione": "Latest revision", "Bloccato da {0}": "Locked by {0}", "Non bloccato": "Not locked",
+  "{0} oggetti selezionati": "{0} objects selected",
+  "attivo, nessuna scrittura": "on, no writes", "disattivato, modifiche reali": "off, real changes"
 };
 let language = "it";
 function setLanguage(value) {
@@ -286,6 +298,11 @@ function parseDrop(raw, tenant) {
 
 async function preview(api, id) {
   const item = await api.read(id);
+  // Informativo: se il grafo delle versioni non è leggibile la cella resta vuota.
+  if (typeof api.latest === "function") {
+    try { item.latest = await api.latest(id, api.me ? widestContext(api.me, item) : undefined); }
+    catch (e) { item.latest = undefined; }
+  }
   let next;
   try { next = await api.nextStates(id, api.me ? widestContext(api.me, item) : undefined); }
   catch (e) { return { ...item, options: [], reason: message(e) }; }
@@ -582,7 +599,20 @@ function cloud(waf, service, me) {
       if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
       return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp,
         space: typeof m.collabspace === "string" ? m.collabspace : "",
-        organization: typeof m.organization === "string" ? m.organization : "" };
+        organization: typeof m.organization === "string" ? m.organization : "",
+        // Colonne di Content Explorer: Lock (reservedBy della maschera Details) e Modification Date.
+        reservedBy: typeof m.reservedBy === "string" ? m.reservedBy : "",
+        modified: typeof m.modified === "string" ? m.modified : "" };
+    },
+    // Is Latest Revision: l'oggetto è l'ultima revisione se nessun'altra versione del grafo lo ha come antenato
+    // (dslc/version/getGraph: results[].versions[] con id e ancestors[].id).
+    async latest(id, context) {
+      const response = await request("v1/modeler/dslc/version/getGraph", "POST", { data: [{ id }] }, context);
+      const versions = (Array.isArray(response.results) ? response.results : response.data || [])
+        .flatMap(r => Array.isArray(r?.versions) ? r.versions : []);
+      if (!versions.some(v => String(v?.id || "").toUpperCase() === id)) return undefined;
+      return !versions.some(v => Array.isArray(v?.ancestors) &&
+        v.ancestors.some(a => String(a?.id || "").toUpperCase() === id));
     },
     async nextStates(id, context) {
       // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
@@ -621,7 +651,8 @@ function demo() {
   const data = new Map(examples.map(([kind, title, revision, state, ...next], i) => {
     const id = (i + 1).toString().padStart(32, "0");
     return [id, { id, kind, title, revision, state, watermark: watermarkFor(state), stamp: "1", next,
-      space: i === 3 ? "Fornitori" : "Progettazione", organization: "Azienda" }];
+      space: i === 3 ? "Fornitori" : "Progettazione", organization: "Azienda",
+      reservedBy: i === 1 || i === 5 ? "demo.user" : "", modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString() }];
   }));
   const ids = [...data.keys()];
   // Utente demo: Leader come ruolo corrente, Owner solo in Progettazione.
@@ -634,6 +665,7 @@ function demo() {
     kinds: ids.map(id => data.get(id).kind),
     async read(id) { const { next, ...item } = data.get(id); return item; },
     async nextStates(id) { return data.get(id).next; },
+    async latest(id) { return id !== ids[4]; },
     async write(id, value, stamp) {
       const item = data.get(id);
       // La policy della demo vieta la scrittura negli stati FROZEN e OBSOLETE.
@@ -679,7 +711,8 @@ function subjectTags(rows) {
       { sixw: "ds6w:what/ds6w:type", object: kinds[p.kind].label, dispValue: kinds[p.kind].label },
       { sixw: "ds6w:what/ds6w:status", object: state, dispValue: stateLabel(state) }
     ];
-    if (p.space) list.push({ sixw: "ds6w:who/ds6w:project", object: p.space, dispValue: p.space });
+    // "ds6w:who/ds6w:project" non è un predicato valido per il pannello: categoria del widget.
+    if (p.space) list.push({ sixw: "ds6w:who/" + t("Spazio collaborativo"), object: p.space, dispValue: p.space });
     if (p.target) list.push({ sixw: "ds6w:what/" + t("Destinazione"), object: p.target, dispValue: stateLabel(p.target) });
     if (p.access) list.push({ sixw: "ds6w:who/" + t("Ruolo"), object: p.access.label, dispValue: p.access.label });
     list.push({ sixw: "ds6w:how/" + t("Esito"), object: r.status, dispValue: t(statuses[r.status][0]) });
@@ -719,7 +752,11 @@ function mount(host, platform) {
     export: ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
     refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
     clear: ["trash", "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"],
-    promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
+    promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"],
+    dry: ["eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
+    check: ["check", "M5 12.5l4.5 4.5L19 7"],
+    key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M16.5 7.5h.01"],
+    unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"]
   };
   const icon = (name, size = 16) => '<span class="ico fonticon fonticon-' + icons[name][0] +
     '" aria-hidden="true" style="font-size:' + size + 'px"><svg width="' + size + '" height="' + size +
@@ -741,14 +778,13 @@ function mount(host, platform) {
   // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
   app.innerHTML = `
     <div class="bar">
-      <span class="count"></span>
       <span class="demo" hidden="hidden">${t("DEMO LOCALE")}</span>
-      <label class="right"><input class="dry" type="checkbox" checked="checked" />Dry Run</label>
-      <button class="primary run"></button>
+      <button class="right tool dry" aria-pressed="true">${icon("dry", 22)}</button>
+      <button class="tool run">${icon("promote", 22)}</button>
       <span class="sep"></span>
-      <button class="icon refresh" title="${t("Aggiorna")}" aria-label="${t("Aggiorna")}">${icon("refresh", 20)}</button>
-      <button class="icon clear" title="${t("Svuota")}" aria-label="${t("Svuota")}">${icon("clear", 20)}</button>
-      <button class="icon export" title="${t("Esporta log")}" aria-label="${t("Esporta log")}">${icon("export", 20)}</button>
+      <button class="tool refresh" title="${t("Aggiorna")}" aria-label="${t("Aggiorna")}">${icon("refresh", 22)}</button>
+      <button class="tool clear" title="${t("Svuota")}" aria-label="${t("Svuota")}">${icon("clear", 22)}</button>
+      <button class="tool export" title="${t("Esporta log")}" aria-label="${t("Esporta log")}">${icon("export", 22)}</button>
     </div>
     <div class="log" hidden="hidden">
       <strong>${t("Log JSON")}</strong> · ${t("Se il download è bloccato, seleziona e copia il testo.")}
@@ -769,10 +805,15 @@ function mount(host, platform) {
   host.appendChild(app);
   resolveIcons(app);
   const find = selector => app.querySelector(selector);
-  const dry = find(".dry"), run = find(".run");
+  // Dry Run come comando a interruttore della barra (premuto = nessuna scrittura).
+  const dryButton = find(".dry"), run = find(".run");
+  const isDry = () => dryButton.getAttribute("aria-pressed") === "true";
+  const setDry = value => dryButton.setAttribute("aria-pressed", value ? "true" : "false");
+  dryButton.onclick = () => { setDry(!isDry()); saveDry(isDry()); render(); };
   const grid = find(".grid"), refresh = find(".refresh"), clear = find(".clear");
   const confirm = find(".confirm"), alert = find(".alert"), tbody = find("tbody");
   const rows = [], events = [];
+  const baseTitle = !local && typeof platform.uwa.getTitle === "function" && platform.uwa.getTitle() || "Maturity Watermark";
   // Piattaforma e contesto correnti: mostrati nelle opzioni del widget, non nel corpo.
   let services = [], api, busy = false, confirming = false, platformId = "", contextId = "", iconBase = "";
   // Scelta del Dry Run conservata tra le sessioni: preferenza del widget via setValue (senza dichiarazione XML,
@@ -804,11 +845,16 @@ function mount(host, platform) {
   const statusText = r => t(statuses[r.status][0]);
   const columns = [
     { key: "select", width: 34, fixed: true },
-    { key: "title", label: "Titolo", width: 210, sort: r => r.plan?.title || r.title },
-    { key: "revision", label: "Revisione", width: 80, sort: r => r.plan?.revision || "" },
-    { key: "space", label: "Space", width: 120, sort: r => r.plan?.space || "" },
+    // Prime colonne con nomi, ordine e larghezze di Content Explorer.
+    { key: "title", label: "Titolo", width: 155, sort: r => r.plan?.title || r.title },
+    { key: "revision", label: "Revisione", width: 73, sort: r => r.plan?.revision || "" },
+    { key: "latest", label: "È l’ultima revisione", width: 100, sort: r => r.plan?.latest === true ? 1 : 0 },
+    { key: "lock", label: "Blocco", width: 58, sort: r => r.plan?.reservedBy || "" },
+    { key: "state", label: "Stato di maturità", width: 100, sort: r => states.indexOf(r.observed?.state || r.plan?.state) },
+    { key: "modified", label: "Data di modifica", width: 100, sort: r => r.plan?.modified || "" },
+    { key: "space", label: "Spazio collaborativo", width: 105, sort: r => r.plan?.space || "" },
+    // Colonne del widget.
     { key: "role", label: "Ruolo per l’operazione", width: 150, sort: r => r.plan?.access?.label || "" },
-    { key: "state", label: "Stato di maturità", width: 125, sort: r => states.indexOf(r.observed?.state || r.plan?.state) },
     { key: "target", label: "Destinazione", width: 150, sort: r => states.indexOf(r.plan?.target) },
     { key: "watermark", label: "Watermark", width: 170, sort: r => r.plan ? r.plan.watermark + " " + watermarkFor(r.plan.target) : "" },
     { key: "outcome", label: "Esito", width: 240, sort: statusText }
@@ -871,7 +917,7 @@ function mount(host, platform) {
       return order * sign || a.i - b.i;
     }).map(x => x.r);
   }
-  dry.checked = savedDry();
+  setDry(savedDry());
   function notify(text = "") { alert.textContent = text; alert.hidden = !text; }
   function record(data) {
     find(".log").hidden = true;
@@ -883,6 +929,13 @@ function mount(host, platform) {
     child.textContent = text;
     child.className = css;
     return child;
+  }
+  // Data come in Content Explorer (es. "Dec 18, 2026, 10:18 AM"), nella lingua dell'interfaccia.
+  function dateText(iso) {
+    const date = new Date(iso);
+    if (isNaN(date.getTime())) return iso;
+    try { return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(date); }
+    catch (e) { return date.toLocaleString(); }
   }
   function valueText(value) {
     return element("span", value === "" ? t("«vuoto»") : value ?? "—", value === "" ? "hint" : "value");
@@ -957,10 +1010,14 @@ function mount(host, platform) {
     all.indeterminate = count > 0 && count < available;
     clear.disabled = locked || !rows.length;
     refresh.disabled = locked;
-    dry.disabled = locked;
+    dryButton.disabled = locked;
     run.disabled = locked || !count;
-    run.innerHTML = icon("promote") + t(dry.checked ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
-    resolveIcons(run);
+    const runLabel = t(isDry() ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
+    run.title = runLabel;
+    run.setAttribute("aria-label", runLabel);
+    const dryLabel = "Dry Run · " + t(isDry() ? "attivo, nessuna scrittura" : "disattivato, modifiche reali");
+    dryButton.title = dryLabel;
+    dryButton.setAttribute("aria-label", dryLabel);
     find(".export").disabled = !events.length;
     find(".empty").hidden = !!rows.length;
     columns.forEach((c, i) => {
@@ -968,13 +1025,15 @@ function mount(host, platform) {
       if (arrow) arrow.textContent = sorting.key === c.key ? (sorting.up ? "▲" : "▼") : "";
       if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? (sorting.up ? "ascending" : "descending") : "none");
     });
-    find(".count").textContent = t("{0} selezionati su {1}", count, rows.filter(visible).length);
+    // Come Content Explorer, il numero di oggetti selezionati è nel titolo del widget.
+    if (!local && typeof platform.uwa.setTitle === "function")
+      try { platform.uwa.setTitle(baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : "")); } catch (e) { /* titolo invariato */ }
     confirm.hidden = !confirming;
     const roles = new Map();
     for (const r of selected()) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
     find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) +
       (roles.size ? " " + t("Ruoli usati") + ": " + [...roles].map(([role, n]) => role + " " + n).join(", ") : "");
-    find("footer .hint").textContent = t(dry.checked ? "Dry Run · Nessuna scrittura" :
+    find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" :
       local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
     tbody.replaceChildren();
     const shown = rows.filter(visible);
@@ -987,18 +1046,32 @@ function mount(host, platform) {
       cb.setAttribute("aria-label", t("Seleziona {0}", r.id));
       cb.onchange = () => { r.selected = cb.checked; render(); };
       if (cb.checked) tr.className = "selected";
-      tr.insertCell().append(cb);
+      const cells = {};
+      const cell = key => (cells[key] = document.createElement("td"));
+      cell("select").append(cb);
       const kind = p?.kind || r.kind;
-      const title = tr.insertCell(), name = element("div", "", "title");
+      const title = cell("title"), name = element("div", "", "title");
       name.append(picture(kind), element("span", p?.title || r.title));
       title.append(name);
       title.title = (p?.title || r.title) + "\n" + (kinds[kind]?.label || "") + " · " + r.id;
-      const revision = tr.insertCell();
-      revision.textContent = p?.revision || "—";
+      const revision = cell("revision");
+      revision.textContent = p?.revision || "";
       if (p) revision.className = "link";
-      const space = tr.insertCell();
-      space.textContent = space.title = p?.space || "—";
-      const role = tr.insertCell(), access = p?.access;
+      const latest = cell("latest");
+      latest.className = "mark";
+      if (p?.latest === true) { latest.innerHTML = icon("check", 16); latest.title = t("Ultima revisione"); }
+      const lock = cell("lock");
+      lock.className = "mark";
+      if (p) {
+        lock.innerHTML = p.reservedBy ? icon("key", 16) : icon("unlocked", 16);
+        if (!p.reservedBy) lock.firstChild.classList.add("free");
+        lock.title = p.reservedBy ? t("Bloccato da {0}", p.reservedBy) : t("Non bloccato");
+      }
+      const modified = cell("modified");
+      modified.textContent = modified.title = p?.modified ? dateText(p.modified) : "";
+      const space = cell("space");
+      space.textContent = space.title = p?.space || "";
+      const role = cell("role"), access = p?.access;
       if (access) {
         role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
         role.title = access.required + (access.context ? " · " + access.context : "");
@@ -1006,8 +1079,8 @@ function mount(host, platform) {
       } else role.textContent = "—";
       const state = r.observed?.state || p?.state, badge = state && element("span", stateLabel(state), "badge " + state);
       if (badge) badge.title = state;
-      tr.insertCell().append(badge || "—");
-      const target = tr.insertCell();
+      cell("state").append(badge || "");
+      const target = cell("target");
       if (p?.target) {
         const select = document.createElement("select");
         select.setAttribute("aria-label", t("Destinazione {0}", r.id));
@@ -1030,18 +1103,20 @@ function mount(host, platform) {
         };
         target.append(select);
       } else target.textContent = "—";
-      const mark = tr.insertCell();
+      const mark = cell("watermark");
       if (p) {
         mark.append(valueText(p.watermark));
         if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
       } else mark.textContent = "—";
-      const [label, css] = statuses[r.status], outcome = tr.insertCell();
+      const [label, css] = statuses[r.status], outcome = cell("outcome");
       outcome.append(element("span", t(label), css));
       const notes = [r.detail];
       if (needsReview(r) && r.observed)
         notes.push(t("Ultima lettura") + " · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || t("«vuoto»")));
       const note = notes.filter(Boolean).join(" · ");
       if (note) { outcome.append(element("span", note, "detail")); outcome.title = t(label) + "\n" + note; }
+      for (const c of columns) tr.append(cells[c.key] || document.createElement("td"));
+      resolveIcons(tr);
       if (p && !locked) draggable(tr, r);
       tbody.append(tr);
       totals.set(t(label), 1 + (totals.get(t(label)) || 0));
@@ -1093,7 +1168,7 @@ function mount(host, platform) {
   }
   async function connect() {
     api = null;
-    dry.checked = savedDry();
+    setDry(savedDry());
     const service = services.find(s => s.platformId === platformId);
     if (!service) return;
     iconBase = service.url.replace(/\/$/, "") + "/snresources/images/icons/";
@@ -1122,7 +1197,7 @@ function mount(host, platform) {
   function reload() {
     return task(async () => {
       if (!rows.length) return initialize();
-      dry.checked = savedDry();
+      setDry(savedDry());
       for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
       if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
     });
@@ -1130,25 +1205,24 @@ function mount(host, platform) {
   refresh.onclick = reload;
   clear.onclick = () => {
     if (rows.some(needsReview) && !window.confirm(t("Ci sono esiti da verificare. Svuotare la tabella conservando il log?"))) return;
-    rows.length = 0; dry.checked = savedDry(); notify(); render();
+    rows.length = 0; setDry(savedDry()); notify(); render();
   };
   all.onchange = () => { for (const row of rows) row.selected = eligible(row) && all.checked; render(); };
-  dry.onchange = () => { saveDry(dry.checked); render(); };
   function perform() {
     confirming = false;
-    const batch = selected(), simulation = dry.checked;
+    const batch = selected(), simulation = isDry();
     return task(async () => {
       for (const row of batch) {
         row.status = "BUSY"; row.detail = ""; render();
         Object.assign(row, await execute(api, row.plan, simulation, record));
         if (row.status !== "DRY_RUN") row.selected = false;
       }
-      dry.checked = savedDry();
+      setDry(savedDry());
       if (rows.some(needsReview)) notify(t("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere."));
     });
   }
   run.onclick = () => {
-    if (dry.checked || local) return perform();
+    if (isDry() || local) return perform();
     confirming = true; render(); find(".cancel").focus();
   };
   find(".cancel").onclick = () => { confirming = false; render(); };
@@ -1172,7 +1246,7 @@ function mount(host, platform) {
     find(".demo").hidden = false;
     refresh.title = t("Riavvia demo");
     refresh.setAttribute("aria-label", t("Riavvia demo"));
-    refresh.onclick = () => task(async () => { rows.length = 0; dry.checked = savedDry(); await initialize(); });
+    refresh.onclick = () => task(async () => { rows.length = 0; setDry(savedDry()); await initialize(); });
   } else {
     platform.dnd.droppable(grid, {
       enter() { grid.classList.add("over"); },
@@ -1188,7 +1262,7 @@ function mount(host, platform) {
     connectTags();
   }
   window.addEventListener("beforeunload", event => {
-    if (busy && !dry.checked && !local) { event.preventDefault(); event.returnValue = ""; }
+    if (busy && !isDry() && !local) { event.preventDefault(); event.returnValue = ""; }
   });
   task(initialize);
 }
