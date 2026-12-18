@@ -310,13 +310,13 @@ test("from OBSOLETE: refused change writes nothing, failed PATCH never reverts t
   }
 });
 
-test("Drawing: drop type, dsdrw endpoints, enterprise attributes and flat PATCH", async () => {
+test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and PATCH", async () => {
   const refs = parseDrop({ data: { items: [{ objectId: id, objectType: "Drawing", envId: "R123" }] } }, "R123");
   assert.equal(refs[0].kind, "drawing");
   assert.equal(refs[0].error, "");
   const calls = [];
   const drawing = { id, title: "Tavola", type: "Drawing", state: "Released", revision: "A", cestamp: "7",
-    "dsdrw:DrawingEnterpriseAttributes": { MaturityWatermark: "" } };
+    "dsdrw:EnterpriseAttributes": { MaturityWatermark: "" } };
   const waf = { authenticatedRequest(url, options) {
     calls.push({ url, method: options.method, body: options.data && JSON.parse(options.data) });
     if (url.includes("application/CSRF")) return options.onComplete({ csrf: { value: "t" } });
@@ -332,7 +332,7 @@ test("Drawing: drop type, dsdrw endpoints, enterprise attributes and flat PATCH"
   assert.equal(new URL(calls[0].url).pathname, "/enovia/resources/v1/modeler/dsdrw/dsdrw:Drawing/" + id);
   assert.equal(new URL(calls[0].url).searchParams.get("$mask"), "dsmvdrw:DrawingMask.Details");
   assert.equal(await hinted.write(id, "OBSOLETE", "7"), "8");
-  assert.deepEqual(calls.at(-1).body, { cestamp: "7", MaturityWatermark: "OBSOLETE" });
+  assert.deepEqual(calls.at(-1).body, { cestamp: "7", "dsdrw:EnterpriseAttributes": { MaturityWatermark: "OBSOLETE" } });
 
   calls.length = 0;
   const unknown = cloud(waf, service, context);

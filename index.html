@@ -38,6 +38,7 @@ body { margin:0 }
 .mw button.icon:hover:enabled { background:transparent;color:var(--ds-text) }
 .mw button.icon:active:enabled { background:transparent;color:var(--ds-blue) }
 .mw :disabled { opacity:.65;cursor:default }
+.mw .setup select:disabled { opacity:1;background:#f1f1f1;color:#77797c;border-color:#d1d4d4;-webkit-appearance:none;-moz-appearance:none;appearance:none }
 .mw button:focus-visible,.mw select:focus-visible,.mw textarea:focus-visible { border-color:var(--ds-blue);box-shadow:0 0 0 1px rgb(54 142 196 / 22%);outline:0 }
 .mw input:focus-visible { outline:1px solid var(--ds-blue);outline-offset:1px }
 .mw input { width:15px;height:15px;accent-color:var(--ds-cyan);vertical-align:middle;margin:0 }
@@ -846,15 +847,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       drawing: {
         path: "v1/modeler/dsdrw/dsdrw:Drawing/",
         mask: "dsmvdrw:DrawingMask.Details",
-        attributes: "dsdrw:DrawingEnterpriseAttributes",
+        // Chiave verificata sul tenant: la GET restituisce dsdrw:EnterpriseAttributes
+        // (l'OpenAPI riporta dsdrw:DrawingEnterpriseAttributes, non usata dal servizio).
+        attributes: "dsdrw:EnterpriseAttributes",
         valid: function valid() {
           return true;
         },
-        // Schema dsdrw_Drawing_PATCH: attributi enterprise al primo livello.
         patch: function patch(stamp, value) {
-          return _defineProperty({
-            cestamp: stamp
-          }, attribute, value);
+          return {
+            cestamp: stamp,
+            "dsdrw:EnterpriseAttributes": _defineProperty({}, attribute, value)
+          };
         }
       }
     };
@@ -873,10 +876,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (kinds[kind]) known.set(id, kind);
       },
       read: function read(id) {
-        return Promise.resolve(fetch(id)).then(function (_ref2) {
+        return Promise.resolve(fetch(id)).then(function (_ref) {
           var _m$model$attributes;
-          var kind = _ref2.kind,
-            m = _ref2.m;
+          var kind = _ref.kind,
+            m = _ref.m;
           var model = models[kind];
           if (!model.valid(m)) throw Error("Il riferimento non è un Physical Product (VPMReference).");
           var watermark = (_m$model$attributes = m[model.attributes]) === null || _m$model$attributes === void 0 ? void 0 : _m$model$attributes[attribute];
@@ -952,13 +955,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   // La demo è disponibile solo fuori da UWA e non chiama servizi remoti.
   function demo() {
     var examples = [["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"], ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"], ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"], ["product", "Albero di trasmissione", "C.1", "FROZEN", "RELEASED", "IN_WORK"], ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"], ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"]];
-    var data = new Map(examples.map(function (_ref3, i) {
-      var _ref4 = _toArray(_ref3),
-        kind = _ref4[0],
-        title = _ref4[1],
-        revision = _ref4[2],
-        state = _ref4[3],
-        next = _arrayLikeToArray(_ref4).slice(4);
+    var data = new Map(examples.map(function (_ref2, i) {
+      var _ref3 = _toArray(_ref2),
+        kind = _ref3[0],
+        title = _ref3[1],
+        revision = _ref3[2],
+        state = _ref3[3],
+        next = _arrayLikeToArray(_ref3).slice(4);
       var id = (i + 1).toString().padStart(32, "0");
       return [id, {
         id: id,
@@ -1438,10 +1441,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       } finally {
         _iterator2.f();
       }
-      find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." : _toConsumableArray(totals).map(function (_ref5) {
-        var _ref6 = _slicedToArray(_ref5, 2),
-          label = _ref6[0],
-          n = _ref6[1];
+      find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." : _toConsumableArray(totals).map(function (_ref4) {
+        var _ref5 = _slicedToArray(_ref4, 2),
+          label = _ref5[0],
+          n = _ref5[1];
         return label + " " + n;
       }).join(" · ") || (api ? "Pronto per il caricamento" : "Seleziona il Security Context");
     }
