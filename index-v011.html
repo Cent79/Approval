@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/">
+<head>
+<title>Maturity Watermark</title>
+<meta name="description" content="Promote Physical Products with a verified watermark update."/>
+<meta name="author" content="Nuovamacut"/>
+<meta name="apiVersion" content="1.3"/>
+<meta name="autoRefresh" content="0"/>
+<style type="text/css">/*<![CDATA[*/
+.mw-root{font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#24354a;background:#fff;padding:16px;box-sizing:border-box;min-width:300px;max-width:100%}.mw-root *{box-sizing:border-box}.mw-heading{display:flex;align-items:center;gap:12px;margin:0 0 10px}.mw-heading h1{font-size:20px;margin:0;font-weight:650}.mw-mode{border:1px solid #879eb1;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:700}.mw-notice{margin:8px 0;padding:10px 12px;background:#edf5fa;border-left:3px solid #377aaa;font-size:13px;overflow-wrap:anywhere}.mw-settings{border:1px solid #cdd8e1;border-radius:6px;padding:10px 12px;margin:12px 0}.mw-settings summary{font-weight:600;cursor:pointer}.mw-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:end;margin-top:12px}.mw-form label{display:flex;flex-direction:column;gap:4px;font-size:12px}.mw-form .mw-inline,.mw-inline{display:flex;align-items:center;flex-direction:row;gap:6px;font-size:13px}.mw-form input[type=text],.mw-root select{border:1px solid #aebdca;border-radius:4px;padding:7px;min-width:0;background:#fff;color:#24354a}.mw-drop{border:2px dashed #91aabd;border-radius:8px;display:grid;justify-items:center;gap:4px;padding:23px 10px;margin:12px 0;background:#f7fafc;text-align:center}.mw-drop strong{font-size:16px}.mw-drop span{color:#60748a;font-size:12px}.mw-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.mw-root button{border:1px solid #b1c2d0;background:#fff;color:#22354b;border-radius:5px;padding:8px 10px;cursor:pointer;font:inherit;font-weight:600}.mw-root button:hover:not(:disabled){background:#eaf3f9}.mw-toolbar button:nth-last-child(2){background:#146ca3;color:white;border-color:#146ca3}.mw-root button:disabled{opacity:.42;cursor:not-allowed}.mw-count{padding:10px 0;color:#52687d;font-size:13px}.mw-table-wrap{overflow:auto;border:1px solid #d5dfe6;border-radius:6px}.mw-root table{border-collapse:collapse;min-width:800px;width:100%;text-align:left}.mw-root th{background:#eaf0f4;color:#344a61;font-size:12px;padding:9px;white-space:nowrap}.mw-root td{border-top:1px solid #e4eaf0;padding:10px;vertical-align:top;font-size:13px}.mw-root td small{display:block;color:#567086;font-size:11px;overflow-wrap:anywhere;max-width:250px}.mw-root td strong{font-weight:600}.mw-badge{display:inline-block;font-size:11px;font-weight:750;border-radius:4px;padding:3px 6px;background:#e8eef4;color:#40566c}.mw-completed{background:#d9f3e5;color:#14603b}.mw-rolled_back{background:#fff0d4;color:#805000}.mw-review,.mw-failed,.mw-blocked{background:#fbe2e2;color:#8b2e2e}.mw-dry_run{background:#e1eeff;color:#185789}
+
+/*]]>*/</style>
+<script type="text/javascript">//<![CDATA[
+/* Enable only after validating the API contract on the staging tenant. */
+globalThis.MWConfig={
+ enableLiveWrites:false,
+ fieldPath:["enterpriseAttributes","MaturityWatermark"],
+ writeContainer:"enterpriseAttributes",
+ writeKey:"MaturityWatermark",
+ fields:"dsmveno:EnterpriseAttributes",
+ mask:"dskern:Mask.Default",
+ maturityPath:"state",
+ nextStatesPath:["data",0,"nextStates"],
+ // Use the documented field names returned by your tenant. No guessing at runtime.
+ allowedHostSuffix:".3dexperience.3ds.com"
+};
+
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.MWCore=api;})(globalThis,function(){
+"use strict";
+const ORDER=["PRIVATE","IN_WORK","FROZEN","RELEASED","OBSOLETE"];
+const state=v=>String(v||"").trim().toUpperCase().replace(/\s+/g,"_");
+const msg=e=>e instanceof Error?e.message:String(e);
+const targetValue=target=>target==="RELEASED"?"":target;
+const forward=(current,available)=>available.map(state).filter((s,i,a)=>ORDER.indexOf(s)>ORDER.indexOf(current)&&ORDER.includes(current)&&a.indexOf(s)===i).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+function parseDrop(input){
+ let x=typeof input==="string"?JSON.parse(input):input;
+ const rows=Array.isArray(x)?x:x?.data?.items||x?.items||x?.data?.data?.items;
+ if(!Array.isArray(rows))throw Error("Unsupported drop payload: expected data.items or items.");
+ const map=new Map();
+ for(const row of rows){
+   const id=row.physicalId||row.objectId||row.id;
+   if(typeof id!=="string"||! /^[A-Fa-f0-9]{32}$/.test(id))throw Error("Missing/invalid Physical ID in drop.");
+   const type=row.objectType||row.type||"";
+   const env=row.envId||row.tenant||x?.data?.envId||x?.envId||"";
+   if(map.has(id.toUpperCase()))continue;
+   map.set(id.toUpperCase(),{id:id.toUpperCase(),type,title:row.displayName||row.title||id,env});
+ }
+ return [...map.values()];
+}
+function validSnapshot(s,id){
+ if(!s||String(s.id).toUpperCase()!==id.toUpperCase()||!ORDER.includes(s.state)||typeof s.watermark!=="string"||typeof s.stamp!=="string"||!s.stamp)throw Error("Incomplete snapshot: ID, state, watermark and cestamp required.");
+ return s;
+}
+async function preview(api,ref){
+ const s=validSnapshot(await api.read(ref.id),ref.id);
+ const options=forward(s.state,await api.nextStates(ref.id));
+ if(!options.length)throw Error("No forward maturity transition available.");
+ return {...s,options,target:options[0]};
+}
+const same=(a,b)=>a.state===b.state&&a.watermark===b.watermark&&a.stamp===b.stamp;
+async function execute(api,plan,{dryRun=true,record=()=>{}}={}){
+ let original,after,desired,phase="preflight",operationStarted=false;
+ const out=(status,detail)=>({id:plan.id,status,detail,original,after,target:plan.target});
+ const read=async()=>validSnapshot(await api.read(plan.id),plan.id);
+ const log=(event,extra={})=>record({id:plan.id,event,time:new Date().toISOString(),...extra});
+ try{
+   original=await read();
+   if(!same(original,plan))return out("STALE","Object changed since preview. Reload.");
+   const choices=forward(original.state,await api.nextStates(plan.id));
+   if(!choices.includes(plan.target))return out("BLOCKED","Target is not an available forward state.");
+   desired=targetValue(plan.target);
+   if(dryRun)return out("DRY_RUN","Validated; no mutations performed.");
+   log("PREPARED",{before:original,target:plan.target,desired});
+   if(original.watermark!==desired){
+     phase="write";operationStarted=true;
+     await api.write(plan.id,desired,original.stamp);
+     phase="verifyWrite";after=await read();
+     if(after.state!==original.state||after.watermark!==desired)return out("REVIEW","Unexpected state or watermark after write. No promote or blind rollback.");
+   }else{after=original;}
+   log("WATERMARK_VERIFIED",{after});
+   phase="promote";operationStarted=true;
+   let promoteError;
+   try{await api.promote(plan.id,plan.target);}catch(e){promoteError=e;log("PROMOTE_ERROR",{detail:msg(e),uncertain:!!e.uncertain});}
+   phase="verifyPromote";
+   const final=await read();
+   if(final.state===plan.target&&final.watermark===desired){log("COMPLETED",{final});return out("COMPLETED",promoteError?"Target verified despite reported error.":"Target and watermark verified.");}
+   if(final.state!==original.state)return out("REVIEW","Unexpected/new maturity; no rollback attempted.");
+   if(!promoteError||promoteError.uncertain)return out("REVIEW","Promote outcome may still be pending; no unsafe rollback.");
+   if(!same(final,after))return out("REVIEW","Object changed after watermark update. No rollback attempted.");
+   if(original.watermark===desired)return out("FAILED","Promote not completed; original watermark unchanged.");
+   phase="rollback";
+   log("ROLLBACK_STARTED",{final});
+   await api.write(plan.id,original.watermark,final.stamp);
+   const restored=await read();
+   if(restored.state!==original.state||restored.watermark!==original.watermark)return out("REVIEW","Rollback verification failed.");
+   log("ROLLED_BACK",{restored});
+   return out("ROLLED_BACK","Promote failed; original watermark restored and verified.");
+ }catch(e){
+   if(phase==="write"&&!e.uncertain){try{const current=await read();if(same(current,original))return out("BLOCKED","Watermark write rejected; original object verified unchanged: "+msg(e));}catch{}}
+   if(phase==="write"||phase==="verifyWrite"||phase==="rollback"||operationStarted){
+      log("REVIEW",{phase,detail:msg(e)});
+      return out("REVIEW",phase+": "+msg(e)+". Check actual state and watermark before retrying.");
+   }
+   return out("BLOCKED",phase+": "+msg(e));
+ }
+}
+async function bulk(api,plans,opts){const results=[];for(const p of plans){const result=await execute(api,p,opts);results.push(result);opts?.onResult?.(result);}return results;}
+return {ORDER,state,targetValue,forward,parseDrop,preview,execute,bulk};
+});
+
+
+(function(root){
+"use strict";
+const get=(o,p)=>p.reduce((v,k)=>v==null?undefined:v[k],o);
+const err=(m,uncertain=false)=>Object.assign(new Error(m),{uncertain});
+function live(WAF,settings,cfg,trace){
+ const url=new URL(settings.space);
+ if(url.protocol!=="https:"||!url.hostname.endsWith(cfg.allowedHostSuffix)||url.username||url.password||url.search||url.hash||url.port)throw Error("Use an HTTPS 3DSpace URL on the approved DS domain.");
+ const base=url.href.replace(/\/$/,"");
+ if(!/^ctx::[^.]+\.[^.]+\..+$/.test(settings.context))throw Error("Enter SecurityContext as ctx::Role.Organization.CollaborativeSpace.");
+ const tenant=settings.tenant.trim();
+ if(!/^[A-Za-z0-9_-]+$/.test(tenant))throw Error("Invalid tenant ID.");
+ const request=(path,method="GET",body,token)=>new Promise((resolve,reject)=>{
+  const u=new URL(base+path);u.searchParams.set("tenant",tenant);
+  const headers={Accept:"application/json",SecurityContext:settings.context};
+  if(body!==undefined)headers["Content-Type"]="application/json";
+  if(token)headers.ENO_CSRF_TOKEN=token;
+  let settled=false;
+  const finish=(fn,v)=>{if(!settled){settled=true;clearTimeout(timer);fn(v);}};
+  const timer=setTimeout(()=>finish(reject,err(method+" request timed out",method!=="GET")),45000);
+  try{WAF.authenticatedRequest(u.href,{
+    method,headers,type:"json",data:body===undefined?undefined:JSON.stringify(body),
+    onComplete(response){
+      try{const j=typeof response==="string"?(response?JSON.parse(response):{}):response||{};
+      trace?.({method,path,response:method==="GET"&&path.toLowerCase().includes("csrf")?"[redacted]":j});
+      if(j.success===false||j.error||j.errors?.length)finish(reject,err("Service rejected "+method+" "+path+":"+JSON.stringify(j).slice(0,600)));
+      else finish(resolve,j);
+      }catch(e){finish(reject,err("Invalid service response",method!=="GET"));}
+    },
+    onFailure(response,detail){
+      const status=Number(response?.status||response?.statusCode||detail?.status||0);
+      // Network failures, timeouts and 5xx are ambiguous; never auto-retry a mutation.
+      finish(reject,err(method+" "+path+" failed (HTTP "+(status||"unknown")+")",!status||status===408||status>=500));
+    }
+  });}catch(e){finish(reject,err(String(e),method!=="GET"));}
+ });
+ let csrf;
+ async function token(){if(!csrf){const j=await request("/resources/v1/application/CSRF");csrf=j?.csrf?.value;if(typeof csrf!=="string"||!csrf)throw Error("CSRF response missing token.");}return csrf;}
+ const path=id=>"/resources/v1/modeler/dseng/dseng:EngItem/"+encodeURIComponent(id);
+ const items=(j,id)=>{
+   const m=j.member?.find(x=>String(x.id).toUpperCase()===id.toUpperCase());
+   if(!m)throw Error("Engineering Item response missing requested physical ID; inspect diagnostics.");
+   return m;
+ };
+ async function read(id){
+   const q=new URLSearchParams({"$mask":cfg.mask,"$fields":cfg.fields});
+   const m=items(await request(path(id)+"?"+q),id);
+   if(m.type!=="VPMReference")throw Error("Only Physical Product / VPMReference is supported.");
+   const val=get(m,cfg.fieldPath);
+   if(typeof val!=="string")throw Error("Watermark not returned as string. Verify fieldPath and mask in config.js.");
+   return {id:String(m.id).toUpperCase(),title:m.title||id,revision:m.revision||"",state:MWCore.state(m[cfg.maturityPath]),watermark:val,stamp:m.cestamp};
+ }
+ async function nextStates(id){
+   const j=await request("/resources/v1/modeler/dslc/maturity/getNextStates","POST",{data:[{id}]},await token());
+   const list=get(j,cfg.nextStatesPath);
+   if(!Array.isArray(list))throw Error("Unexpected getNextStates schema. Inspect diagnostics and configure nextStatesPath.");
+   const states=list.map(x=>typeof x==="string"?x:x?.name||x?.state||x?.nextState);
+   if(states.some(x=>typeof x!=="string"))throw Error("Unknown next-state representation.");
+   return states;
+ }
+ function guard(){if(!cfg.enableLiveWrites||!settings.armed)throw Error("Live writes disabled: validate API contract and explicitly arm the session.");}
+ async function write(id,value,stamp){
+   guard();
+   return request(path(id),"PATCH",{cestamp:stamp,[cfg.writeContainer]:{[cfg.writeKey]:value}},await token());
+ }
+ async function promote(id,target){
+   guard();
+   return request("/resources/v1/modeler/dslc/maturity/changeState","POST",{data:[{id,nextState:target}]},await token());
+ }
+ return {read,nextStates,write,promote,async inspect(id){const q=new URLSearchParams({"$mask":cfg.mask,"$fields":cfg.fields});const results=await Promise.allSettled([request(path(id)+"?"+q),request("/resources/v1/modeler/dslc/maturity/getNextStates","POST",{data:[{id}]},await token())]);return results.map(r=>r.status==="fulfilled"?"ok":String(r.reason));}};
+}
+function mock(){
+ const ids=[1,2,3,4,5].map(i=>String(i).padStart(32,"0"));
+ const data=new Map(ids.map((id,i)=>[id,{id,title:["Drive housing","Motor support","Lower plate","Cover (locked)","Shaft"][i],revision:"A.1",state:["IN_WORK","FROZEN","IN_WORK","FROZEN","RELEASED"][i],watermark:["IN_WORK","FROZEN","IN_WORK","FROZEN",""][i],stamp:"1"}]));
+ const read=async id=>{if(!data.has(id))throw Error("Demo ID not found");return {...data.get(id)};};
+ const nextStates=async id=>{const s=(await read(id)).state;return {PRIVATE:["IN_WORK"],IN_WORK:["PRIVATE","FROZEN","RELEASED"],FROZEN:["IN_WORK","RELEASED"],RELEASED:["OBSOLETE"],OBSOLETE:[]}[s];};
+ const write=async(id,value,stamp)=>{const s=data.get(id);if(s.stamp!==stamp)throw Error("Conflict");if(id===ids[3])throw Error("Frozen attribute write denied");s.watermark=value;s.stamp=String(+s.stamp+1);};
+ const promote=async(id,target)=>{if(id===ids[2])throw Error("Simulated promote rejection");const s=data.get(id);s.state=target;s.stamp=String(+s.stamp+1);};
+ return {ids,read,nextStates,write,promote};
+}
+root.MWAPI={live,mock};
+})(globalThis);
+
+
+
+(function(root){
+"use strict";
+const el=(tag,attrs={},contents)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k==="on")e.addEventListener("click",v);else e.setAttribute(k,v);}if(contents!==undefined)e.textContent=contents;return e;};
+function mount(host,WAF,DND){
+ if(host.querySelector(".mw-root"))return;
+ const app=el("section",{class:"mw-root"});
+ host.appendChild(app);
+ let mode="demo",api=MWAPI.mock(),rows=new Map(),busy=false,events=[],trace=[];
+ const heading=el("div",{class:"mw-heading"});
+ heading.append(el("h1",{},"Maturity Watermark"),el("span",{class:"mw-mode"},"DEMO"));
+ const notice=el("div",{class:"mw-notice"},"Simulation only — no tenant data is changed.");
+ const toolbar=el("div",{class:"mw-toolbar"});
+ const button=(label,fn)=>el("button",{type:"button",on:fn},label);
+ let demoBtn=button("Load demo",()=>load(api.ids.map(id=>({id,title:id}))));
+ let clear=button("Clear",()=>{rows.clear();render();});
+ let check=button("Inspect / refresh",()=>runRefresh());
+ let go=button("Run dry run",()=>run());
+ let exportBtn=button("Export log",()=>download({mode,events,trace,results:[...rows.values()].map(r=>({id:r.id,result:r.result}))}));
+ const dry=el("input",{type:"checkbox",checked:"checked"});dry.addEventListener("change",()=>{go.textContent=dry.checked?"Run dry run":mode==="demo"?"Simulate promote":"Promote selected";});
+ const l=el("label",{class:"mw-inline"});l.append(dry,document.createTextNode("Dry run"));
+ toolbar.append(demoBtn,clear,check,l,go,exportBtn);
+ const configuration=el("details",{class:"mw-settings"}),summary=el("summary",{},"Connection / diagnostics");configuration.append(summary);
+ const form=el("div",{class:"mw-form"});
+ const field=(label,placeholder)=>{const w=el("label",{});w.append(el("span",{},label));const i=el("input",{type:"text",placeholder});w.append(i);form.append(w);return i;};
+ const space=field("3DSpace URL","https://tenant-eu1-space.3dexperience.3ds.com/enovia");
+ const tenant=field("Tenant ID","R...");
+ const context=field("SecurityContext","ctx::VPLMProjectLeader.Company.Space");
+ try{tenant.value=(typeof widget!=="undefined"?widget:root.widget)?.getValue("PlatFormInstanceId")||"";}catch{}
+ const arm=el("input",{type:"checkbox"});arm.disabled=!MWConfig.enableLiveWrites;
+ const armLabel=el("label",{class:"mw-inline"});armLabel.append(arm,document.createTextNode("Arm live writes (staging only)"));
+ form.append(armLabel);
+ const connect=button("Connect to Cloud",()=>{
+   try{if(!WAF)throw Error("Open as trusted Additional App in 3DDashboard: WAFData unavailable.");
+   const candidate=MWAPI.live(WAF,{space:space.value.trim(),tenant:tenant.value,context:context.value.trim(),armed:arm.checked},MWConfig,record=>{trace.push(record);});
+   mode="cloud";api=candidate;rows.clear();trace=[];events=[];dry.checked=true;render();notice.textContent=MWConfig.enableLiveWrites&&arm.checked?"CLOUD — armed for staging. Dry run enabled by default.":"CLOUD READ-ONLY — actual writes are disabled.";
+   }catch(e){notice.textContent=e.message;}
+ });
+ const demo=button("Switch to demo",()=>{mode="demo";api=MWAPI.mock();rows.clear();events=[];trace=[];dry.checked=true;render();notice.textContent="Simulation only — no tenant data is changed.";});
+ const manual=field("Add Physical IDs (comma-separated)","32-character physical IDs");
+ const inspect=button("Inspect API responses",async()=>{if(mode!=="cloud"||!api.inspect)return;const id=manual.value.trim();if(!/^[a-fA-F0-9]{32}$/.test(id)){notice.textContent="Enter a single Physical ID for diagnostics.";return;}busy=true;render();try{const results=await api.inspect(id);notice.textContent="Diagnostic requests: "+results.join(" / ")+". Export log to see response shapes (may contain confidential object data).";}catch(e){notice.textContent=e.message;}finally{busy=false;render();}});
+ const add=button("Add IDs",()=>{const ids=manual.value.split(/[\s,;]+/).filter(Boolean);try{const refs=MWCore.parseDrop(ids.map(id=>({id})));load(refs);}catch(e){notice.textContent=e.message;}});
+ form.append(connect,demo,add,inspect);configuration.append(form);
+ const drop=el("div",{class:"mw-drop",tabindex:"0"});drop.append(el("strong",{},"Drop Physical Products here"),el("span",{},"Multi-selection from 3DSearch or Bookmark Editor"));
+ const count=el("div",{class:"mw-count","aria-live":"polite"});
+ const tableWrap=el("div",{class:"mw-table-wrap"});
+ const table=el("table"),thead=el("thead"),tr=el("tr");
+ const all=el("input",{type:"checkbox",title:"Select all"});all.addEventListener("change",()=>{for(const r of rows.values())r.selected=all.checked&&!!r.plan&&r.result?.status!=="REVIEW";render();});
+ const th=el("th");th.append(all);tr.append(th);
+ for(const h of ["Object / Rev.","Current state","Next state","Old watermark","New watermark","Result"])tr.append(el("th",{},h));
+ thead.append(tr);const tbody=el("tbody");table.append(thead,tbody);tableWrap.append(table);
+ app.append(heading,notice,configuration,drop,toolbar,count,tableWrap);
+ function download(content){
+   const blob=new Blob([JSON.stringify(content,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=el("a",{href:u,download:"maturity-watermark-log.json"});app.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ }
+ function record(entry){events.push(entry);}
+ function render(){
+   heading.lastChild.textContent=mode==="demo"?"DEMO":"CLOUD";
+   const n=[...rows.values()].filter(r=>r.selected&&r.plan).length;count.textContent=rows.size+" object(s) · "+n+" selected";
+   all.checked=n>0&&n===rows.size;tbody.replaceChildren();
+   for(const r of rows.values()){
+      const line=el("tr"),cb=el("input",{type:"checkbox"});cb.checked=r.selected;cb.disabled=busy||!r.plan||r.result?.status==="REVIEW";cb.addEventListener("change",()=>{r.selected=cb.checked;render();});
+      const c=el("td");c.append(cb);line.append(c);
+      const name=el("td");name.append(el("strong",{},r.plan?.title||r.title),el("small",{},r.plan?.revision||r.id));line.append(name);
+      line.append(el("td",{},r.plan?.state||"—"));
+      const target=el("td");
+      if(r.plan){const s=el("select");for(const v of r.plan.options){const o=el("option",{value:v},v);s.append(o);}s.value=r.plan.target;s.disabled=busy||r.result?.status==="REVIEW";s.addEventListener("change",()=>{r.plan.target=s.value;r.result=null;render();});target.append(s);}else target.textContent="—";
+      line.append(target,el("td",{},r.plan?(r.plan.watermark||"(blank)"):"—"),el("td",{},r.plan?(MWCore.targetValue(r.plan.target)||"(blank)"):"—"));
+      const status=r.result?.status||r.error&&"BLOCKED"||"READY",detail=r.result?.detail||r.error||"";
+      const result=el("td");result.append(el("span",{class:"mw-badge mw-"+status.toLowerCase()},status),el("small",{},detail));
+      line.append(result);tbody.append(line);
+   }
+   for(const control of [demoBtn,clear,check,go,connect,demo,add,all,dry,space,tenant,context,manual])control.disabled=busy;
+   for(const c of [space,tenant,context,connect])c.disabled=busy||mode==="cloud";arm.disabled=busy||mode==="cloud"||!MWConfig.enableLiveWrites;demoBtn.disabled=busy||mode!=="demo";inspect.disabled=busy||mode!=="cloud";
+   go.disabled=busy||n===0||(!dry.checked&&mode==="cloud"&&(!MWConfig.enableLiveWrites||!arm.checked));
+   go.textContent=dry.checked?"Run dry run":mode==="demo"?"Simulate promote":"Promote selected";
+ }
+ async function refresh(r){
+   r.error=null;r.plan=null;r.result=null;
+   try{r.plan=await MWCore.preview(api,r);r.selected=true;}
+   catch(e){r.error=e.message;r.selected=false;}
+ }
+ async function load(refs){
+   if(busy)return;busy=true;render();
+   try{
+    for(const ref of refs){
+      if(mode==="cloud"&&ref.env&&ref.env.toUpperCase()!==tenant.value.trim().toUpperCase()){notice.textContent="Rejected drop from a different tenant.";continue;}
+      if(rows.has(ref.id))continue;
+      const r={...ref,selected:false};rows.set(ref.id,r);await refresh(r);render();
+    }
+   }finally{busy=false;render();}
+ }
+ async function runRefresh(){
+   if(busy)return;busy=true;render();
+   try{for(const r of rows.values()){if(r.result?.status==="REVIEW"){notice.textContent="REVIEW items retained: investigate manually before clearing/reloading.";continue;}await refresh(r);render();}}finally{busy=false;render();}
+ }
+ async function run(){
+   const selected=[...rows.values()].filter(r=>r.selected&&r.plan&&r.result?.status!=="REVIEW");
+   if(!selected.length)return;
+   if(!dry.checked&&mode==="cloud"&&!root.confirm("Promote "+selected.length+" object(s) in the configured Cloud tenant? This changes real lifecycle states."))return;
+   busy=true;render();
+   try{
+    await MWCore.bulk(api,selected.map(r=>r.plan),{dryRun:dry.checked,record,onResult(result){
+      const r=rows.get(result.id);r.result=result;if(!dry.checked)r.selected=false;render();
+    }});
+   }catch(e){notice.textContent=e.message;}finally{busy=false;render();}
+ }
+ function dropped(raw){try{load(MWCore.parseDrop(raw));}catch(e){notice.textContent=e.message;}}
+ if(DND)DND.droppable(drop,{drop:dropped});
+ else{drop.addEventListener("dragover",e=>e.preventDefault());drop.addEventListener("drop",e=>{e.preventDefault();dropped(e.dataTransfer.getData("text/plain"));});}
+ dry.addEventListener("change",render);arm.addEventListener("change",render);
+ root.addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue="";}});
+ render();
+}
+function boot(){
+ const uwa=typeof widget!=="undefined"?widget:root.widget;
+ const host=uwa?.body||document.getElementById("mw-host")||document.body;
+ const loader=typeof requirejs==="function"?requirejs:typeof require==="function"?require:root.require;
+ if(uwa&&typeof loader==="function"){
+  try{loader(["DS/WAFData/WAFData","DS/DataDragAndDrop/DataDragAndDrop"],(w,d)=>mount(host,w,d),()=>mount(host,null,null));}
+  catch(e){mount(host,null,null);}
+ }else mount(host,null,null);
+}
+if(typeof widget!=="undefined"&&widget&&typeof widget.addEvent==="function")widget.addEvent("onLoad",boot);
+else if(root.widget&&typeof root.widget.addEvent==="function")root.widget.addEvent("onLoad",boot);
+else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})(globalThis);
+
+
+
+
+//]]></script>
+</head>
+<body><div id="mw-host"></div></body>
+</html>
