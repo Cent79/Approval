@@ -99,754 +99,1548 @@ body { margin:0 }
 /*]]>*/</style>
 <script type="text/javascript">
 //<![CDATA[
-(function () {
-"use strict";
-
-// Operazioni indipendenti per Physical Product e Drawing. Le mutazioni non vengono ritentate.
-const states = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
-// Accetta "IN_WORK", "In Work" e "dslc:MaturityStateInWork".
-const technical = value => {
-  const text = String(value || "").trim();
-  const dslc = text.match(/^dslc:MaturityState(\w+)$/i);
-  return (dslc ? dslc[1].replace(/([a-z])([A-Z])/g, "$1_$2") : text).toUpperCase().replace(/\s+/g, "_");
-};
-const watermarkFor = target => target === "RELEASED" ? "" : target;
-const validId = id => typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
-const same = (a, b) => a.stamp === b.stamp && a.state === b.state && a.watermark === b.watermark;
-const message = error => error?.message || "Errore senza dettagli";
-const rejected = description => Object.assign(new Error(description), { rejected: true });
-// Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
-const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
-// Ruolo Owner: tutte le operazioni avvengono con questo ruolo.
-const ownerRole = "VPLMProjectAdministrator";
-const kinds = {
-  product: { label: "Physical Product", types: ["VPMReference", "dseng:EngItem", "Physical Product"] },
-  drawing: { label: "Drawing", types: ["Drawing", "dsdrw:Drawing"] }
-};
-
-function parseDrop(raw, tenant) {
-  const payload = typeof raw === "string" ? JSON.parse(raw) : raw;
-  const items = payload?.data?.items;
-  if (!Array.isArray(items) || !items.length || (payload.protocol && payload.protocol !== "3DXContent"))
-    throw Error("Trascina uno o più Physical Product o Drawing dalla piattaforma.");
-  return items.map(item => {
-    const id = item?.objectId;
-    const title = typeof item?.displayName === "string" ? item.displayName : "Oggetto";
-    const kind = Object.keys(kinds).find(k => kinds[k].types.includes(item?.objectType));
-    let error = "";
-    if (!validId(id)) error = "Physical ID mancante o non valido.";
-    else if (item.envId && item.envId !== tenant) error = "Oggetto di un altro tenant.";
-    else if (item.serviceId && item.serviceId !== "3DSpace") error = "Servizio diverso da 3DSpace.";
-    else if (item.objectType && !kind)
-      error = "Tipo non supportato. Trascina il riferimento di un Physical Product o un Drawing.";
-    return { id: validId(id) ? id.toUpperCase() : "", title, kind, error };
-  });
-}
-
-async function preview(api, id) {
-  const item = await api.read(id);
-  let next;
-  try { next = await api.nextStates(id); }
-  catch (e) { return { ...item, options: [], reason: message(e) }; }
-  // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
-  const at = states.indexOf(item.state);
-  const promotes = states.filter((s, i) => i > at && next.includes(s));
-  const demotes = states.filter((s, i) => i < at && next.includes(s)).reverse();
-  const options = [...promotes, ...demotes];
-  return { ...item, options, target: options[0] };
-}
-
-async function execute(api, plan, dryRun = true, record = () => {}) {
-  const { id, target } = plan;
-  const desired = watermarkFor(target);
-  let before, observed, phase = "Controllo iniziale", mutation = false;
-  const log = (event, data = {}) => record({ id, target, desired, dryRun, event, ...data });
-  function result(status, detail) {
-    log(status, { detail, observed });
-    return { status, detail, observed };
-  }
-  async function check(step) {
-    phase = step;
-    observed = undefined;
-    observed = await api.read(id);
-    log(step, { observed });
-    return observed;
-  }
+// File generato da build.cjs a partire da src/index.src.html. Non modificare a mano.
+var _excluded = ["next"];
+function _catch(body, recover) {
   try {
-    before = await check(phase);
-    if (!same(plan, before)) return result("STALE", "Dati modificati. Aggiorna la tabella.");
-    phase = "Verifica destinazione";
-    const next = await api.nextStates(id);
-    if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target))
-      return result("BLOCKED", "Transizione non consentita o non più disponibile.");
-    const move = direction(before.state, target);
-    // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
-    const afterChange = before.state === "OBSOLETE";
-    if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") + ")." +
-      (afterChange ? " Il watermark sarà scritto dopo il cambio di stato." : "") +
-      " I permessi di scrittura saranno verificati dal server durante l’esecuzione.");
-    if (afterChange) return await changeThenWrite(move);
-
-    let updated = before;
-    if (before.watermark !== desired) {
-      phase = "Aggiornamento watermark";
-      mutation = true;
-      log("PATCH", { before });
-      let stamp, problem;
-      try { stamp = await api.write(id, desired, before.stamp); }
-      catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
-      updated = await check("Verifica watermark");
-      if (problem?.rejected && same(before, updated))
-        return result("BLOCKED", message(problem) + " Watermark invariato. Cambio di stato non eseguito.");
-      if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired)
-        return result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Cambio di stato sospeso. Controlla l’oggetto.");
-    }
-    phase = "Cambio di stato";
-    mutation = true;
-    log(move, { updated });
-    let failure;
-    try { await api.promote(id, target); }
-    catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
-    const final = await check("Verifica cambio di stato");
-    if (final.state === target && final.watermark === desired)
-      return result("COMPLETED", failure ? "Stato e watermark confermati dopo errore REST." : "Stato e watermark verificati.");
-
-    if (failure?.rejected !== true || !same(final, updated))
-      return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati. Nessun ripristino.");
-    if (before.watermark === desired)
-      return result("FAILED", message(failure) + " Watermark già corretto, nessuna modifica.");
-
-    phase = "Ripristino";
-    log("ROLLBACK", { original: before.watermark, stamp: final.stamp });
-    let rollbackError;
-    try { await api.write(id, before.watermark, final.stamp); }
-    catch (e) { rollbackError = e; log("ROLLBACK_ERROR", { detail: message(e) }); }
-    const restored = await check("Verifica ripristino");
-    if (restored.state === before.state && restored.watermark === before.watermark)
-      return result("ROLLED_BACK", message(failure) + " Valore originale ripristinato e verificato.");
-    if (rollbackError?.rejected && same(restored, final))
-      return result("ROLLBACK_FAILED", message(failure) + " Ripristino rifiutato. " + message(rollbackError));
-    return result("REVIEW", "Ripristino non confermato. Verifica stato e attributo prima di intervenire.");
+    var result = body();
   } catch (e) {
-    return result(mutation ? "REVIEW" : "BLOCKED", phase + " — " + message(e) +
-      (mutation ? " Verifica manuale necessaria." : ""));
+    return recover(e);
   }
-
-  // Ordine inverso: cambio di stato, verifica, poi PATCH con il cestamp letto nel nuovo stato.
-  // Lo stato non viene mai riportato indietro in automatico.
-  async function changeThenWrite(move) {
-    phase = "Cambio di stato";
-    mutation = true;
-    log(move, { before, watermarkAfterChange: true });
-    let failure;
-    try { await api.promote(id, target); }
-    catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
-    const moved = await check("Verifica cambio di stato");
-    if (moved.state !== target) {
-      if (failure?.rejected && same(moved, before))
-        return result("FAILED", message(failure) + " Nessuna modifica.");
-      return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati.");
+  if (result && result.then) {
+    return result.then(void 0, recover);
+  }
+  return result;
+}
+var _iteratorSymbol = /*#__PURE__*/typeof Symbol !== "undefined" ? Symbol.iterator || (Symbol.iterator = Symbol("Symbol.iterator")) : "@@iterator";
+function _settle(pact, state, value) {
+  if (!pact.s) {
+    if (value instanceof _Pact) {
+      if (value.s) {
+        if (state & 1) {
+          state = value.s;
+        }
+        value = value.v;
+      } else {
+        value.o = _settle.bind(null, pact, state);
+        return;
+      }
     }
-    if (moved.watermark !== before.watermark)
-      return result("REVIEW", "Watermark cambiato durante il cambio di stato. Aggiornamento sospeso.");
-    if (moved.watermark === desired)
-      return result("COMPLETED", "Stato verificato. Watermark già corretto.");
-    phase = "Aggiornamento watermark";
-    log("PATCH", { before: moved });
-    let stamp, problem;
-    try { stamp = await api.write(id, desired, moved.stamp); }
-    catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
-    const updated = await check("Verifica watermark");
-    if (!problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired)
-      return result("COMPLETED", "Stato cambiato, poi watermark scritto e verificato.");
-    return result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") +
-      " Stato già cambiato in " + target + ", watermark non confermato. Aggiorna l’attributo manualmente.");
+    if (value && value.then) {
+      value.then(_settle.bind(null, pact, state), _settle.bind(null, pact, 2));
+      return;
+    }
+    pact.s = state;
+    pact.v = value;
+    var observer = pact.o;
+    if (observer) {
+      observer(pact);
+    }
   }
 }
-
-// Selezione di tenant e contesto solo da Compass e Get Me.
-function discover(compass) {
-  return new Promise((resolve, reject) => {
-    const fail = () => reject(Error("3DSpace non disponibile tramite Compass."));
-    const timer = setTimeout(fail, 25000);
-    compass.getServiceUrl({
-      serviceName: "3DSpace",
-      onFailure() { clearTimeout(timer); fail(); },
-      onComplete(data) {
-        clearTimeout(timer);
-        const services = Array.isArray(data) && data.filter(s => s?.platformId && s.url);
-        if (!services?.length) fail();
-        else resolve(services);
+var _Pact = /*#__PURE__*/function () {
+  function _Pact() {}
+  _Pact.prototype.then = function (onFulfilled, onRejected) {
+    var result = new _Pact();
+    var state = this.s;
+    if (state) {
+      var callback = state & 1 ? onFulfilled : onRejected;
+      if (callback) {
+        try {
+          _settle(result, 1, callback(this.v));
+        } catch (e) {
+          _settle(result, 2, e);
+        }
+        return result;
+      } else {
+        return this;
       }
+    }
+    this.o = function (_this) {
+      try {
+        var value = _this.v;
+        if (_this.s & 1) {
+          _settle(result, 1, onFulfilled ? onFulfilled(value) : value);
+        } else if (onRejected) {
+          _settle(result, 1, onRejected(value));
+        } else {
+          _settle(result, 2, value);
+        }
+      } catch (e) {
+        _settle(result, 2, e);
+      }
+    };
+    return result;
+  };
+  return _Pact;
+}();
+function _isSettledPact(thenable) {
+  return thenable instanceof _Pact && thenable.s & 1;
+}
+function _forTo(array, body, check) {
+  var i = -1,
+    pact,
+    reject;
+  function _cycle(result) {
+    try {
+      while (++i < array.length && (!check || !check())) {
+        result = body(i);
+        if (result && result.then) {
+          if (_isSettledPact(result)) {
+            result = result.v;
+          } else {
+            result.then(_cycle, reject || (reject = _settle.bind(null, pact = new _Pact(), 2)));
+            return;
+          }
+        }
+      }
+      if (pact) {
+        _settle(pact, 1, result);
+      } else {
+        pact = result;
+      }
+    } catch (e) {
+      _settle(pact || (pact = new _Pact()), 2, e);
+    }
+  }
+  _cycle();
+  return pact;
+}
+function _forOf(target, body, check) {
+  if (typeof target[_iteratorSymbol] === "function") {
+    var _cycle2 = function _cycle(result) {
+      try {
+        while (!(step = iterator.next()).done && (!check || !check())) {
+          result = body(step.value);
+          if (result && result.then) {
+            if (_isSettledPact(result)) {
+              result = result.v;
+            } else {
+              result.then(_cycle2, reject || (reject = _settle.bind(null, pact = new _Pact(), 2)));
+              return;
+            }
+          }
+        }
+        if (pact) {
+          _settle(pact, 1, result);
+        } else {
+          pact = result;
+        }
+      } catch (e) {
+        _settle(pact || (pact = new _Pact()), 2, e);
+      }
+    };
+    var iterator = target[_iteratorSymbol](),
+      step,
+      pact,
+      reject;
+    _cycle2();
+    if (iterator["return"]) {
+      var _fixup = function _fixup(value) {
+        try {
+          if (!step.done) {
+            iterator["return"]();
+          }
+        } catch (e) {}
+        return value;
+      };
+      if (pact && pact.then) {
+        return pact.then(_fixup, function (e) {
+          throw _fixup(e);
+        });
+      }
+      _fixup();
+    }
+    return pact;
+  }
+  // No support for Symbol.iterator
+  if (!("length" in target)) {
+    throw new TypeError("Object is not iterable");
+  }
+  // Handle live collections properly
+  var values = [];
+  for (var i = 0; i < target.length; i++) {
+    values.push(target[i]);
+  }
+  return _forTo(values, function (i) {
+    return body(values[i]);
+  }, check);
+}
+function _finallyRethrows(body, finalizer) {
+  try {
+    var result = body();
+  } catch (e) {
+    return finalizer(true, e);
+  }
+  if (result && result.then) {
+    return result.then(finalizer.bind(null, false), finalizer.bind(null, true));
+  }
+  return finalizer(false, result);
+}
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
+function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _toArray(r) { return _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+(function () {
+  "use strict";
+
+  // Operazioni indipendenti per Physical Product e Drawing. Le mutazioni non vengono ritentate.
+  // Solo i Security Context con ruolo Owner assegnati all'utente: il server li convalida comunque.
+  var contexts = function contexts(waf, service) {
+    try {
+      return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=collabspaces")).then(function (person) {
+        var values = new Set();
+        var _iterator5 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step5;
+        try {
+          for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+            var space = _step5.value;
+            var _iterator6 = _createForOfIteratorHelper(space.couples || []),
+              _step6;
+            try {
+              for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+                var _pair$role, _pair$organization;
+                var pair = _step6.value;
+                var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
+                if (parts.every(function (p) {
+                  return typeof p === "string" && p;
+                }) && parts[0] === ownerRole) values.add(parts.join("."));
+              }
+            } catch (err) {
+              _iterator6.e(err);
+            } finally {
+              _iterator6.f();
+            }
+          }
+        } catch (err) {
+          _iterator5.e(err);
+        } finally {
+          _iterator5.f();
+        }
+        if (!values.size) throw Error("L’utente non ha il ruolo Owner (" + ownerRole + ") in nessun Collaborative Space. Il widget opera solo come Owner.");
+        return _toConsumableArray(values).sort();
+      });
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  };
+  var execute = function execute(api, plan) {
+    var dryRun = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : true;
+    var record = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : function () {};
+    try {
+      // Ordine inverso: cambio di stato, verifica, poi PATCH con il cestamp letto nel nuovo stato.
+      // Lo stato non viene mai riportato indietro in automatico.
+      var changeThenWrite = function changeThenWrite(move) {
+        try {
+          function _temp34() {
+            return Promise.resolve(check("Verifica cambio di stato")).then(function (moved) {
+              function _temp32() {
+                return Promise.resolve(check("Verifica watermark")).then(function (updated) {
+                  return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired ? result("COMPLETED", "Stato cambiato, poi watermark scritto e verificato.") : result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Stato già cambiato in " + target + ", watermark non confermato. Aggiorna l’attributo manualmente.");
+                });
+              }
+              if (moved.state !== target) {
+                if (failure !== null && failure !== void 0 && failure.rejected && same(moved, before)) return result("FAILED", message(failure) + " Nessuna modifica.");
+                return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati.");
+              }
+              if (moved.watermark !== before.watermark) return result("REVIEW", "Watermark cambiato durante il cambio di stato. Aggiornamento sospeso.");
+              if (moved.watermark === desired) return result("COMPLETED", "Stato verificato. Watermark già corretto.");
+              phase = "Aggiornamento watermark";
+              log("PATCH", {
+                before: moved
+              });
+              var stamp, problem;
+              var _temp31 = _catch(function () {
+                return Promise.resolve(api.write(id, desired, moved.stamp)).then(function (_api$write2) {
+                  stamp = _api$write2;
+                });
+              }, function (e) {
+                problem = e;
+                log("PATCH_ERROR", {
+                  detail: message(e)
+                });
+              });
+              return _temp31 && _temp31.then ? _temp31.then(_temp32) : _temp32(_temp31);
+            });
+          }
+          phase = "Cambio di stato";
+          mutation = true;
+          log(move, {
+            before: before,
+            watermarkAfterChange: true
+          });
+          var failure;
+          var _temp33 = _catch(function () {
+            return Promise.resolve(api.promote(id, target)).then(function () {});
+          }, function (e) {
+            failure = e;
+            log(move + "_ERROR", {
+              detail: message(e),
+              rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
+            });
+          });
+          return Promise.resolve(_temp33 && _temp33.then ? _temp33.then(_temp34) : _temp34(_temp33));
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      };
+      var check = function check(step) {
+        try {
+          phase = step;
+          observed = undefined;
+          return Promise.resolve(api.read(id)).then(function (_api$read) {
+            observed = _api$read;
+            log(step, {
+              observed: observed
+            });
+            return observed;
+          });
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      };
+      var id = plan.id,
+        target = plan.target;
+      var desired = watermarkFor(target);
+      var before,
+        observed,
+        phase = "Controllo iniziale",
+        mutation = false;
+      function result(status, detail) {
+        log(status, {
+          detail: detail,
+          observed: observed
+        });
+        return {
+          status: status,
+          detail: detail,
+          observed: observed
+        };
+      }
+      var log = function log(event) {
+        var data = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+        return record(_objectSpread({
+          id: id,
+          target: target,
+          desired: desired,
+          dryRun: dryRun,
+          event: event
+        }, data));
+      };
+      return Promise.resolve(_catch(function () {
+        return Promise.resolve(check(phase)).then(function (_check) {
+          before = _check;
+          if (!same(plan, before)) return result("STALE", "Dati modificati. Aggiorna la tabella.");
+          phase = "Verifica destinazione";
+          return Promise.resolve(api.nextStates(id)).then(function (next) {
+            var _exit5 = false;
+            function _temp30(_result8) {
+              var _exit6 = false;
+              if (_exit5) return _result8;
+              function _temp28(_result1) {
+                if (_exit6) return _result1;
+                function _temp26() {
+                  return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
+                    function _temp24() {
+                      return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
+                        return restored.state === before.state && restored.watermark === before.watermark ? result("ROLLED_BACK", message(failure) + " Valore originale ripristinato e verificato.") : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " Ripristino rifiutato. " + message(rollbackError)) : result("REVIEW", "Ripristino non confermato. Verifica stato e attributo prima di intervenire.");
+                      });
+                    }
+                    if (_final.state === target && _final.watermark === desired) return result("COMPLETED", failure ? "Stato e watermark confermati dopo errore REST." : "Stato e watermark verificati.");
+                    if ((failure === null || failure === void 0 ? void 0 : failure.rejected) !== true || !same(_final, updated)) return result("REVIEW", (failure ? message(failure) : "Stato finale inatteso.") + " Esito incerto o dati cambiati. Nessun ripristino.");
+                    if (before.watermark === desired) return result("FAILED", message(failure) + " Watermark già corretto, nessuna modifica.");
+                    phase = "Ripristino";
+                    log("ROLLBACK", {
+                      original: before.watermark,
+                      stamp: _final.stamp
+                    });
+                    var rollbackError;
+                    var _temp23 = _catch(function () {
+                      return Promise.resolve(api.write(id, before.watermark, _final.stamp)).then(function () {});
+                    }, function (e) {
+                      rollbackError = e;
+                      log("ROLLBACK_ERROR", {
+                        detail: message(e)
+                      });
+                    });
+                    return _temp23 && _temp23.then ? _temp23.then(_temp24) : _temp24(_temp23);
+                  });
+                }
+                phase = "Cambio di stato";
+                mutation = true;
+                log(move, {
+                  updated: updated
+                });
+                var failure;
+                var _temp25 = _catch(function () {
+                  return Promise.resolve(api.promote(id, target)).then(function () {});
+                }, function (e) {
+                  failure = e;
+                  log(move + "_ERROR", {
+                    detail: message(e),
+                    rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
+                  });
+                });
+                return _temp25 && _temp25.then ? _temp25.then(_temp26) : _temp26(_temp25);
+              }
+              var updated = before;
+              var _temp27 = function () {
+                if (before.watermark !== desired) {
+                  function _temp22() {
+                    return Promise.resolve(check("Verifica watermark")).then(function (_check2) {
+                      updated = _check2;
+                      if (problem !== null && problem !== void 0 && problem.rejected && same(before, updated)) {
+                        var _result9 = result("BLOCKED", message(problem) + " Watermark invariato. Cambio di stato non eseguito.");
+                        _exit6 = true;
+                        return _result9;
+                      }
+                      if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired) {
+                        var _result0 = result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Cambio di stato sospeso. Controlla l’oggetto.");
+                        _exit6 = true;
+                        return _result0;
+                      }
+                    });
+                  }
+                  phase = "Aggiornamento watermark";
+                  mutation = true;
+                  log("PATCH", {
+                    before: before
+                  });
+                  var stamp, problem;
+                  var _temp21 = _catch(function () {
+                    return Promise.resolve(api.write(id, desired, before.stamp)).then(function (_api$write) {
+                      stamp = _api$write;
+                    });
+                  }, function (e) {
+                    problem = e;
+                    log("PATCH_ERROR", {
+                      detail: message(e)
+                    });
+                  });
+                  return _temp21 && _temp21.then ? _temp21.then(_temp22) : _temp22(_temp21);
+                }
+              }();
+              return _temp27 && _temp27.then ? _temp27.then(_temp28) : _temp28(_temp27);
+            }
+            if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", "Transizione non consentita o non più disponibile.");
+            var move = direction(before.state, target);
+            // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
+            var afterChange = before.state === "OBSOLETE";
+            if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") + ")." + (afterChange ? " Il watermark sarà scritto dopo il cambio di stato." : "") + " I permessi di scrittura saranno verificati dal server durante l’esecuzione.");
+            var _temp29 = function () {
+              if (afterChange) {
+                return Promise.resolve(changeThenWrite(move)).then(function (_await$changeThenWrit) {
+                  _exit5 = true;
+                  return _await$changeThenWrit;
+                });
+              }
+            }();
+            return _temp29 && _temp29.then ? _temp29.then(_temp30) : _temp30(_temp29);
+          });
+        });
+      }, function (e) {
+        return result(mutation ? "REVIEW" : "BLOCKED", phase + " — " + message(e) + (mutation ? " Verifica manuale necessaria." : ""));
+      }));
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }; // Selezione di tenant e contesto solo da Compass e Get Me.
+  var preview = function preview(api, id) {
+    try {
+      return Promise.resolve(api.read(id)).then(function (item) {
+        var _exit4 = false;
+        function _temp20(_result7) {
+          if (_exit4) return _result7;
+          // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
+          var at = states.indexOf(item.state);
+          var promotes = states.filter(function (s, i) {
+            return i > at && next.includes(s);
+          });
+          var demotes = states.filter(function (s, i) {
+            return i < at && next.includes(s);
+          }).reverse();
+          var options = [].concat(_toConsumableArray(promotes), _toConsumableArray(demotes));
+          return _objectSpread(_objectSpread({}, item), {}, {
+            options: options,
+            target: options[0]
+          });
+        }
+        var next;
+        var _temp19 = _catch(function () {
+          return Promise.resolve(api.nextStates(id)).then(function (_api$nextStates) {
+            next = _api$nextStates;
+          });
+        }, function (e) {
+          var _item$options$reason = _objectSpread(_objectSpread({}, item), {}, {
+            options: [],
+            reason: message(e)
+          });
+          _exit4 = true;
+          return _item$options$reason;
+        });
+        return _temp19 && _temp19.then ? _temp19.then(_temp20) : _temp20(_temp19);
+      });
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  };
+  var states = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
+  // Accetta "IN_WORK", "In Work" e "dslc:MaturityStateInWork".
+  var technical = function technical(value) {
+    var text = String(value || "").trim();
+    var dslc = text.match(/^dslc:MaturityState(\w+)$/i);
+    return (dslc ? dslc[1].replace(/([a-z])([A-Z])/g, "$1_$2") : text).toUpperCase().replace(/\s+/g, "_");
+  };
+  var watermarkFor = function watermarkFor(target) {
+    return target === "RELEASED" ? "" : target;
+  };
+  var validId = function validId(id) {
+    return typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
+  };
+  var same = function same(a, b) {
+    return a.stamp === b.stamp && a.state === b.state && a.watermark === b.watermark;
+  };
+  var message = function message(error) {
+    return (error === null || error === void 0 ? void 0 : error.message) || "Errore senza dettagli";
+  };
+  var rejected = function rejected(description) {
+    return Object.assign(new Error(description), {
+      rejected: true
     });
-  });
-}
-
-// Il widget usa sempre la piattaforma del dashboard (x3dPlatformId); senza di essa solo se è l’unica.
-function currentPlatform(services, current) {
-  const match = current ? services.filter(s => s.platformId === current) : services.length === 1 ? services : [];
-  if (!match.length) throw Error("Piattaforma corrente non disponibile tramite Compass.");
-  return match.slice(0, 1);
-}
-
-// Estrae il messaggio del server dalla risposta di errore, senza token o dati di sessione.
-function serverReason(response) {
-  let body = response;
-  if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = { message: body }; } }
-  const text = typeof body?.message === "string" ? body.message
-    : typeof body?.error === "string" ? body.error : "";
-  if (!text) return "";
-  if (/unique constraint/i.test(text))
-    return "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.";
-  return "Server: " + text.replace(/\s+/g, " ").slice(0, 300);
-}
-
-function transport(waf, service, context) {
-  const base = new URL(service.url);
-  if (base.protocol !== "https:" || !base.hostname.endsWith(".3dexperience.3ds.com") ||
-      base.username || base.password || base.port || base.search || base.hash || !service.platformId)
-    throw Error("URL 3DSpace Cloud non valida.");
-  const root = base.href.replace(/\/$/, "") + "/resources/";
-  let csrf;
-  async function request(path, method = "GET", body) {
-    const url = new URL(root + path);
-    url.searchParams.set("tenant", service.platformId);
-    // Gli stati sono valori NLS: forzare l'inglese evita stati tradotti dal browser.
-    const headers = { "Accept-Language": "en" };
-    if (context) headers.SecurityContext = encodeURIComponent(context);
-    if (method !== "GET") {
-      if (!csrf) {
-        const token = await request("v1/application/CSRF");
-        if (typeof token?.csrf?.value !== "string" || !token.csrf.value) throw Error("Token CSRF assente.");
-        csrf = token.csrf.value;
-      }
-      headers.ENO_CSRF_TOKEN = csrf;
-      headers["Content-Type"] = "application/json";
+  };
+  // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
+  var direction = function direction(from, to) {
+    return states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
+  };
+  // Ruolo Owner: tutte le operazioni avvengono con questo ruolo.
+  var ownerRole = "VPLMProjectAdministrator";
+  var kinds = {
+    product: {
+      label: "Physical Product",
+      types: ["VPMReference", "dseng:EngItem", "Physical Product"]
+    },
+    drawing: {
+      label: "Drawing",
+      types: ["Drawing", "dsdrw:Drawing"]
     }
-    const label = method + " " + path.split("?")[0].split("/").pop();
-    return new Promise((resolve, reject) => {
-      const timeout = () => reject(Error(label + " oltre il tempo massimo."));
-      waf.authenticatedRequest(url.href, {
-        method, headers, data: JSON.stringify(body), type: "json", cache: -1, timeout: 30000,
-        onTimeout: timeout,
-        onPassportError() { csrf = null; reject(Error("Sessione 3DPassport non valida.")); },
-        onFailure(error, response) {
-          const code = Number(error?.status || error?.httpStatus);
-          if (code === 401 || code === 403) csrf = null;
-          const reason = serverReason(response);
-          const detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + "." + (reason ? " " + reason : "");
-          reject([400, 401, 403, 404, 405, 409, 412, 422].includes(code) ? rejected(detail) : Error(detail));
+  };
+  function parseDrop(raw, tenant) {
+    var _payload$data;
+    var payload = typeof raw === "string" ? JSON.parse(raw) : raw;
+    var items = payload === null || payload === void 0 || (_payload$data = payload.data) === null || _payload$data === void 0 ? void 0 : _payload$data.items;
+    if (!Array.isArray(items) || !items.length || payload.protocol && payload.protocol !== "3DXContent") throw Error("Trascina uno o più Physical Product o Drawing dalla piattaforma.");
+    return items.map(function (item) {
+      var id = item === null || item === void 0 ? void 0 : item.objectId;
+      var title = typeof (item === null || item === void 0 ? void 0 : item.displayName) === "string" ? item.displayName : "Oggetto";
+      var kind = Object.keys(kinds).find(function (k) {
+        return kinds[k].types.includes(item === null || item === void 0 ? void 0 : item.objectType);
+      });
+      var error = "";
+      if (!validId(id)) error = "Physical ID mancante o non valido.";else if (item.envId && item.envId !== tenant) error = "Oggetto di un altro tenant.";else if (item.serviceId && item.serviceId !== "3DSpace") error = "Servizio diverso da 3DSpace.";else if (item.objectType && !kind) error = "Tipo non supportato. Trascina il riferimento di un Physical Product o un Drawing.";
+      return {
+        id: validId(id) ? id.toUpperCase() : "",
+        title: title,
+        kind: kind,
+        error: error
+      };
+    });
+  }
+  function discover(compass) {
+    return new Promise(function (resolve, reject) {
+      var fail = function fail() {
+        return reject(Error("3DSpace non disponibile tramite Compass."));
+      };
+      var timer = setTimeout(fail, 25000);
+      compass.getServiceUrl({
+        serviceName: "3DSpace",
+        onFailure: function onFailure() {
+          clearTimeout(timer);
+          fail();
         },
-        onComplete(response) {
-          if (!response || typeof response !== "object" || response.error || response.errors?.length || response.success === false)
-            return reject(Error(label + " — risposta mancante o con errore applicativo."));
-          resolve(response);
+        onComplete: function onComplete(data) {
+          clearTimeout(timer);
+          var services = Array.isArray(data) && data.filter(function (s) {
+            return (s === null || s === void 0 ? void 0 : s.platformId) && s.url;
+          });
+          if (!(services !== null && services !== void 0 && services.length)) fail();else resolve(services);
         }
       });
     });
   }
-  return request;
-}
 
-// Solo i Security Context con ruolo Owner assegnati all'utente: il server li convalida comunque.
-async function contexts(waf, service) {
-  const person = await transport(waf, service)("modeler/pno/person?current=true&select=collabspaces");
-  const values = new Set();
-  for (const space of person.collabspaces || []) {
-    for (const pair of space.couples || []) {
-      const parts = [pair.role?.name, pair.organization?.name, space.name];
-      if (parts.every(p => typeof p === "string" && p) && parts[0] === ownerRole) values.add(parts.join("."));
-    }
+  // Il widget usa sempre la piattaforma del dashboard (x3dPlatformId); senza di essa solo se è l’unica.
+  function currentPlatform(services, current) {
+    var match = current ? services.filter(function (s) {
+      return s.platformId === current;
+    }) : services.length === 1 ? services : [];
+    if (!match.length) throw Error("Piattaforma corrente non disponibile tramite Compass.");
+    return match.slice(0, 1);
   }
-  if (!values.size)
-    throw Error("L’utente non ha il ruolo Owner (" + ownerRole + ") in nessun Collaborative Space. Il widget opera solo come Owner.");
-  return [...values].sort();
-}
 
-function cloud(waf, service, context) {
-  if (!context) throw Error("Seleziona il Security Context.");
-  if (!context.startsWith(ownerRole + ".")) throw Error("Il Security Context deve avere il ruolo Owner (" + ownerRole + ").");
-  const request = transport(waf, service, context);
-  const lifecycle = "v1/modeler/dslc/maturity/";
-  const attribute = "MaturityWatermark"; // Nome DB fornito per il tenant
-  const rawStates = new Map(); // id -> { IN_WORK: valore restituito da getNextStates }
-  const known = new Map(); // id -> "product" | "drawing"
-  // Contratti REST per tipo: dseng per i Physical Product, dsdrw per i Drawing.
-  const models = {
-    product: {
-      path: "v1/modeler/dseng/dseng:EngItem/", mask: "dsmveng:EngItemMask.Details",
-      attributes: "dseno:EnterpriseAttributes", valid: m => m.type === "VPMReference",
-      patch: (stamp, value) => ({ cestamp: stamp, "dseno:EnterpriseAttributes": { [attribute]: value } })
-    },
-    drawing: {
-      path: "v1/modeler/dsdrw/dsdrw:Drawing/", mask: "dsmvdrw:DrawingMask.Details",
-      attributes: "dsdrw:DrawingEnterpriseAttributes", valid: () => true,
-      // Schema dsdrw_Drawing_PATCH: attributi enterprise al primo livello.
-      patch: (stamp, value) => ({ cestamp: stamp, [attribute]: value })
-    }
-  };
-  function item(id, kind) {
-    if (!validId(id)) throw Error("Physical ID non valido.");
-    return models[kind].path + id;
-  }
-  function member(response, id) {
-    const data = response.member;
-    if (!Array.isArray(data) || data.length !== 1 || data[0]?.id?.toUpperCase() !== id ||
-        typeof data[0].cestamp !== "string" || !data[0].cestamp)
-      throw Error("Risposta priva di ID corrispondente o cestamp.");
-    return data[0];
-  }
-  async function fetch(id) {
-    // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
-    const order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
-    let last;
-    for (const kind of order) {
+  // Estrae il messaggio del server dalla risposta di errore, senza token o dati di sessione.
+  function serverReason(response) {
+    var body = response;
+    if (typeof body === "string") {
       try {
-        const m = member(await request(item(id, kind) + "?$mask=" + models[kind].mask), id);
-        known.set(id, kind);
-        return { kind, m };
-      } catch (e) {
-        last = e;
-        if (!e.rejected) throw e;
-      }
-    }
-    throw last;
-  }
-  return {
-    hint(id, kind) { if (kinds[kind]) known.set(id, kind); },
-    async read(id) {
-      const { kind, m } = await fetch(id);
-      const model = models[kind];
-      if (!model.valid(m)) throw Error("Il riferimento non è un Physical Product (VPMReference).");
-      const watermark = m[model.attributes]?.[attribute];
-      if (typeof watermark !== "string") throw Error("Attributo " + attribute + " assente o non testuale. Controlla nome DB e permessi.");
-      const state = technical(m.state);
-      if (!states.includes(state)) throw Error("Maturity state non supportato. Verifica la policy dell’oggetto.");
-      return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp };
-    },
-    async nextStates(id) {
-      // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
-      const response = await request(lifecycle + "getNextStates", "POST", { data: [{ id }] });
-      const data = Array.isArray(response.results) ? response.results : response.data;
-      const entry = data?.[0];
-      if (!Array.isArray(data) || data.length !== 1 || entry?.id?.toUpperCase() !== id ||
-          !Array.isArray(entry.nextStates) || !entry.nextStates.every(s => typeof s === "string"))
-        throw Error("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant.");
-      rawStates.set(id, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
-      return entry.nextStates.map(technical);
-    },
-    async write(id, value, stamp) {
-      const kind = known.get(id) || (await fetch(id)).kind;
-      const response = await request(item(id, kind), "PATCH", models[kind].patch(stamp, value));
-      return member(response, id).cestamp;
-    },
-    async promote(id, nextState) {
-      // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
-      const raw = rawStates.get(id)?.[nextState] || nextState;
-      await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] });
-    }
-  };
-}
-
-// La demo è disponibile solo fuori da UWA e non chiama servizi remoti.
-function demo() {
-  const examples = [
-    ["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"],
-    ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"],
-    ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"],
-    ["product", "Albero di trasmissione", "C.1", "FROZEN", "RELEASED", "IN_WORK"],
-    ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"],
-    ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"]
-  ];
-  const data = new Map(examples.map(([kind, title, revision, state, ...next], i) => {
-    const id = (i + 1).toString().padStart(32, "0");
-    return [id, { id, kind, title, revision, state, watermark: watermarkFor(state), stamp: "1", next }];
-  }));
-  const ids = [...data.keys()];
-  return {
-    ids,
-    kinds: ids.map(id => data.get(id).kind),
-    async read(id) { const { next, ...item } = data.get(id); return item; },
-    async nextStates(id) { return data.get(id).next; },
-    async write(id, value, stamp) {
-      const item = data.get(id);
-      // La policy della demo vieta la scrittura negli stati FROZEN e OBSOLETE.
-      if (["FROZEN", "OBSOLETE"].includes(item.state)) throw rejected("Scrittura negata in " + item.state + ".");
-      if (stamp !== item.stamp) throw rejected("Conflitto di modifica.");
-      item.watermark = value;
-      item.stamp = String(Number(stamp) + 1);
-      return item.stamp;
-    },
-    async promote(id, target) {
-      if (id === ids[2]) throw rejected("Cambio di stato rifiutato nella demo.");
-      const item = data.get(id);
-      item.state = target;
-      item.next = [];
-      item.stamp = String(Number(item.stamp) + 1);
-    }
-  };
-}
-
-// Etichette italiane degli stati di maturità. Il valore tecnico resta nel tooltip e nei dati.
-const stateLabels = { PRIVATE: "Privato", IN_WORK: "In corso", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" };
-const stateLabel = state => stateLabels[state] || state;
-
-const statuses = {
-  READY: ["Pronto", "info"], BUSY: ["In corso…", "info"], DRY_RUN: ["Dry Run riuscito", "info"],
-  COMPLETED: ["Completato", "good"], STALE: ["Dati superati", "warn"], BLOCKED: ["Bloccato", "error"],
-  FAILED: ["Cambio stato rifiutato", "error"], ROLLED_BACK: ["Ripristinato", "warn"],
-  REVIEW: ["Da verificare", "error"], ROLLBACK_FAILED: ["Ripristino fallito", "error"]
-};
-
-function mount(host, platform) {
-  if (host.querySelector(".mw")) return;
-  const local = !platform;
-  // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
-  const icons = {
-    product: ["component", "M12 3.5 19.5 7.7v8.6L12 20.5 4.5 16.3V7.7L12 3.5Z M12 3.5v8.6m0 0L4.5 7.7m7.5 4.4 7.5-4.4M12 12.1v8.4"],
-    drop: ["download", "M12 2v13 M7 10l5 5 5-5 M3 14v6h18v-6"],
-    export: ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
-    refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
-    promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
-  };
-  const icon = (name, size = 16) => '<span class="ico fonticon fonticon-' + icons[name][0] +
-    '" aria-hidden="true" style="font-size:' + size + 'px"><svg width="' + size + '" height="' + size +
-    '" viewBox="0 0 24 24"><path d="' + icons[name][1] + '"/></svg></span>';
-  // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
-  const fonticons = new Map();
-  function resolveIcons(root) {
-    for (const node of root.querySelectorAll(".ico.fonticon")) {
-      const name = [...node.classList].find(c => c.startsWith("fonticon-"));
-      if (!fonticons.has(name)) {
-        const content = getComputedStyle(node, "::before").content;
-        fonticons.set(name, !!content && !["none", "normal", '""'].includes(content));
-      }
-      node.classList.toggle("svg", !fonticons.get(name));
-    }
-  }
-  const app = document.createElement("section");
-  app.className = local ? "mw local" : "mw";
-  // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
-  app.innerHTML = `
-    <header>${icon("product", 20)}<h1>Maturity Watermark</h1>
-      <span class="demo" hidden="hidden">DEMO LOCALE</span>
-      <button class="right icon export" title="Esporta log" aria-label="Esporta log">${icon("export")}</button>
-    </header>
-    <div class="log" hidden="hidden">
-      <strong>Log JSON</strong> · Se il download è bloccato, seleziona e copia il testo.
-      <textarea readonly="readonly" aria-label="Log JSON"></textarea>
-      <button class="selectLog">Seleziona tutto</button> <button class="closeLog">Chiudi</button>
-    </div>
-    <div class="setup">
-      <label><span>Piattaforma</span><select class="tenant"></select></label>
-      <label><span>Security Context · Owner</span><select class="context"></select></label>
-    </div>
-    <div class="drop">${icon("drop", 30)}<div><strong>Trascina qui Physical Product o Drawing</strong>
-      <div class="hint">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>
-    </div>
-    <div class="bar">
-      <button class="icon refresh" title="Aggiorna" aria-label="Aggiorna">${icon("refresh")}</button>
-      <button class="clear">Svuota</button>
-      <span class="count"></span>
-      <label class="right"><input class="dry" type="checkbox" checked="checked" />Dry Run</label>
-      <button class="primary run"></button>
-    </div>
-    <div class="confirm" hidden="hidden"><strong></strong>
-      <button class="right cancel">Annulla</button><button class="primary accept">Conferma cambio di stato</button>
-    </div>
-    <div class="alert" role="alert" hidden="hidden"></div>
-    <div class="scroll"><table aria-label="Oggetti e MaturityWatermark">
-      <thead><tr><th><input class="all" type="checkbox" aria-label="Seleziona tutti gli oggetti disponibili" /></th>
-        <th>Oggetto · Revisione</th><th>Stato attuale</th><th>Destinazione</th>
-        <th>Valore originale</th><th>Nuovo valore</th><th>Esito</th>
-      </tr></thead><tbody></tbody></table>
-      <div class="empty">Nessun oggetto caricato</div>
-    </div>
-    <footer role="status"><span class="summary"></span><span class="right hint"></span></footer>`;
-  host.appendChild(app);
-  resolveIcons(app);
-  const find = selector => app.querySelector(selector);
-  const tenant = find(".tenant"), context = find(".context"), dry = find(".dry"), run = find(".run");
-  const all = find(".all"), drop = find(".drop"), refresh = find(".refresh"), clear = find(".clear");
-  const confirm = find(".confirm"), alert = find(".alert"), tbody = find("tbody");
-  const rows = [], events = [];
-  let services = [], api, busy = false, confirming = false;
-  // Scelta del Dry Run conservata tra le sessioni: preferenza del widget via setValue (senza dichiarazione XML,
-  // che 3DDashboard non accetta in questo widget), localStorage nella demo.
-  function savedDry() {
-    try {
-      const value = local ? window.localStorage.getItem("approval.dryRun") : platform.uwa.getValue("dryRun");
-      return String(value) !== "false";
-    } catch (e) { return true; }
-  }
-  function saveDry(value) {
-    try {
-      if (local) window.localStorage.setItem("approval.dryRun", String(value));
-      else platform.uwa.setValue("dryRun", String(value));
-    } catch (e) { /* preferenza non salvabile: resta la scelta corrente */ }
-  }
-  dry.checked = savedDry();
-  function notify(text = "") { alert.textContent = text; alert.hidden = !text; }
-  function record(data) {
-    find(".log").hidden = true;
-    events.push({ time: new Date().toISOString(), tenant: tenant.value, context: context.value, ...data });
-    find(".export").disabled = false;
-  }
-  function element(tag, text, css = "") {
-    const child = document.createElement(tag);
-    child.textContent = text;
-    child.className = css;
-    return child;
-  }
-  function option(value, text = value) {
-    const node = element("option", text);
-    node.value = value;
-    return node;
-  }
-  function valueCell(value) {
-    return element("td", value === "" ? "«vuoto»" : value ?? "—", value === "" ? "hint" : "value");
-  }
-  const eligible = r => !!r.plan?.target && ["READY", "DRY_RUN"].includes(r.status);
-  const selected = () => rows.filter(r => eligible(r) && r.selected);
-  const needsReview = r => ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
-
-  function render() {
-    const locked = busy || confirming, count = selected().length;
-    const available = rows.filter(eligible).length;
-    const totals = new Map();
-    tenant.disabled = true; // sempre la piattaforma corrente del dashboard
-    context.disabled = locked || !!rows.length || !tenant.value || context.options.length < 2;
-    all.disabled = locked || !available;
-    all.checked = count > 0 && count === available;
-    all.indeterminate = count > 0 && count < available;
-    clear.disabled = locked || !rows.length;
-    refresh.disabled = locked;
-    dry.disabled = locked;
-    run.disabled = locked || !count;
-    run.innerHTML = icon("promote") + (dry.checked ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
-    resolveIcons(run);
-    find(".export").disabled = !events.length;
-    find(".empty").hidden = !!rows.length;
-    find(".count").textContent = count + " selezionati su " + rows.length;
-    confirm.hidden = !confirming;
-    find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value + " come Owner (" + context.value + ")?";
-    find("footer .hint").textContent = dry.checked ? "Dry Run · Nessuna scrittura" :
-      local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta";
-    tbody.replaceChildren();
-    for (const r of rows) {
-      const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = active && r.selected;
-      cb.disabled = locked || !active;
-      cb.setAttribute("aria-label", "Seleziona " + r.id);
-      cb.onchange = () => { r.selected = cb.checked; render(); };
-      if (cb.checked) tr.className = "selected";
-      const selection = tr.insertCell();
-      selection.append(cb);
-      const product = tr.insertCell();
-      const pid = element("small", r.id, "pid");
-      pid.title = r.id;
-      const kind = kinds[p?.kind || r.kind]?.label;
-      product.append(element("strong", p?.title || r.title), document.createTextNode(p ? " · " + p.revision : ""), pid);
-      if (kind) product.append(element("small", kind, "hint"));
-      const state = r.observed?.state || p?.state, badge = state && element("span", stateLabel(state), "badge " + state);
-      if (badge) badge.title = state;
-      tr.insertCell().append(badge || "—");
-      const target = tr.insertCell();
-      if (p?.target) {
-        const select = document.createElement("select");
-        select.setAttribute("aria-label", "Destinazione " + r.id);
-        for (const [move, label] of [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]) {
-          const group = document.createElement("optgroup");
-          group.label = label;
-          for (const s of p.options) if (direction(p.state, s) === move) group.append(option(s, stateLabel(s)));
-          if (group.children.length) select.append(group);
-        }
-        select.value = p.target;
-        select.disabled = locked || !active;
-        select.onchange = () => {
-          p.target = select.value;
-          r.status = "READY"; r.detail = ""; render();
+        body = JSON.parse(body);
+      } catch (_unused) {
+        body = {
+          message: body
         };
-        target.append(select);
-      } else target.textContent = "—";
-      tr.append(valueCell(p?.watermark), valueCell(p?.target ? watermarkFor(p.target) : undefined));
-      const [label, css] = statuses[r.status], outcome = tr.insertCell();
-      outcome.append(element("strong", label, css));
-      if (r.detail) outcome.append(element("small", r.detail));
-      if (needsReview(r) && r.observed)
-        outcome.append(element("small", "Ultima lettura · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || "«vuoto»")));
-      tbody.append(tr);
-      totals.set(label, 1 + (totals.get(label) || 0));
+      }
     }
-    find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." :
-      [...totals].map(([label, n]) => label + " " + n).join(" · ") ||
-      (api ? "Pronto per il caricamento" : "Seleziona il Security Context");
+    var text = typeof (body === null || body === void 0 ? void 0 : body.message) === "string" ? body.message : typeof (body === null || body === void 0 ? void 0 : body.error) === "string" ? body.error : "";
+    if (!text) return "";
+    if (/unique constraint/i.test(text)) return "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.";
+    return "Server: " + text.replace(/\s+/g, " ").slice(0, 300);
+  }
+  function transport(waf, service, context) {
+    var _request = function request(path) {
+      var method = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "GET";
+      var body = arguments.length > 2 ? arguments[2] : undefined;
+      try {
+        var _exit = false;
+        function _temp4(_result2) {
+          if (_exit) return _result2;
+          var label = method + " " + path.split("?")[0].split("/").pop();
+          return new Promise(function (resolve, reject) {
+            var timeout = function timeout() {
+              return reject(Error(label + " oltre il tempo massimo."));
+            };
+            waf.authenticatedRequest(url.href, {
+              method: method,
+              headers: headers,
+              data: JSON.stringify(body),
+              type: "json",
+              cache: -1,
+              timeout: 30000,
+              onTimeout: timeout,
+              onPassportError: function onPassportError() {
+                csrf = null;
+                reject(Error("Sessione 3DPassport non valida."));
+              },
+              onFailure: function onFailure(error, response) {
+                var code = Number((error === null || error === void 0 ? void 0 : error.status) || (error === null || error === void 0 ? void 0 : error.httpStatus));
+                if (code === 401 || code === 403) csrf = null;
+                var reason = serverReason(response);
+                var detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + "." + (reason ? " " + reason : "");
+                reject([400, 401, 403, 404, 405, 409, 412, 422].includes(code) ? rejected(detail) : Error(detail));
+              },
+              onComplete: function onComplete(response) {
+                var _response$errors;
+                if (!response || _typeof(response) !== "object" || response.error || (_response$errors = response.errors) !== null && _response$errors !== void 0 && _response$errors.length || response.success === false) return reject(Error(label + " — risposta mancante o con errore applicativo."));
+                resolve(response);
+              }
+            });
+          });
+        }
+        var url = new URL(root + path);
+        url.searchParams.set("tenant", service.platformId);
+        // Gli stati sono valori NLS: forzare l'inglese evita stati tradotti dal browser.
+        var headers = {
+          "Accept-Language": "en"
+        };
+        if (context) headers.SecurityContext = encodeURIComponent(context);
+        var _temp3 = function () {
+          if (method !== "GET") {
+            function _temp2(_result) {
+              if (_exit) return _result;
+              headers.ENO_CSRF_TOKEN = csrf;
+              headers["Content-Type"] = "application/json";
+            }
+            var _temp = function () {
+              if (!csrf) {
+                return Promise.resolve(_request("v1/application/CSRF")).then(function (token) {
+                  var _token$csrf;
+                  if (typeof (token === null || token === void 0 || (_token$csrf = token.csrf) === null || _token$csrf === void 0 ? void 0 : _token$csrf.value) !== "string" || !token.csrf.value) throw Error("Token CSRF assente.");
+                  csrf = token.csrf.value;
+                });
+              }
+            }();
+            return _temp && _temp.then ? _temp.then(_temp2) : _temp2(_temp);
+          }
+        }();
+        return Promise.resolve(_temp3 && _temp3.then ? _temp3.then(_temp4) : _temp4(_temp3));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    var base = new URL(service.url);
+    if (base.protocol !== "https:" || !base.hostname.endsWith(".3dexperience.3ds.com") || base.username || base.password || base.port || base.search || base.hash || !service.platformId) throw Error("URL 3DSpace Cloud non valida.");
+    var root = base.href.replace(/\/$/, "") + "/resources/";
+    var csrf;
+    return _request;
+  }
+  function cloud(waf, service, context) {
+    var fetch = function fetch(id) {
+      try {
+        var _exit2 = false;
+        function _temp7(_result4) {
+          if (_exit2) return _result4;
+          throw last;
+        }
+        // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
+        var order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
+        var last;
+        var _temp6 = _forOf(order, function (kind) {
+          return _catch(function () {
+            return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask)).then(function (_request2) {
+              var m = member(_request2, id);
+              known.set(id, kind);
+              var _kind$m = {
+                kind: kind,
+                m: m
+              };
+              _exit2 = true;
+              return _kind$m;
+            });
+          }, function (e) {
+            last = e;
+            if (!e.rejected) throw e;
+          });
+        }, function () {
+          return _exit2;
+        });
+        return Promise.resolve(_temp6 && _temp6.then ? _temp6.then(_temp7) : _temp7(_temp6));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    if (!context) throw Error("Seleziona il Security Context.");
+    if (!context.startsWith(ownerRole + ".")) throw Error("Il Security Context deve avere il ruolo Owner (" + ownerRole + ").");
+    var request = transport(waf, service, context);
+    var lifecycle = "v1/modeler/dslc/maturity/";
+    var attribute = "MaturityWatermark"; // Nome DB fornito per il tenant
+    var rawStates = new Map(); // id -> { IN_WORK: valore restituito da getNextStates }
+    var known = new Map(); // id -> "product" | "drawing"
+    // Contratti REST per tipo: dseng per i Physical Product, dsdrw per i Drawing.
+    var models = {
+      product: {
+        path: "v1/modeler/dseng/dseng:EngItem/",
+        mask: "dsmveng:EngItemMask.Details",
+        attributes: "dseno:EnterpriseAttributes",
+        valid: function valid(m) {
+          return m.type === "VPMReference";
+        },
+        patch: function patch(stamp, value) {
+          return {
+            cestamp: stamp,
+            "dseno:EnterpriseAttributes": _defineProperty({}, attribute, value)
+          };
+        }
+      },
+      drawing: {
+        path: "v1/modeler/dsdrw/dsdrw:Drawing/",
+        mask: "dsmvdrw:DrawingMask.Details",
+        attributes: "dsdrw:DrawingEnterpriseAttributes",
+        valid: function valid() {
+          return true;
+        },
+        // Schema dsdrw_Drawing_PATCH: attributi enterprise al primo livello.
+        patch: function patch(stamp, value) {
+          return _defineProperty({
+            cestamp: stamp
+          }, attribute, value);
+        }
+      }
+    };
+    function item(id, kind) {
+      if (!validId(id)) throw Error("Physical ID non valido.");
+      return models[kind].path + id;
+    }
+    function member(response, id) {
+      var _data$;
+      var data = response.member;
+      if (!Array.isArray(data) || data.length !== 1 || ((_data$ = data[0]) === null || _data$ === void 0 || (_data$ = _data$.id) === null || _data$ === void 0 ? void 0 : _data$.toUpperCase()) !== id || typeof data[0].cestamp !== "string" || !data[0].cestamp) throw Error("Risposta priva di ID corrispondente o cestamp.");
+      return data[0];
+    }
+    return {
+      hint: function hint(id, kind) {
+        if (kinds[kind]) known.set(id, kind);
+      },
+      read: function read(id) {
+        return Promise.resolve(fetch(id)).then(function (_ref2) {
+          var _m$model$attributes;
+          var kind = _ref2.kind,
+            m = _ref2.m;
+          var model = models[kind];
+          if (!model.valid(m)) throw Error("Il riferimento non è un Physical Product (VPMReference).");
+          var watermark = (_m$model$attributes = m[model.attributes]) === null || _m$model$attributes === void 0 ? void 0 : _m$model$attributes[attribute];
+          if (typeof watermark !== "string") throw Error("Attributo " + attribute + " assente o non testuale. Controlla nome DB e permessi.");
+          var state = technical(m.state);
+          if (!states.includes(state)) throw Error("Maturity state non supportato. Verifica la policy dell’oggetto.");
+          return {
+            id: id,
+            kind: kind,
+            title: m.title || id,
+            revision: m.revision || "—",
+            state: state,
+            watermark: watermark,
+            stamp: m.cestamp
+          };
+        });
+      },
+      nextStates: function nextStates(id) {
+        try {
+          // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
+          return Promise.resolve(request(lifecycle + "getNextStates", "POST", {
+            data: [{
+              id: id
+            }]
+          })).then(function (response) {
+            var _entry$id;
+            var data = Array.isArray(response.results) ? response.results : response.data;
+            var entry = data === null || data === void 0 ? void 0 : data[0];
+            if (!Array.isArray(data) || data.length !== 1 || (entry === null || entry === void 0 || (_entry$id = entry.id) === null || _entry$id === void 0 ? void 0 : _entry$id.toUpperCase()) !== id || !Array.isArray(entry.nextStates) || !entry.nextStates.every(function (s) {
+              return typeof s === "string";
+            })) throw Error("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant.");
+            rawStates.set(id, Object.fromEntries(entry.nextStates.map(function (s) {
+              return [technical(s), s];
+            })));
+            return entry.nextStates.map(technical);
+          });
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      },
+      write: function write(id, value, stamp) {
+        try {
+          function _temp5(_fetch) {
+            var kind = _known$get || _fetch.kind;
+            return Promise.resolve(request(item(id, kind), "PATCH", models[kind].patch(stamp, value))).then(function (response) {
+              return member(response, id).cestamp;
+            });
+          }
+          var _known$get = known.get(id);
+          return Promise.resolve(_known$get ? _temp5(_known$get) : Promise.resolve(fetch(id)).then(_temp5));
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      },
+      promote: function promote(id, nextState) {
+        try {
+          var _rawStates$get;
+          // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
+          var raw = ((_rawStates$get = rawStates.get(id)) === null || _rawStates$get === void 0 ? void 0 : _rawStates$get[nextState]) || nextState;
+          return Promise.resolve(request(lifecycle + "changeState", "POST", {
+            data: [{
+              id: id,
+              nextState: raw
+            }]
+          })).then(function () {});
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      }
+    };
   }
 
-  async function task(action) {
-    if (busy || confirming) return;
-    busy = true; notify(); render();
-    try { await action(); }
-    catch (e) { notify(message(e)); }
-    finally { busy = false; render(); }
+  // La demo è disponibile solo fuori da UWA e non chiama servizi remoti.
+  function demo() {
+    var examples = [["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"], ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"], ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"], ["product", "Albero di trasmissione", "C.1", "FROZEN", "RELEASED", "IN_WORK"], ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"], ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"]];
+    var data = new Map(examples.map(function (_ref3, i) {
+      var _ref4 = _toArray(_ref3),
+        kind = _ref4[0],
+        title = _ref4[1],
+        revision = _ref4[2],
+        state = _ref4[3],
+        next = _arrayLikeToArray(_ref4).slice(4);
+      var id = (i + 1).toString().padStart(32, "0");
+      return [id, {
+        id: id,
+        kind: kind,
+        title: title,
+        revision: revision,
+        state: state,
+        watermark: watermarkFor(state),
+        stamp: "1",
+        next: next
+      }];
+    }));
+    var ids = _toConsumableArray(data.keys());
+    return {
+      ids: ids,
+      kinds: ids.map(function (id) {
+        return data.get(id).kind;
+      }),
+      read: function read(id) {
+        try {
+          var _data$get = data.get(id),
+            next = _data$get.next,
+            item = _objectWithoutProperties(_data$get, _excluded);
+          return Promise.resolve(item);
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      },
+      nextStates: function nextStates(id) {
+        try {
+          return Promise.resolve(data.get(id).next);
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      },
+      write: function write(id, value, stamp) {
+        try {
+          var item = data.get(id);
+          // La policy della demo vieta la scrittura negli stati FROZEN e OBSOLETE.
+          if (["FROZEN", "OBSOLETE"].includes(item.state)) throw rejected("Scrittura negata in " + item.state + ".");
+          if (stamp !== item.stamp) throw rejected("Conflitto di modifica.");
+          item.watermark = value;
+          item.stamp = String(Number(stamp) + 1);
+          return Promise.resolve(item.stamp);
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      },
+      promote: function promote(id, target) {
+        try {
+          if (id === ids[2]) throw rejected("Cambio di stato rifiutato nella demo.");
+          var item = data.get(id);
+          item.state = target;
+          item.next = [];
+          item.stamp = String(Number(item.stamp) + 1);
+          return Promise.resolve();
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      }
+    };
   }
 
-  async function inspect(row) {
-    const previous = row.plan;
-    const wasSelected = row.selected;
-    Object.assign(row, { status: "BUSY", detail: "", observed: null, plan: null, selected: false });
-    render();
-    try {
-      const plan = await preview(api, row.id);
-      if (previous && plan.options.includes(previous.target)) plan.target = previous.target;
-      row.plan = plan;
-      row.status = plan.target ? "READY" : "BLOCKED";
-      row.detail = plan.target ? "" : plan.reason || "Nessuno stato di destinazione disponibile.";
-      row.selected = !!plan.target && (previous ? wasSelected : true);
-    } catch (e) {
-      row.status = "BLOCKED";
-      row.detail = message(e);
+  // Etichette italiane degli stati di maturità. Il valore tecnico resta nel tooltip e nei dati.
+  var stateLabels = {
+    PRIVATE: "Privato",
+    IN_WORK: "In corso",
+    FROZEN: "Congelato",
+    RELEASED: "Rilasciato",
+    OBSOLETE: "Obsoleto"
+  };
+  var stateLabel = function stateLabel(state) {
+    return stateLabels[state] || state;
+  };
+  var statuses = {
+    READY: ["Pronto", "info"],
+    BUSY: ["In corso…", "info"],
+    DRY_RUN: ["Dry Run riuscito", "info"],
+    COMPLETED: ["Completato", "good"],
+    STALE: ["Dati superati", "warn"],
+    BLOCKED: ["Bloccato", "error"],
+    FAILED: ["Cambio stato rifiutato", "error"],
+    ROLLED_BACK: ["Ripristinato", "warn"],
+    REVIEW: ["Da verificare", "error"],
+    ROLLBACK_FAILED: ["Ripristino fallito", "error"]
+  };
+  function mount(host, platform) {
+    var initialize = function initialize() {
+      try {
+        var _exit3 = false;
+        function _temp18(_result6) {
+          if (_exit3) return _result6;
+          services = [];
+          api = null;
+          tenant.replaceChildren(option("", "Piattaforma corrente"));
+          context.replaceChildren(option("", "Seleziona contesto"));
+          return Promise.resolve(discover(platform.compass)).then(function (_discover) {
+            services = currentPlatform(_discover, platform.uwa.getValue("x3dPlatformId"));
+            tenant.replaceChildren(option(services[0].platformId));
+            tenant.value = services[0].platformId;
+            return Promise.resolve(connect()).then(function () {});
+          });
+        }
+        var _temp17 = function () {
+          if (local) {
+            api = demo();
+            return Promise.resolve(load(api.ids.map(function (id, i) {
+              return {
+                id: id,
+                kind: api.kinds[i]
+              };
+            }))).then(function () {
+              _exit3 = true;
+            });
+          }
+        }();
+        return Promise.resolve(_temp17 && _temp17.then ? _temp17.then(_temp18) : _temp18(_temp17));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    var connect = function connect() {
+      try {
+        api = null;
+        context.replaceChildren(option("", "Seleziona contesto"));
+        dry.checked = savedDry();
+        var service = services.find(function (s) {
+          return s.platformId === tenant.value;
+        });
+        if (!service) return Promise.resolve();
+        return Promise.resolve(contexts(platform.waf, service)).then(function (list) {
+          var _iterator4 = _createForOfIteratorHelper(list),
+            _step4;
+          try {
+            for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+              var value = _step4.value;
+              context.append(option(value));
+            }
+          } catch (err) {
+            _iterator4.e(err);
+          } finally {
+            _iterator4.f();
+          }
+          if (list.length === 1) {
+            context.value = list[0];
+            api = cloud(platform.waf, service, context.value);
+          }
+        });
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    var load = function load(refs) {
+      try {
+        function _temp16() {
+          if (duplicates) notify("Oggetti già presenti ignorati · " + duplicates);
+        }
+        var duplicates = 0;
+        var _temp15 = _forOf(refs, function (ref) {
+          if (!ref.error && rows.some(function (r) {
+            return !r.error && r.id === ref.id;
+          })) {
+            duplicates++;
+            return;
+          }
+          var row = _objectSpread(_objectSpread({}, ref), {}, {
+            status: "BLOCKED",
+            detail: ref.error
+          });
+          rows.push(row);
+          var _temp14 = function () {
+            if (ref.error) record({
+              event: "DROP_REJECTED",
+              id: ref.id,
+              detail: ref.error
+            });else {
+              var _api$hint, _api;
+              (_api$hint = (_api = api).hint) === null || _api$hint === void 0 || _api$hint.call(_api, ref.id, ref.kind);
+              return Promise.resolve(inspect(row)).then(function () {});
+            }
+          }();
+          if (_temp14 && _temp14.then) return _temp14.then(function () {});
+        });
+        return Promise.resolve(_temp15 && _temp15.then ? _temp15.then(_temp16) : _temp16(_temp15));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    var inspect = function inspect(row) {
+      try {
+        function _temp13() {
+          var _row$plan, _row$plan2;
+          record({
+            id: row.id,
+            event: "PREVIEW",
+            status: row.status,
+            detail: row.detail,
+            state: (_row$plan = row.plan) === null || _row$plan === void 0 ? void 0 : _row$plan.state,
+            options: (_row$plan2 = row.plan) === null || _row$plan2 === void 0 ? void 0 : _row$plan2.options
+          });
+        }
+        var previous = row.plan;
+        var wasSelected = row.selected;
+        Object.assign(row, {
+          status: "BUSY",
+          detail: "",
+          observed: null,
+          plan: null,
+          selected: false
+        });
+        render();
+        var _temp12 = _catch(function () {
+          return Promise.resolve(preview(api, row.id)).then(function (plan) {
+            if (previous && plan.options.includes(previous.target)) plan.target = previous.target;
+            row.plan = plan;
+            row.status = plan.target ? "READY" : "BLOCKED";
+            row.detail = plan.target ? "" : plan.reason || "Nessuno stato di destinazione disponibile.";
+            row.selected = !!plan.target && (previous ? wasSelected : true);
+          });
+        }, function (e) {
+          row.status = "BLOCKED";
+          row.detail = message(e);
+        });
+        return Promise.resolve(_temp12 && _temp12.then ? _temp12.then(_temp13) : _temp13(_temp12));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    var task = function task(action) {
+      try {
+        if (busy || confirming) return Promise.resolve();
+        busy = true;
+        notify();
+        render();
+        var _temp11 = _finallyRethrows(function () {
+          return _catch(function () {
+            return Promise.resolve(action()).then(function () {});
+          }, function (e) {
+            notify(message(e));
+          });
+        }, function (_wasThrown, _result5) {
+          busy = false;
+          render();
+          if (_wasThrown) throw _result5;
+          return _result5;
+        });
+        return Promise.resolve(_temp11 && _temp11.then ? _temp11.then(function () {}) : void 0);
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    };
+    if (host.querySelector(".mw")) return;
+    var local = !platform;
+    // Glifo UIKIT quando il font della piattaforma è caricato; altrimenti SVG da ds/Design System/3dxicons.svg.
+    var icons = {
+      product: ["component", "M12 3.5 19.5 7.7v8.6L12 20.5 4.5 16.3V7.7L12 3.5Z M12 3.5v8.6m0 0L4.5 7.7m7.5 4.4 7.5-4.4M12 12.1v8.4"],
+      drop: ["download", "M12 2v13 M7 10l5 5 5-5 M3 14v6h18v-6"],
+      "export": ["export", "M12 15V4M12 4 8.5 7.5M12 4l3.5 3.5 M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"],
+      refresh: ["reload", "M5 12a7 7 0 0 1 12-4.9L19 9 M19 5v4h-4 M19 12a7 7 0 0 1-12 4.9L5 15 M5 19v-4h4"],
+      promote: ["up", "M5 20V4 M9 10l6-6 6 6 M15 4v16"]
+    };
+    var icon = function icon(name) {
+      var size = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 16;
+      return '<span class="ico fonticon fonticon-' + icons[name][0] + '" aria-hidden="true" style="font-size:' + size + 'px"><svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><path d="' + icons[name][1] + '"/></svg></span>';
+    };
+    // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
+    var fonticons = new Map();
+    function resolveIcons(root) {
+      var _iterator = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon")),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var node = _step.value;
+          var name = _toConsumableArray(node.classList).find(function (c) {
+            return c.startsWith("fonticon-");
+          });
+          if (!fonticons.has(name)) {
+            var content = getComputedStyle(node, "::before").content;
+            fonticons.set(name, !!content && !["none", "normal", '""'].includes(content));
+          }
+          node.classList.toggle("svg", !fonticons.get(name));
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
     }
-    record({ id: row.id, event: "PREVIEW", status: row.status, detail: row.detail,
-      state: row.plan?.state, options: row.plan?.options });
-  }
-  async function load(refs) {
-    let duplicates = 0;
-    for (const ref of refs) {
-      if (!ref.error && rows.some(r => !r.error && r.id === ref.id)) { duplicates++; continue; }
-      const row = { ...ref, status: "BLOCKED", detail: ref.error };
-      rows.push(row);
-      if (ref.error) record({ event: "DROP_REJECTED", id: ref.id, detail: ref.error });
-      else { api.hint?.(ref.id, ref.kind); await inspect(row); }
+    var app = document.createElement("section");
+    app.className = local ? "mw local" : "mw";
+    // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
+    app.innerHTML = "\n    <header>".concat(icon("product", 20), "<h1>Maturity Watermark</h1>\n      <span class=\"demo\" hidden=\"hidden\">DEMO LOCALE</span>\n      <button class=\"right icon export\" title=\"Esporta log\" aria-label=\"Esporta log\">").concat(icon("export"), "</button>\n    </header>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>Log JSON</strong> \xB7 Se il download \xE8 bloccato, seleziona e copia il testo.\n      <textarea readonly=\"readonly\" aria-label=\"Log JSON\"></textarea>\n      <button class=\"selectLog\">Seleziona tutto</button> <button class=\"closeLog\">Chiudi</button>\n    </div>\n    <div class=\"setup\">\n      <label><span>Piattaforma</span><select class=\"tenant\"></select></label>\n      <label><span>Security Context \xB7 Owner</span><select class=\"context\"></select></label>\n    </div>\n    <div class=\"drop\">").concat(icon("drop", 30), "<div><strong>Trascina qui Physical Product o Drawing</strong>\n      <div class=\"hint\">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>\n    </div>\n    <div class=\"bar\">\n      <button class=\"icon refresh\" title=\"Aggiorna\" aria-label=\"Aggiorna\">").concat(icon("refresh"), "</button>\n      <button class=\"clear\">Svuota</button>\n      <span class=\"count\"></span>\n      <label class=\"right\"><input class=\"dry\" type=\"checkbox\" checked=\"checked\" />Dry Run</label>\n      <button class=\"primary run\"></button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">Annulla</button><button class=\"primary accept\">Conferma cambio di stato</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"scroll\"><table aria-label=\"Oggetti e MaturityWatermark\">\n      <thead><tr><th><input class=\"all\" type=\"checkbox\" aria-label=\"Seleziona tutti gli oggetti disponibili\" /></th>\n        <th>Oggetto \xB7 Revisione</th><th>Stato attuale</th><th>Destinazione</th>\n        <th>Valore originale</th><th>Nuovo valore</th><th>Esito</th>\n      </tr></thead><tbody></tbody></table>\n      <div class=\"empty\">Nessun oggetto caricato</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
+    host.appendChild(app);
+    resolveIcons(app);
+    var find = function find(selector) {
+      return app.querySelector(selector);
+    };
+    var tenant = find(".tenant"),
+      context = find(".context"),
+      dry = find(".dry"),
+      run = find(".run");
+    var all = find(".all"),
+      _drop = find(".drop"),
+      refresh = find(".refresh"),
+      clear = find(".clear");
+    var confirm = find(".confirm"),
+      alert = find(".alert"),
+      tbody = find("tbody");
+    var rows = [],
+      events = [];
+    var services = [],
+      api,
+      busy = false,
+      confirming = false;
+    // Scelta del Dry Run conservata tra le sessioni: preferenza del widget via setValue (senza dichiarazione XML,
+    // che 3DDashboard non accetta in questo widget), localStorage nella demo.
+    function savedDry() {
+      try {
+        var value = local ? window.localStorage.getItem("approval.dryRun") : platform.uwa.getValue("dryRun");
+        return String(value) !== "false";
+      } catch (e) {
+        return true;
+      }
     }
-    if (duplicates) notify("Oggetti già presenti ignorati · " + duplicates);
-  }
-  async function connect() {
-    api = null;
-    context.replaceChildren(option("", "Seleziona contesto"));
+    function saveDry(value) {
+      try {
+        if (local) window.localStorage.setItem("approval.dryRun", String(value));else platform.uwa.setValue("dryRun", String(value));
+      } catch (e) {/* preferenza non salvabile: resta la scelta corrente */}
+    }
     dry.checked = savedDry();
-    const service = services.find(s => s.platformId === tenant.value);
-    if (!service) return;
-    const list = await contexts(platform.waf, service);
-    for (const value of list) context.append(option(value));
-    if (list.length === 1) {
-      context.value = list[0];
-      api = cloud(platform.waf, service, context.value);
+    function notify() {
+      var text = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : "";
+      alert.textContent = text;
+      alert.hidden = !text;
     }
-  }
-  async function initialize() {
+    function record(data) {
+      find(".log").hidden = true;
+      events.push(_objectSpread({
+        time: new Date().toISOString(),
+        tenant: tenant.value,
+        context: context.value
+      }, data));
+      find(".export").disabled = false;
+    }
+    function element(tag, text) {
+      var css = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : "";
+      var child = document.createElement(tag);
+      child.textContent = text;
+      child.className = css;
+      return child;
+    }
+    function option(value) {
+      var text = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : value;
+      var node = element("option", text);
+      node.value = value;
+      return node;
+    }
+    function valueCell(value) {
+      return element("td", value === "" ? "«vuoto»" : value !== null && value !== void 0 ? value : "—", value === "" ? "hint" : "value");
+    }
+    var eligible = function eligible(r) {
+      var _r$plan;
+      return !!((_r$plan = r.plan) !== null && _r$plan !== void 0 && _r$plan.target) && ["READY", "DRY_RUN"].includes(r.status);
+    };
+    var selected = function selected() {
+      return rows.filter(function (r) {
+        return eligible(r) && r.selected;
+      });
+    };
+    var needsReview = function needsReview(r) {
+      return ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
+    };
+    function render() {
+      var locked = busy || confirming,
+        count = selected().length;
+      var available = rows.filter(eligible).length;
+      var totals = new Map();
+      tenant.disabled = true; // sempre la piattaforma corrente del dashboard
+      context.disabled = locked || !!rows.length || !tenant.value || context.options.length < 2;
+      all.disabled = locked || !available;
+      all.checked = count > 0 && count === available;
+      all.indeterminate = count > 0 && count < available;
+      clear.disabled = locked || !rows.length;
+      refresh.disabled = locked;
+      dry.disabled = locked;
+      run.disabled = locked || !count;
+      run.innerHTML = icon("promote") + (dry.checked ? "Esegui Dry Run" : local ? "Simula cambio di stato" : "Cambia stato");
+      resolveIcons(run);
+      find(".export").disabled = !events.length;
+      find(".empty").hidden = !!rows.length;
+      find(".count").textContent = count + " selezionati su " + rows.length;
+      confirm.hidden = !confirming;
+      find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value + " come Owner (" + context.value + ")?";
+      find("footer .hint").textContent = dry.checked ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta";
+      tbody.replaceChildren();
+      var _iterator2 = _createForOfIteratorHelper(rows),
+        _step2;
+      try {
+        var _loop = function _loop() {
+          var _kinds, _r$observed;
+          var r = _step2.value;
+          var p = r.plan,
+            tr = document.createElement("tr"),
+            active = eligible(r);
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = active && r.selected;
+          cb.disabled = locked || !active;
+          cb.setAttribute("aria-label", "Seleziona " + r.id);
+          cb.onchange = function () {
+            r.selected = cb.checked;
+            render();
+          };
+          if (cb.checked) tr.className = "selected";
+          var selection = tr.insertCell();
+          selection.append(cb);
+          var product = tr.insertCell();
+          var pid = element("small", r.id, "pid");
+          pid.title = r.id;
+          var kind = (_kinds = kinds[(p === null || p === void 0 ? void 0 : p.kind) || r.kind]) === null || _kinds === void 0 ? void 0 : _kinds.label;
+          product.append(element("strong", (p === null || p === void 0 ? void 0 : p.title) || r.title), document.createTextNode(p ? " · " + p.revision : ""), pid);
+          if (kind) product.append(element("small", kind, "hint"));
+          var state = ((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || (p === null || p === void 0 ? void 0 : p.state),
+            badge = state && element("span", stateLabel(state), "badge " + state);
+          if (badge) badge.title = state;
+          tr.insertCell().append(badge || "—");
+          var target = tr.insertCell();
+          if (p !== null && p !== void 0 && p.target) {
+            var select = document.createElement("select");
+            select.setAttribute("aria-label", "Destinazione " + r.id);
+            for (var _i = 0, _arr = [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]; _i < _arr.length; _i++) {
+              var _arr$_i = _slicedToArray(_arr[_i], 2),
+                move = _arr$_i[0],
+                _label = _arr$_i[1];
+              var group = document.createElement("optgroup");
+              group.label = _label;
+              var _iterator3 = _createForOfIteratorHelper(p.options),
+                _step3;
+              try {
+                for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+                  var s = _step3.value;
+                  if (direction(p.state, s) === move) group.append(option(s, stateLabel(s)));
+                }
+              } catch (err) {
+                _iterator3.e(err);
+              } finally {
+                _iterator3.f();
+              }
+              if (group.children.length) select.append(group);
+            }
+            select.value = p.target;
+            select.disabled = locked || !active;
+            select.onchange = function () {
+              p.target = select.value;
+              r.status = "READY";
+              r.detail = "";
+              render();
+            };
+            target.append(select);
+          } else target.textContent = "—";
+          tr.append(valueCell(p === null || p === void 0 ? void 0 : p.watermark), valueCell(p !== null && p !== void 0 && p.target ? watermarkFor(p.target) : undefined));
+          var _statuses$r$status = _slicedToArray(statuses[r.status], 2),
+            label = _statuses$r$status[0],
+            css = _statuses$r$status[1],
+            outcome = tr.insertCell();
+          outcome.append(element("strong", label, css));
+          if (r.detail) outcome.append(element("small", r.detail));
+          if (needsReview(r) && r.observed) outcome.append(element("small", "Ultima lettura · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || "«vuoto»")));
+          tbody.append(tr);
+          totals.set(label, 1 + (totals.get(label) || 0));
+        };
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          _loop();
+        }
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
+      }
+      find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." : _toConsumableArray(totals).map(function (_ref5) {
+        var _ref6 = _slicedToArray(_ref5, 2),
+          label = _ref6[0],
+          n = _ref6[1];
+        return label + " " + n;
+      }).join(" · ") || (api ? "Pronto per il caricamento" : "Seleziona il Security Context");
+    }
+    context.onchange = function () {
+      return task(function () {
+        dry.checked = savedDry();
+        api = context.value ? cloud(platform.waf, services.find(function (s) {
+          return s.platformId === tenant.value;
+        }), context.value) : null;
+      });
+    };
+    function reload() {
+      return task(function () {
+        try {
+          function _temp0() {
+            if (rows.some(needsReview)) notify("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle.");
+          }
+          if (!rows.length) return initialize();
+          dry.checked = savedDry();
+          var _temp9 = _forOf(rows, function (row) {
+            var _temp8 = function () {
+              if (!row.error && !needsReview(row)) return Promise.resolve(inspect(row)).then(function () {});
+            }();
+            if (_temp8 && _temp8.then) return _temp8.then(function () {});
+          });
+          return Promise.resolve(_temp9 && _temp9.then ? _temp9.then(_temp0) : _temp0(_temp9));
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      });
+    }
+    refresh.onclick = reload;
+    clear.onclick = function () {
+      if (rows.some(needsReview) && !window.confirm("Ci sono esiti da verificare. Svuotare la tabella conservando il log?")) return;
+      rows.length = 0;
+      dry.checked = savedDry();
+      notify();
+      render();
+    };
+    all.onchange = function () {
+      for (var _i2 = 0, _rows = rows; _i2 < _rows.length; _i2++) {
+        var row = _rows[_i2];
+        row.selected = eligible(row) && all.checked;
+      }
+      render();
+    };
+    dry.onchange = function () {
+      saveDry(dry.checked);
+      render();
+    };
+    function perform() {
+      confirming = false;
+      var batch = selected(),
+        simulation = dry.checked;
+      return task(function () {
+        try {
+          function _temp10() {
+            dry.checked = savedDry();
+            if (rows.some(needsReview)) notify("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.");
+          }
+          var _temp1 = _forOf(batch, function (row) {
+            row.status = "BUSY";
+            row.detail = "";
+            render();
+            return Promise.resolve(execute(api, row.plan, simulation, record)).then(function (_execute) {
+              Object.assign(row, _execute);
+              if (row.status !== "DRY_RUN") row.selected = false;
+            });
+          });
+          return Promise.resolve(_temp1 && _temp1.then ? _temp1.then(_temp10) : _temp10(_temp1));
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      });
+    }
+    run.onclick = function () {
+      if (dry.checked || local) return perform();
+      confirming = true;
+      render();
+      find(".cancel").focus();
+    };
+    find(".cancel").onclick = function () {
+      confirming = false;
+      render();
+    };
+    find(".accept").onclick = function () {
+      if (confirming) perform();
+    };
+    find(".selectLog").onclick = function () {
+      return find(".log textarea").select();
+    };
+    find(".closeLog").onclick = function () {
+      find(".log").hidden = true;
+      find(".log textarea").value = "";
+    };
+    find(".export").onclick = function () {
+      var data = JSON.stringify({
+        mode: local ? "demo" : "cloud",
+        events: events
+      }, null, 2);
+      find(".log textarea").value = data;
+      find(".log").hidden = false;
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([data], {
+        type: "application/json"
+      }));
+      link.download = "approval-" + Date.now() + ".json";
+      app.append(link);
+      link.click();
+      link.remove();
+      setTimeout(function () {
+        return URL.revokeObjectURL(link.href);
+      }, 60000);
+    };
     if (local) {
-      api = demo();
-      await load(api.ids.map((id, i) => ({ id, kind: api.kinds[i] })));
-      return;
+      find(".setup").hidden = true;
+      find(".demo").hidden = false;
+      _drop.querySelector("strong").textContent = "Anteprima con cinque Physical Product e un Drawing di esempio";
+      _drop.querySelector(".hint").textContent = "Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.";
+      refresh.title = "Riavvia demo";
+      refresh.setAttribute("aria-label", "Riavvia demo");
+      refresh.onclick = function () {
+        return task(function () {
+          try {
+            rows.length = 0;
+            dry.checked = savedDry();
+            return Promise.resolve(initialize()).then(function () {});
+          } catch (e) {
+            return Promise.reject(e);
+          }
+        });
+      };
+    } else {
+      platform.dnd.droppable(_drop, {
+        enter: function enter() {
+          _drop.classList.add("over");
+        },
+        leave: function leave() {
+          _drop.classList.remove("over");
+        },
+        drop: function drop(raw) {
+          _drop.classList.remove("over");
+          if (busy || confirming) return notify("Completa l’operazione corrente, poi ripeti il trascinamento.");
+          if (!api) return notify("Seleziona il Security Context prima di trascinare gli oggetti.");
+          task(function () {
+            return load(parseDrop(raw, tenant.value));
+          });
+        }
+      });
+      platform.uwa.addEvent("onRefresh", reload);
     }
-    services = [];
-    api = null;
-    tenant.replaceChildren(option("", "Piattaforma corrente"));
-    context.replaceChildren(option("", "Seleziona contesto"));
-    services = currentPlatform(await discover(platform.compass), platform.uwa.getValue("x3dPlatformId"));
-    tenant.replaceChildren(option(services[0].platformId));
-    tenant.value = services[0].platformId;
-    await connect();
-  }
-  context.onchange = () => task(() => {
-    dry.checked = savedDry();
-    api = context.value ? cloud(platform.waf, services.find(s => s.platformId === tenant.value), context.value) : null;
-  });
-  function reload() {
-    return task(async () => {
-      if (!rows.length) return initialize();
-      dry.checked = savedDry();
-      for (const row of rows) if (!row.error && !needsReview(row)) await inspect(row);
-      if (rows.some(needsReview)) notify("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle.");
-    });
-  }
-  refresh.onclick = reload;
-  clear.onclick = () => {
-    if (rows.some(needsReview) && !window.confirm("Ci sono esiti da verificare. Svuotare la tabella conservando il log?")) return;
-    rows.length = 0; dry.checked = savedDry(); notify(); render();
-  };
-  all.onchange = () => { for (const row of rows) row.selected = eligible(row) && all.checked; render(); };
-  dry.onchange = () => { saveDry(dry.checked); render(); };
-  function perform() {
-    confirming = false;
-    const batch = selected(), simulation = dry.checked;
-    return task(async () => {
-      for (const row of batch) {
-        row.status = "BUSY"; row.detail = ""; render();
-        Object.assign(row, await execute(api, row.plan, simulation, record));
-        if (row.status !== "DRY_RUN") row.selected = false;
-      }
-      dry.checked = savedDry();
-      if (rows.some(needsReview)) notify("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.");
-    });
-  }
-  run.onclick = () => {
-    if (dry.checked || local) return perform();
-    confirming = true; render(); find(".cancel").focus();
-  };
-  find(".cancel").onclick = () => { confirming = false; render(); };
-  find(".accept").onclick = () => { if (confirming) perform(); };
-  find(".selectLog").onclick = () => find(".log textarea").select();
-  find(".closeLog").onclick = () => {
-    find(".log").hidden = true;
-    find(".log textarea").value = "";
-  };
-  find(".export").onclick = () => {
-    const data = JSON.stringify({ mode: local ? "demo" : "cloud", events }, null, 2);
-    find(".log textarea").value = data;
-    find(".log").hidden = false;
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    link.download = "approval-" + Date.now() + ".json";
-    app.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-  };
-  if (local) {
-    find(".setup").hidden = true; find(".demo").hidden = false;
-    drop.querySelector("strong").textContent = "Anteprima con cinque Physical Product e un Drawing di esempio";
-    drop.querySelector(".hint").textContent = "Simula promote e demote, un rifiuto con ripristino e un Drawing in OBSOLETE. Nessun accesso a 3DSpace.";
-    refresh.title = "Riavvia demo";
-    refresh.setAttribute("aria-label", "Riavvia demo");
-    refresh.onclick = () => task(async () => { rows.length = 0; dry.checked = savedDry(); await initialize(); });
-  } else {
-    platform.dnd.droppable(drop, {
-      enter() { drop.classList.add("over"); },
-      leave() { drop.classList.remove("over"); },
-      drop(raw) {
-        drop.classList.remove("over");
-        if (busy || confirming) return notify("Completa l’operazione corrente, poi ripeti il trascinamento.");
-        if (!api) return notify("Seleziona il Security Context prima di trascinare gli oggetti.");
-        task(() => load(parseDrop(raw, tenant.value)));
+    window.addEventListener("beforeunload", function (event) {
+      if (busy && !dry.checked && !local) {
+        event.preventDefault();
+        event.returnValue = "";
       }
     });
-    platform.uwa.addEvent("onRefresh", reload);
+    task(initialize);
   }
-  window.addEventListener("beforeunload", event => {
-    if (busy && !dry.checked && !local) { event.preventDefault(); event.returnValue = ""; }
-  });
-  task(initialize);
-}
-
-function start(uwa) {
-  function fail() {
-    uwa.body.textContent = "Moduli 3DEXPERIENCE non disponibili. Verifica la configurazione come Additional App attendibile.";
+  function start(uwa) {
+    function fail() {
+      uwa.body.textContent = "Moduli 3DEXPERIENCE non disponibili. Verifica la configurazione come Additional App attendibile.";
+    }
+    try {
+      require(["DS/WAFData/WAFData", "DS/DataDragAndDrop/DataDragAndDrop", "DS/i3DXCompassServices/i3DXCompassServices"], function (waf, dnd, compass) {
+        mount(uwa.body, {
+          uwa: uwa,
+          waf: waf,
+          dnd: dnd,
+          compass: compass
+        });
+      }, fail);
+    } catch (e) {
+      fail();
+    }
   }
-  try {
-    require(["DS/WAFData/WAFData", "DS/DataDragAndDrop/DataDragAndDrop", "DS/i3DXCompassServices/i3DXCompassServices"],
-      function (waf, dnd, compass) { mount(uwa.body, { uwa, waf, dnd, compass }); }, fail);
-  } catch (e) { fail(); }
-}
-if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "function") {
-  widget.addEvent("onLoad", function () { start(widget); });
-} else if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", function () { mount(document.body, null); });
-} else if (typeof module !== "undefined") {
-  module.exports = { execute, preview, demo, parseDrop, contexts, cloud, discover, currentPlatform, watermarkFor, direction };
-}
-}());
+  if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "function") {
+    widget.addEvent("onLoad", function () {
+      start(widget);
+    });
+  } else if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", function () {
+      mount(document.body, null);
+    });
+  } else if (typeof module !== "undefined") {
+    module.exports = {
+      execute: execute,
+      preview: preview,
+      demo: demo,
+      parseDrop: parseDrop,
+      contexts: contexts,
+      cloud: cloud,
+      discover: discover,
+      currentPlatform: currentPlatform,
+      watermarkFor: watermarkFor,
+      direction: direction
+    };
+  }
+})();
 //]]>
 </script>
 </head>
