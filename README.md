@@ -43,6 +43,8 @@ L’[esempio Dassault Systèmes per changeState](https://3dswym.3dexperience.3ds
 
 **Verifica necessaria su R2027x** tramite la [guida sviluppatori DS](https://www.3ds.com/support/documentation/developer-guides). Il lettore di getNextStates richiede una sola voce in `data`, con `id` corrispondente e `nextStates` come array di stringhe. È una condizione di compatibilità da confermare sul tenant. In caso di difformità resta visibile la lettura Engineering e il Promote è bloccato. Verificare anche la restituzione della stringa vuota dopo il PATCH e i payload di drop dei tre widget sorgente.
 
+**Attributo `MaturityWatermark` non univoco.** L’attributo deve essere definito senza vincolo di unicità. Più oggetti avranno lo stesso watermark, per esempio `FROZEN`. Con il vincolo attivo il PATCH viene rifiutato con HTTP 400 e messaggio `Unique constraint violated`. Il widget mostra ora il messaggio restituito dal server.
+
 ## Test
 
 Eseguire `node --test approval.test.cjs` con Node.js 20 o successivo. I test usano lo script incorporato e servizi simulati senza dipendenze esterne.
