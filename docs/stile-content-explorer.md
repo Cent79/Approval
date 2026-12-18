@@ -1,0 +1,58 @@
+# Stile: copia rigorosa di ENOVIA Content Explorer
+
+Il proprietario vuole che il widget sia **identico a Content Explorer (CE)**: stessi colori, misure, nomi delle colonne, etichette degli stati e icone. Non inventare nulla. Se un dettaglio non è presente in CE, non aggiungerlo; nel dubbio misura CE oppure chiedi uno screenshot. I valori sotto sono stati misurati sugli stili calcolati di CE (WebUX DataGridView) sul tenant di staging.
+
+## Griglia
+
+| Elemento | Valore |
+| --- | --- |
+| Font | Arial 12px, testo `#3d3d3d` |
+| Intestazione | 38px totali (37px + bordo inferiore 1px `#b4b6ba`), sfondo `#f1f1f1`, separatori verticali `#b4b6ba`, testo allineato a sinistra, rientro 7px, peso normale |
+| Righe | 39px (38px + bordo inferiore 1px `#e2e4e3`), testo 12px/36px centrato in altezza, rientro 7px, nessun separatore verticale |
+| Righe alterne | bianco / `#f4f5f6` |
+| Riga selezionata | `#d1d4d4` |
+| Hover | `#e2e4e3` (valore presunto, non misurato) |
+| Revisione | testo blu link `#368ec4` |
+| Area di rilascio | tutta la griglia: bordo blu, contenuto sbiadito, "+ Aggiungi" al centro |
+
+## Colonne (nomi, ordine e larghezze come in CE)
+
+Selezione · Title (Titolo) 155 · Revision (Revisione) 73 · Is Latest Revision (È l’ultima revisione) 100 · Lock (Blocco) 58 · Maturity State (Stato di maturità) 100 · Modification Date (Data di modifica) 100 · Collaborative Space (Spazio collaborativo) 105. Seguono le colonne del widget: Ruolo per l’operazione 150, Destinazione, Watermark, Esito.
+
+- Le colonne si possono ridimensionare (la maniglia è sul bordo destro dell’intestazione, `right:0`) e ordinare con un clic.
+- Niente colonna miniatura: CE usa URL firmati temporanei del servizio DOS, senza un’API pubblica.
+- La colonna Titolo mostra l’icona del tipo da `type_icon_url` dell’indice 6W. In alternativa usa `{space}/snresources/images/icons/small/I_VPMNavProduct.png`, `I_3DPart.png` o `I_VPMNavDrawing.png`.
+
+## Badge di maturità
+
+Altezza 20px, rientro `1px 3px`, raggio 4px, 12px peso normale, testo bianco.
+
+| Stato | Etichetta en / it | Colore |
+| --- | --- | --- |
+| PRIVATE | Draft / Bozza | `#9b2c98` |
+| IN_WORK | In Work / In lavorazione | `#007da3` |
+| FROZEN | Frozen / Congelato | `#757575` |
+| RELEASED | Released / Rilasciato | `#018308` |
+| OBSOLETE | Obsolete / Obsoleto | sfondo bianco, testo nero |
+
+## Is Latest Revision e Lock
+
+- Glifi WebUX (font DSFontIcon) da `{space}/webapps/Core/wux-3ds-fonticons.css`: `wux-ui-3ds-check` (spunta) e `wux-ui-3ds-key` (oggetto bloccato) in verde `#57b847`, `wux-ui-3ds-lock-open` (libero) in grigio `#b4b6ba`, in un riquadro da 22px.
+- Il tooltip di Lock mostra chi ha bloccato l’oggetto.
+- Se il font non si carica, compaiono gli SVG di riserva (tratto marcato, PR 13).
+
+## Barra comandi (in alto a destra, icone 22px di CE)
+
+| Comando | Icona |
+| --- | --- |
+| Cambia stato | `{space}/webapps/IPClassifyUXUtil/assets/icons/22/I_Lifecycle22.png` |
+| Esporta log | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Export_22.png` |
+| Svuota | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_DeleteRecoverable_22.png` |
+| Trova (evidenzia, Invio per la successiva) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Find_22.png` |
+| Cerca (filtra le righe) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Search_22.png` |
+| Filtro assiemi / parti / tavole | `{space}/webapps/ContentExplorer/assets/icons/22/I_ProductFilter_22.png`, `I_PartFilter_22.png`, `I_DrawingFilter_22.png` |
+
+- Dry Run è un interruttore a forma di occhio: premuto significa nessuna scrittura.
+- Aggiorna non è nella barra ma nel menu del widget (`onRefresh`), come per i widget cloud.
+- Il numero di oggetti selezionati compare nel titolo del widget.
+- Gli strumenti hanno hover `#e2e4e3` senza bordo.

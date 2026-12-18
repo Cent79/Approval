@@ -4,7 +4,9 @@
   "description": "Widget UWA Maturity Watermark per 3DDashboard",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node --test approval.test.cjs"
+    "test": "node --test approval.test.cjs",
+    "rhino": "sh scripts/rhino-check.sh",
+    "docs:check": "node scripts/check-docs.cjs"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",

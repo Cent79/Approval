@@ -1,0 +1,31 @@
+name: Verifica widget e documentazione
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: index.html è generato da src/index.src.html
+        run: |
+          npm run build
+          git diff --exit-code -- index.html || (echo "index.html non corrisponde a src/index.src.html: eseguire npm run build e fare commit." && exit 1)
+      - run: npm test
+      - run: npm run rhino
+      - name: Documentazione aggiornata
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/check-docs.cjs origin/${{ github.base_ref }}
