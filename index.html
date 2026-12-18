@@ -104,7 +104,12 @@ body { margin:0 }
 
 // Operazioni indipendenti per Physical Product. Le mutazioni non vengono ritentate.
 const states = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
-const technical = value => String(value || "").trim().toUpperCase().replace(/\s+/g, "_");
+// Accetta "IN_WORK", "In Work" e "dslc:MaturityStateInWork".
+const technical = value => {
+  const text = String(value || "").trim();
+  const dslc = text.match(/^dslc:MaturityState(\w+)$/i);
+  return (dslc ? dslc[1].replace(/([a-z])([A-Z])/g, "$1_$2") : text).toUpperCase().replace(/\s+/g, "_");
+};
 const watermarkFor = target => target === "RELEASED" ? "" : target;
 const validId = id => typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
 const same = (a, b) => a.stamp === b.stamp && a.state === b.state && a.watermark === b.watermark;
@@ -227,6 +232,18 @@ function discover(compass) {
   });
 }
 
+// Estrae il messaggio del server dalla risposta di errore, senza token o dati di sessione.
+function serverReason(response) {
+  let body = response;
+  if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = { message: body }; } }
+  const text = typeof body?.message === "string" ? body.message
+    : typeof body?.error === "string" ? body.error : "";
+  if (!text) return "";
+  if (/unique constraint/i.test(text))
+    return "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.";
+  return "Server: " + text.replace(/\s+/g, " ").slice(0, 300);
+}
+
 function transport(waf, service, context) {
   const base = new URL(service.url);
   if (base.protocol !== "https:" || !base.hostname.endsWith(".3dexperience.3ds.com") ||
@@ -237,7 +254,8 @@ function transport(waf, service, context) {
   async function request(path, method = "GET", body) {
     const url = new URL(root + path);
     url.searchParams.set("tenant", service.platformId);
-    const headers = {};
+    // Gli stati sono valori NLS: forzare l'inglese evita stati tradotti dal browser.
+    const headers = { "Accept-Language": "en" };
     if (context) headers.SecurityContext = encodeURIComponent(context);
     if (method !== "GET") {
       if (!csrf) {
@@ -255,10 +273,11 @@ function transport(waf, service, context) {
         method, headers, data: JSON.stringify(body), type: "json", cache: -1, timeout: 30000,
         onTimeout: timeout,
         onPassportError() { csrf = null; reject(Error("Sessione 3DPassport non valida.")); },
-        onFailure(error) {
+        onFailure(error, response) {
           const code = Number(error?.status || error?.httpStatus);
           if (code === 401 || code === 403) csrf = null;
-          const detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + ".";
+          const reason = serverReason(response);
+          const detail = label + " — " + (code ? "HTTP " + code : "nessuna risposta") + "." + (reason ? " " + reason : "");
           reject([400, 401, 403, 404, 405, 409, 412, 422].includes(code) ? rejected(detail) : Error(detail));
         },
         onComplete(response) {
@@ -290,6 +309,7 @@ function cloud(waf, service, context) {
   const request = transport(waf, service, context);
   const lifecycle = "v1/modeler/dslc/maturity/";
   const attribute = "MaturityWatermark"; // Nome DB fornito per il tenant
+  const rawStates = new Map(); // id -> { IN_WORK: valore restituito da getNextStates }
   function item(id) {
     if (!validId(id)) throw Error("Physical ID non valido.");
     return "v1/modeler/dseng/dseng:EngItem/" + id;
@@ -312,11 +332,14 @@ function cloud(waf, service, context) {
       return { id, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp };
     },
     async nextStates(id) {
-      const { data } = await request(lifecycle + "getNextStates", "POST", { data: [{ id }] });
+      // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
+      const response = await request(lifecycle + "getNextStates", "POST", { data: [{ id }] });
+      const data = Array.isArray(response.results) ? response.results : response.data;
       const entry = data?.[0];
       if (!Array.isArray(data) || data.length !== 1 || entry?.id?.toUpperCase() !== id ||
           !Array.isArray(entry.nextStates) || !entry.nextStates.every(s => typeof s === "string"))
-        throw Error("Risposta getNextStates non riconosciuta. Verifica data[].id e nextStates sul tenant.");
+        throw Error("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant.");
+      rawStates.set(id, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
       return entry.nextStates.map(technical);
     },
     async write(id, value, stamp) {
@@ -326,7 +349,9 @@ function cloud(waf, service, context) {
       return member(response, id).cestamp;
     },
     async promote(id, nextState) {
-      await request(lifecycle + "changeState", "POST", { data: [{ id, nextState }] });
+      // Invia lo stato nella forma restituita dal servizio (es. dslc:MaturityStateReleased).
+      const raw = rawStates.get(id)?.[nextState] || nextState;
+      await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] });
     }
   };
 }
