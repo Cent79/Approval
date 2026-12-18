@@ -152,6 +152,9 @@ const english = {
   "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
   "Stato e watermark verificati.": "State and watermark verified.",
   "Storico rilascio scritto.": "Release history written.",
+  "Oggetto bloccato da {0}.": "Object locked by {0}.",
+  "Risposta priva dell’oggetto richiesto.": "Response without the requested object.",
+  "Risposta bulkupdate non riconosciuta.": "Unrecognized bulkupdate response.",
   "Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.": "Release history: Revision01 = {0}, Approver01 = {1}{2}.",
   "valori precedenti scalati": "previous values shifted",
   "Utente corrente non disponibile per Approver01.": "Current user not available for Approver01.",
@@ -352,6 +355,8 @@ async function preview(api, id) {
       if (info) {
         item.latest = info.latest;
         if (info.reserved !== undefined) item.reservedBy = info.reserved ? info.reservedBy || item.reservedBy || "—" : "";
+        // Bloccato da un altro utente: la scrittura fallirebbe e, in un batch, farebbe rifiutare tutto il gruppo.
+        item.lockedBy = info.reserved && info.reservedBy && api.user && info.reservedBy !== api.user ? info.reservedBy : "";
         item.part = info.part;
         item.typeIcon = info.typeIcon;
       }
@@ -402,6 +407,7 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
   }
   const stampOf = value => value && typeof value === "object" ? value.stamp : value;
   if (plan.access?.error) return result("BLOCKED", plan.access.error);
+  if (plan.lockedBy) return result("BLOCKED", t("Oggetto bloccato da {0}.", plan.lockedBy));
   try {
     // Lettura e transizioni disponibili in parallelo.
     const nextPromise = api.nextStates(id, context);
@@ -661,33 +667,32 @@ function searchInfo(response, id) {
 }
 
 // Raccoglie le richieste arrivate entro window ms con la stessa chiave (es. Security Context) e le invia
-// in un'unica chiamata. send(key, ids) restituisce una Map id → valore. Se la chiamata multipla fallisce
-// (basta un oggetto non valido per far rifiutare tutto) ogni oggetto viene richiesto da solo.
+// in un'unica chiamata. send(key, items) riceve [{ id, arg }] e restituisce una Map id → valore.
+// Se la chiamata multipla è rifiutata (sul tenant basta un oggetto non valido) il gruppo viene diviso a metà
+// e ritentato, fino a isolare l'oggetto che la blocca: gli altri passano comunque.
 function batcher(send, max, window) {
   const open = new Map();
   function dispatch(key, items) {
-    const ids = items.map(i => i.id).filter((v, i, a) => a.indexOf(v) === i);
-    const settle = (list, values) => list.forEach(i => values.has(i.id) ? i.resolve(values.get(i.id)) :
-      i.reject(Error(t("Risposta priva dell’oggetto richiesto."))));
-    send(key, ids).then(values => settle(items, values), error => {
-      if (ids.length === 1) return items.forEach(i => i.reject(error));
-      for (const one of ids) {
-        const mine = items.filter(i => i.id === one);
-        send(key, [one]).then(values => settle(mine, values), e => mine.forEach(i => i.reject(e)));
-      }
+    send(key, items).then(values => items.forEach(i => values.has(i.id) ? i.resolve(values.get(i.id)) :
+      i.reject(Error(t("Risposta priva dell’oggetto richiesto.")))), error => {
+      if (items.length === 1) return items[0].reject(error);
+      const half = Math.ceil(items.length / 2);
+      dispatch(key, items.slice(0, half));
+      dispatch(key, items.slice(half));
     });
   }
-  return (key, id) => new Promise((resolve, reject) => {
+  return (key, id, arg) => new Promise((resolve, reject) => {
     let group = open.get(key);
     if (!group) {
       group = [];
       open.set(key, group);
       setTimeout(() => { if (open.get(key) === group) { open.delete(key); dispatch(key, group); } }, window);
     }
-    group.push({ id, resolve, reject });
+    group.push({ id, arg, resolve, reject });
     if (group.length >= max) { open.delete(key); dispatch(key, group); }
   });
 }
+const uniqueIds = items => items.map(i => i.id).filter((v, i, a) => a.indexOf(v) === i);
 function cloud(waf, service, me, searchUrl) {
   const searchBase = searchService(service, searchUrl);
   if (!me?.preferred?.role) throw Error(t("Credenziali dell’utente non disponibili."));
@@ -759,7 +764,8 @@ function cloud(waf, service, me, searchUrl) {
     throw last;
   }
   // Indice 6W per più oggetti: "physicalid:A OR physicalid:B" (verificato sul tenant).
-  const searchBatch = batcher(async (key, ids) => {
+  const searchBatch = batcher(async (key, items) => {
+    const ids = uniqueIds(items);
     const response = await searchRequest(waf, searchBase, service.platformId, {
       label: "approval", locale: "en", query: ids.map(id => "physicalid:" + id).join(" OR "), nresults: ids.length, start: "0",
       select_predicate: ["ds6w:label", "physicalid", "ds6w:isLastRevision", "ds6w:reserved", "ds6w:reservedBy", "ds6w:kind", "ds6w:type"],
@@ -769,7 +775,8 @@ function cloud(waf, service, me, searchUrl) {
     return new Map(ids.map(id => [id, searchInfo(response, id)]));
   }, 50, 40);
   // getNextStates con più oggetti in data[] (verificato sul tenant; un oggetto non valido fa rifiutare tutta la chiamata).
-  const nextBatch = batcher(async (context, ids) => {
+  const nextBatch = batcher(async (context, items) => {
+    const ids = uniqueIds(items);
     // Le specifiche dslc disponibili rispondono con results[]; il tenant risponde con data[].
     const response = await request(lifecycle + "getNextStates", "POST", { data: ids.map(id => ({ id })) }, context || undefined);
     const data = Array.isArray(response.results) ? response.results : response.data;
@@ -785,6 +792,44 @@ function cloud(waf, service, me, searchUrl) {
       throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
     return values;
   }, 100, 40);
+  // PATCH singolo con la maschera Details: la risposta contiene l'oggetto aggiornato e vale come verifica.
+  async function patchOne(id, kind, value, stamp, context, extra) {
+    const response = await request(item(id, kind) + "?$mask=" + models[kind].mask, "PATCH", models[kind].patch(stamp, value, extra), context);
+    const m = member(response, id);
+    let updated;
+    try { updated = toItem(id, kind, m); } catch (e) { updated = undefined; }
+    return { stamp: m.cestamp, item: updated };
+  }
+  // dseng:EngItem/bulkupdate: fino a 50 Physical Product, ognuno con il suo cestamp. Un solo oggetto usa il PATCH singolo.
+  const writeBatch = batcher(async (context, items) => {
+    if (items.length === 1) {
+      const { id, arg } = items[0];
+      return new Map([[id, await patchOne(id, "product", arg.value, arg.stamp, context || undefined, arg.extra)]]);
+    }
+    const response = await request(models.product.path.replace(/\/$/, "") + "/bulkupdate?$mask=" + models.product.mask, "POST",
+      items.map(({ id, arg }) => ({ id, ...models.product.patch(arg.stamp, arg.value, arg.extra) })), context || undefined);
+    const list = Array.isArray(response.member) ? response.member : Array.isArray(response) ? response : undefined;
+    if (!list) throw Error(t("Risposta bulkupdate non riconosciuta."));
+    const values = new Map();
+    for (const m of list) {
+      const key = typeof m?.id === "string" ? m.id.toUpperCase() : "";
+      if (!items.some(i => i.id === key) || typeof m.cestamp !== "string" || !m.cestamp) continue;
+      let updated;
+      try { updated = toItem(key, "product", m); } catch (e) { updated = undefined; }
+      values.set(key, { stamp: m.cestamp, item: updated });
+    }
+    return values;
+  }, 50, 150);
+  // changeState con più oggetti in data[] (fino a 100). Lo stato raggiunto, se la risposta lo indica, evita la rilettura.
+  const promoteBatch = batcher(async (key, items) => {
+    const context = key.slice(0, key.lastIndexOf("|")) || undefined;
+    const response = await request(lifecycle + "changeState", "POST", { data: items.map(i => ({ id: i.id, nextState: i.arg })) }, context);
+    const list = Array.isArray(response?.results) ? response.results : response?.data;
+    const reached = new Map();
+    for (const e of Array.isArray(list) ? list : [])
+      if (typeof e?.id === "string" && typeof e.maturityState === "string") reached.set(e.id.toUpperCase(), technical(e.maturityState));
+    return new Map(items.map(i => [i.id, reached.get(i.id)]));
+  }, 100, 150);
   return {
     me,
     user: me.name,
@@ -798,23 +843,16 @@ function cloud(waf, service, me, searchUrl) {
     info(id) { return searchBatch("", id); },
     // Richieste dello stesso istante e con lo stesso Security Context unite in una chiamata (massimo 100 oggetti).
     nextStates(id, context) { return nextBatch(context || "", id); },
+    // Physical Product: PATCH multiplo (bulkupdate) per Security Context; Drawing: PATCH singolo.
     async write(id, value, stamp, context, extra) {
       const kind = known.get(id) || (await fetch(id, context)).kind;
-      // Con la maschera Details la risposta del PATCH contiene l'oggetto aggiornato: vale come verifica, senza GET.
-      const response = await request(item(id, kind) + "?$mask=" + models[kind].mask, "PATCH", models[kind].patch(stamp, value, extra), context);
-      const m = member(response, id);
-      let updated;
-      try { updated = toItem(id, kind, m); } catch (e) { updated = undefined; }
-      return { stamp: m.cestamp, item: updated };
+      if (kind !== "product") return patchOne(id, kind, value, stamp, context, extra);
+      return writeBatch(context || "", id, { value, stamp, extra });
     },
-    async promote(id, nextState, context) {
-      // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
-      const raw = rawStates.get(id)?.[nextState] || nextState;
-      const response = await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] }, context);
-      // Stato raggiunto secondo la risposta (results[] o data[] con maturityState), se presente.
-      const list = Array.isArray(response?.results) ? response.results : response?.data;
-      const entry = Array.isArray(list) ? list.find(e => typeof e?.id === "string" && e.id.toUpperCase() === id) : undefined;
-      return typeof entry?.maturityState === "string" ? technical(entry.maturityState) : undefined;
+    // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
+    // Oggetti con lo stesso Security Context e la stessa destinazione cambiano stato con una sola chiamata.
+    promote(id, nextState, context) {
+      return promoteBatch((context || "") + "|" + nextState, id, rawStates.get(id)?.[nextState] || nextState);
     }
   };
 }
@@ -928,7 +966,8 @@ function dragContent(items, env) {
 }
 
 // Esegue worker su ogni elemento con al massimo limit chiamate in corso.
-const parallel = 6, loadParallel = 20;
+// Esecuzione: righe tutte insieme (fino a 50) così le scritture e i cambi di stato confluiscono nei batch.
+const parallel = 50, loadParallel = 20;
 function inPool(items, limit, worker) {
   let next = 0;
   const lane = () => next < items.length ? Promise.resolve(worker(items[next++])).then(lane) : Promise.resolve();
@@ -1493,7 +1532,7 @@ function mount(host, platform) {
     confirming = false;
     const batch = selected(), simulation = isDry();
     return task(async () => {
-      // Righe indipendenti: fino a {parallel} in contemporanea per ridurre il tempo totale.
+      // Righe in parallelo (fino a parallel): PATCH e cambi di stato vicini nel tempo confluiscono nei batch.
       for (const row of batch) { row.status = "BUSY"; row.detail = ""; }
       render();
       await inPool(batch, parallel, async row => {

@@ -21,7 +21,7 @@
 | Ripristino | Solo dopo un rifiuto HTTP esplicito e con dati identici; mai dopo timeout, 5xx o dubbi | Sicurezza dei dati. |
 | Storico dei rilasci | Solo promote verso RELEASED dei Physical Product, nello stesso PATCH del watermark; scala se Revision01 ≠ revisione corrente; Approver = nome e cognome | Richiesta del proprietario (PR 15), un solo PATCH per la velocità. |
 | Velocità | Fino a 6 righe in parallelo, letture indipendenti in parallelo | Richiesta del proprietario (PR 15). |
-| Batch | Letture in batch (getNextStates, indice 6W); verifica dalle risposte di PATCH e changeState; nessuna scrittura in batch | Richiesta del proprietario (PR 16). Le scritture multiple restano escluse finché non si prova come il tenant gestisce un rifiuto parziale. |
+| Batch | Letture in batch (PR 16); scritture in gruppo per contesto (bulkupdate) e per contesto + destinazione (changeState), divisione a metà se rifiutate, ripristino per oggetto, esclusione preventiva degli oggetti bloccati da altri (PR 17) | Richiesta del proprietario: minimizzare le chiamate. |
 | Dry Run | Interruttore ricordato con `widget.setValue("dryRun")` | PR 4, PR 11. |
 | Lingua | `widget.lang`: italiano se `it`, inglese altrimenti | PR 9. |
 | Lock e Is Latest Revision | Dall’indice 6W, come CE | dsdrw non espone la prenotazione (PR 12). |
@@ -48,11 +48,12 @@
 | 14 | Documentazione per gli agenti (`AGENTS.md`, `docs/`), controllo Rhino e CI che verifica build, test e documentazione. |
 | 15 | Storico dei rilasci (Revision/Approver/ApprovedDate 01..03) scritto prima del rilascio con scalatura; righe in parallelo (6). |
 | 16 | Letture in batch (getNextStates fino a 100, ricerca 6W con OR), caricamento 20 righe alla volta, verifica dalle risposte di PATCH e changeState (4 chiamate per oggetto invece di 6). Collaudata dal proprietario sul tenant: funziona ed è decisamente più veloce. |
+| 17 | Esecuzione in batch: bulkupdate per le parti, changeState multiplo, divisione a metà dei gruppi rifiutati, oggetti bloccati da altri esclusi prima di scrivere. |
 
 ## Domande aperte
 
 - **Retrocessione da RELEASED a FROZEN:** con la regola attuale richiede l’Owner, perché si esce da RELEASED. Il proprietario non ha confermato se è l’interpretazione voluta.
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
 - **Storico dei rilasci:** il formato e il fuso orario di `ApprovedDate01` accettati dal PATCH non sono verificati; i Drawing restano esclusi finché non hanno gli attributi; da OBSOLETE → RELEASED (demote) lo storico non si scrive.
-- **Scritture in batch** (`bulkupdate`, `changeState` con più oggetti): da valutare dopo una prova su oggetti sacrificabili di come il tenant gestisce un rifiuto parziale.
+- **Scritture in batch** (PR 17): da collaudare su oggetti sacrificabili, in particolare la risposta di `bulkupdate` e il comportamento con un oggetto rifiutato nel gruppo.
 - Le verifiche sul tenant ancora da fare sono elencate in fondo a `docs/tenant-3dexperience.md`.

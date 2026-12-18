@@ -577,3 +577,89 @@ test("execution verified from PATCH and changeState responses: no reads after wr
     ["GET " + id, "POST getNextStates", "PATCH " + id, "POST changeState"]);
   assert.equal(calls[2].endpoint.searchParams.get("$mask"), "dsmveng:EngItemMask.Details");
 });
+
+function batchService({ badPatch = "", badChange = "" } = {}) {
+  const calls = [];
+  const ids = ["A0000000000000000000000000000001", "A0000000000000000000000000000002", "A0000000000000000000000000000003"];
+  const items = new Map(ids.map(key => [key, { id: key, title: key, type: "VPMReference", state: "In Work", revision: "A",
+    collabspace: "Team A", organization: "Company", cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "IN_WORK" } }]));
+  const apply = (m, body) => {
+    Object.assign(m["dseno:EnterpriseAttributes"], body["dseno:EnterpriseAttributes"]);
+    m.cestamp = String(Number(m.cestamp) + 1);
+    return m;
+  };
+  const waf = { authenticatedRequest(url, options) {
+    const body = options.data && JSON.parse(options.data);
+    const name = new URL(url).pathname.split("/").pop();
+    calls.push({ name, method: options.method, body });
+    if (name === "CSRF") return options.onComplete({ csrf: { value: "t" } });
+    if (name === "getNextStates") return options.onComplete({ data: body.data.map(d => ({ id: d.id, nextStates: ["FROZEN"] })) });
+    if (name === "search") return options.onComplete({ results: [] });
+    if (name === "bulkupdate") {
+      if (body.some(b => b.id === badPatch)) return options.onFailure({ status: 400 });
+      return options.onComplete({ member: body.map(b => apply(items.get(b.id), b)) });
+    }
+    if (name === "changeState") {
+      if (body.data.some(d => d.id === badChange)) return options.onFailure({ status: 400 });
+      for (const d of body.data) { const m = items.get(d.id); m.state = "Frozen"; m.cestamp = String(Number(m.cestamp) + 1); }
+      return options.onComplete({ results: body.data.map(d => ({ id: d.id, maturityState: "Frozen" })) });
+    }
+    const m = items.get(name);
+    if (options.method === "PATCH") {
+      if (name === badPatch) return options.onFailure({ status: 403 });
+      apply(m, body);
+    }
+    options.onComplete({ member: [m] });
+  } };
+  const api = cloud(waf, service, me);
+  for (const key of ids) api.hint(key, "product");
+  return { ids, items, calls, api };
+}
+const runAll = async ({ ids, api }) => {
+  const plans = await Promise.all(ids.map(key => preview(api, key)));
+  return Promise.all(plans.map(plan => execute(api, plan, false)));
+};
+
+test("batch execution: one bulkupdate and one changeState for objects with the same context and target", async () => {
+  const svc = batchService();
+  const results = await runAll(svc);
+  assert.deepEqual(results.map(r => r.status), ["COMPLETED", "COMPLETED", "COMPLETED"]);
+  const writes = svc.calls.filter(c => c.name === "bulkupdate");
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].body.map(b => [b.id, b.cestamp, b["dseno:EnterpriseAttributes"].MaturityWatermark]),
+    svc.ids.map(key => [key, "1", "FROZEN"]));
+  const changes = svc.calls.filter(c => c.name === "changeState");
+  assert.equal(changes.length, 1);
+  assert.deepEqual(changes[0].body.data.map(d => d.id), svc.ids);
+  assert.equal(svc.calls.filter(c => c.method === "PATCH").length, 0);
+  for (const key of svc.ids) assert.equal(svc.items.get(key).state, "Frozen");
+});
+
+test("refused batch is split in half until the blocking object is isolated, the others go through", async () => {
+  const svc = batchService({ badPatch: "A0000000000000000000000000000003" });
+  const results = await runAll(svc);
+  assert.deepEqual(results.map(r => r.status), ["COMPLETED", "COMPLETED", "BLOCKED"]);
+  assert.deepEqual(svc.calls.filter(c => c.name === "bulkupdate").map(c => c.body.length), [3, 2]);
+  assert.equal(svc.calls.filter(c => c.method === "PATCH").length, 1);
+  assert.equal(svc.items.get(svc.ids[2])["dseno:EnterpriseAttributes"].MaturityWatermark, "IN_WORK");
+
+  const refused = batchService({ badChange: "A0000000000000000000000000000002" });
+  const outcome = await runAll(refused);
+  assert.deepEqual(outcome.map(r => r.status), ["COMPLETED", "ROLLED_BACK", "COMPLETED"]);
+  assert.deepEqual(refused.calls.filter(c => c.name === "changeState").map(c => c.body.data.length), [3, 2, 1, 1, 1]);
+  assert.equal(refused.items.get(refused.ids[1])["dseno:EnterpriseAttributes"].MaturityWatermark, "IN_WORK");
+});
+
+test("objects locked by another user are blocked before any write", async () => {
+  const { api, calls } = fixture();
+  api.user = "Davide Centomo";
+  api.info = async () => ({ reserved: true, reservedBy: "Mario Rossi" });
+  const plan = await preview(api, id);
+  assert.equal(plan.lockedBy, "Mario Rossi");
+  const result = await execute(api, plan, false);
+  assert.equal(result.status, "BLOCKED");
+  assert.match(result.detail, /Mario Rossi/);
+  assert.deepEqual(calls, []);
+  api.info = async () => ({ reserved: true, reservedBy: "Davide Centomo" });
+  assert.equal((await preview(api, id)).lockedBy, "");
+});
