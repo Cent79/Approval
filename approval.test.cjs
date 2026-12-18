@@ -8,11 +8,11 @@ const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
 const mod = {};
 new Function("module", script)(mod);
-const { execute, preview, demo, parseDrop, contexts, cloud, discover } = mod.exports;
+const { execute, preview, demo, parseDrop, contexts, cloud, discover, currentPlatform } = mod.exports;
 
 const id = "ABCDEF0123456789ABCDEF0123456789";
 const service = { platformId: "R123", url: "https://r123-eu1-space.3dexperience.3ds.com/enovia" };
-const context = "VPLMProjectLeader.Company.Team A";
+const context = "VPLMProjectAdministrator.Company.Team A";
 
 test("3DXContent: valid items survive invalid IDs, other types and foreign tenants", () => {
   const item = { objectId: id.toLowerCase(), objectType: "VPMReference", envId: "R123", serviceId: "3DSpace" };
@@ -33,8 +33,9 @@ test("Compass service discovery, Get Me and untrusted host rejection", async () 
   assert.equal(services[0], service);
   assert.deepEqual(await contexts({ authenticatedRequest(url, options) {
     assert.match(url, /pno\/person\?current=true&select=collabspaces&tenant=R123/);
-    const pair = { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" } };
-    options.onComplete({ collabspaces: [{ name: "Team A", couples: [pair, pair] }] });
+    const pair = { role: { name: "VPLMProjectAdministrator" }, organization: { name: "Company" } };
+    const leader = { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" } };
+    options.onComplete({ collabspaces: [{ name: "Team A", couples: [pair, leader, pair] }] });
   } }, service), [context]);
   assert.throws(() => cloud({}, { ...service, url: service.url.replace(".com/", ".com.example/") }, context));
 });
@@ -64,10 +65,11 @@ function fixture(overrides = {}) {
 const refusal = () => { throw Object.assign(Error("403"), { rejected: true }); };
 const timeout = () => { throw Error("timeout"); };
 
-test("dry run by default, backward and unknown states excluded", async () => {
+test("dry run by default, promotes first, demotes offered, unknown states excluded", async () => {
   const { api, calls } = fixture();
   const plan = await preview(api, id);
-  assert.deepEqual(plan.options, ["FROZEN", "RELEASED"]);
+  assert.deepEqual(plan.options, ["FROZEN", "RELEASED", "PRIVATE"]);
+  assert.equal(plan.target, "FROZEN");
   assert.equal((await execute(api, plan)).status, "DRY_RUN");
   assert.deepEqual(calls, []);
 });
@@ -88,8 +90,9 @@ test("sample batch isolates failures and covers all five mappings", async () => 
     const plan = await preview(api, key);
     results.push(await execute(api, plan, false));
   }
-  assert.deepEqual(results.map(r => r.status), ["COMPLETED", "COMPLETED", "ROLLED_BACK", "BLOCKED", "COMPLETED"]);
-  assert.deepEqual(results.map(r => r.observed.watermark), ["IN_WORK", "FROZEN", "IN_WORK", "FROZEN", "OBSOLETE"]);
+  assert.deepEqual(results.map(r => r.status), ["COMPLETED", "COMPLETED", "ROLLED_BACK", "BLOCKED", "COMPLETED", "COMPLETED"]);
+  assert.deepEqual(results.map(r => r.observed.watermark), ["IN_WORK", "FROZEN", "IN_WORK", "FROZEN", "OBSOLETE", ""]);
+  assert.deepEqual(results.map(r => r.observed.kind), ["product", "product", "product", "product", "product", "drawing"]);
   for (const state of ["IN_WORK", "FROZEN"]) {
     const { run, calls } = fixture({ state });
     assert.equal((await run()).status, "COMPLETED");
@@ -253,4 +256,102 @@ test("server reason from a rejected PATCH is shown, with a hint for unique attri
   } };
   const api = cloud(waf, service, context);
   await assert.rejects(api.write(id, "FROZEN", "1"), e => e.rejected === true && /HTTP 400/.test(e.message) && /univoco/.test(e.message));
+});
+
+test("demote writes the target watermark, then changes state", async () => {
+  const { api, plan, run, calls } = fixture({ state: "FROZEN", watermark: "FROZEN" });
+  api.nextStates = async () => ["RELEASED", "IN_WORK"];
+  const options = (await preview(api, id)).options;
+  assert.deepEqual(options, ["RELEASED", "IN_WORK"]);
+  plan.target = "IN_WORK";
+  const events = [];
+  assert.equal((await execute(api, plan, false, e => events.push(e))).status, "COMPLETED");
+  assert.deepEqual(calls, [["PATCH", "IN_WORK", "1"], ["POST", "IN_WORK"]]);
+  assert.ok(events.some(e => e.event === "DEMOTE"));
+});
+
+test("from OBSOLETE: change state first, then PATCH in the target state with the new stamp", async () => {
+  const fx = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+  fx.plan.target = "RELEASED";
+  fx.api.nextStates = async () => ["RELEASED"];
+  // Scrittura negata finché l'oggetto è OBSOLETE.
+  const write = fx.api.write;
+  fx.api.write = (...args) => { if (fx.item.state === "OBSOLETE") refusal(); return write(...args); };
+  fx.api.promote = async (key, target) => { fx.calls.push(["POST", target]); fx.item.state = target; fx.item.stamp = "5"; };
+  assert.equal((await fx.run()).status, "COMPLETED");
+  assert.deepEqual(fx.calls, [["POST", "RELEASED"], ["PATCH", "", "5"]]);
+  assert.equal(fx.item.watermark, "");
+
+  const dry = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+  dry.plan.target = "RELEASED";
+  dry.api.nextStates = async () => ["RELEASED"];
+  const preview = await execute(dry.api, dry.plan);
+  assert.equal(preview.status, "DRY_RUN");
+  assert.match(preview.detail, /dopo il cambio di stato/);
+});
+
+test("from OBSOLETE: refused change writes nothing, failed PATCH never reverts the state", async () => {
+  const refused = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+  refused.plan.target = "RELEASED";
+  refused.api.nextStates = async () => ["RELEASED"];
+  refused.api.promote = refusal;
+  assert.equal((await refused.run()).status, "FAILED");
+  assert.deepEqual(refused.calls, []);
+
+  for (const write of [refusal, timeout]) {
+    const fx = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+    fx.plan.target = "RELEASED";
+    fx.api.nextStates = async () => ["RELEASED"];
+    fx.api.write = write;
+    const outcome = await fx.run();
+    assert.equal(outcome.status, "REVIEW");
+    assert.match(outcome.detail, /Stato già cambiato in RELEASED/);
+    assert.deepEqual(fx.calls, [["POST", "RELEASED"]]);
+  }
+});
+
+test("Drawing: drop type, dsdrw endpoints, enterprise attributes and flat PATCH", async () => {
+  const refs = parseDrop({ data: { items: [{ objectId: id, objectType: "Drawing", envId: "R123" }] } }, "R123");
+  assert.equal(refs[0].kind, "drawing");
+  assert.equal(refs[0].error, "");
+  const calls = [];
+  const drawing = { id, title: "Tavola", type: "Drawing", state: "Released", revision: "A", cestamp: "7",
+    "dsdrw:DrawingEnterpriseAttributes": { MaturityWatermark: "" } };
+  const waf = { authenticatedRequest(url, options) {
+    calls.push({ url, method: options.method, body: options.data && JSON.parse(options.data) });
+    if (url.includes("application/CSRF")) return options.onComplete({ csrf: { value: "t" } });
+    if (url.includes("dseng:EngItem")) return options.onFailure({ status: 404 });
+    if (options.method === "PATCH") drawing.cestamp = "8";
+    options.onComplete({ member: [drawing] });
+  } };
+  const hinted = cloud(waf, service, context);
+  hinted.hint(id, "drawing");
+  const read = await hinted.read(id);
+  assert.equal(read.kind, "drawing");
+  assert.equal(read.state, "RELEASED");
+  assert.equal(new URL(calls[0].url).pathname, "/enovia/resources/v1/modeler/dsdrw/dsdrw:Drawing/" + id);
+  assert.equal(new URL(calls[0].url).searchParams.get("$mask"), "dsmvdrw:DrawingMask.Details");
+  assert.equal(await hinted.write(id, "OBSOLETE", "7"), "8");
+  assert.deepEqual(calls.at(-1).body, { cestamp: "7", MaturityWatermark: "OBSOLETE" });
+
+  calls.length = 0;
+  const unknown = cloud(waf, service, context);
+  assert.equal((await unknown.read(id)).kind, "drawing");
+  assert.deepEqual(calls.map(c => new URL(c.url).pathname.split("/").at(-2)), ["dseng:EngItem", "dsdrw:Drawing"]);
+});
+
+test("Owner only: other roles filtered out, non-owner context refused", async () => {
+  const leader = { role: { name: "VPLMProjectLeader" }, organization: { name: "Company" } };
+  await assert.rejects(contexts({ authenticatedRequest(url, o) {
+    o.onComplete({ collabspaces: [{ name: "Team A", couples: [leader] }] });
+  } }, service), /Owner/);
+  assert.throws(() => cloud({}, service, "VPLMProjectLeader.Company.Team A"), /Owner/);
+});
+
+test("current platform only", () => {
+  const other = { platformId: "R999", url: service.url };
+  assert.deepEqual(currentPlatform([other, service], "R123"), [service]);
+  assert.deepEqual(currentPlatform([service], undefined), [service]);
+  assert.throws(() => currentPlatform([other, service], undefined), /corrente/);
+  assert.throws(() => currentPlatform([other], "R123"), /corrente/);
 });
