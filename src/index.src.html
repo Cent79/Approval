@@ -58,14 +58,16 @@ body { margin:0 }
 .mw .confirm { border-left:3px solid var(--ds-yellow) }
 .mw .alert { border-left:3px solid var(--ds-error);color:var(--ds-error) }
 .mw .scroll { overflow:auto;max-height:65vh }
-.mw table { width:100%;min-width:845px;text-align:left;border-spacing:0;table-layout:fixed }
+.mw table { width:100%;min-width:980px;text-align:left;border-spacing:0;table-layout:fixed }
 .mw th,.mw td { border-bottom:1px solid var(--ds-outline-dark);border-right:1px solid var(--ds-outline);padding:5px 8px;overflow-wrap:anywhere }
 .mw th { background:var(--ds-section);color:var(--ds-text);font:400 11px/19px Arial,sans-serif;position:sticky;top:0;z-index:1 }
 .mw th:first-child,.mw td:first-child { width:35px;text-align:center }
-.mw th:nth-child(2) { width:24% }
-.mw th:nth-child(3) { width:99px }
-.mw th:nth-child(4) { width:129px }
-.mw th:nth-child(5),.mw th:nth-child(6) { width:12% }
+.mw th:nth-child(2) { width:21% }
+.mw th:nth-child(3) { width:11% }
+.mw th:nth-child(4) { width:13% }
+.mw th:nth-child(5) { width:99px }
+.mw th:nth-child(6) { width:129px }
+.mw th:nth-child(7) { width:14% }
 .mw tbody tr:nth-child(even) { background:#f7f8f8 }
 .mw tbody tr:hover { background:#e8ecee }
 .mw tbody tr.selected { background:#d1d5d6 }
@@ -118,8 +120,32 @@ const message = error => error?.message || "Errore senza dettagli";
 const rejected = description => Object.assign(new Error(description), { rejected: true });
 // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
 const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
-// Ruolo Owner: tutte le operazioni avvengono con questo ruolo.
+// Ruoli 3DEXPERIENCE. Owner serve solo quando si esce da RELEASED o OBSOLETE, dove solo
+// l'Owner può modificare l'attributo; negli altri stati basta il ruolo corrente dell'utente.
 const ownerRole = "VPLMProjectAdministrator";
+const roleLabels = { VPLMProjectAdministrator: "Owner", VPLMProjectLeader: "Leader", VPLMCreator: "Author",
+  VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Admin" };
+const roleLabel = role => roleLabels[role] || role;
+const needsOwner = from => from === "RELEASED" || from === "OBSOLETE";
+// me: { preferred: { role, organization, space }, couples: Set("ruolo.organizzazione.space") }
+function accessFor(me, item, target) {
+  const owner = needsOwner(item.state);
+  const role = owner ? ownerRole : me.preferred.role;
+  const access = { role, label: roleLabel(role), required: owner ? "Owner richiesto" : "Ruolo corrente" };
+  if (!item.space || !item.organization) return { ...access, error: "Space dell’oggetto non disponibile." };
+  access.context = [role, item.organization, item.space].join(".");
+  if (!me.couples.has(access.context))
+    access.error = "Ruolo " + access.label + " non assegnato nello space " + item.space + ".";
+  return access;
+}
+// Per leggere le transizioni si usa il ruolo più ampio che l'utente ha nello space dell'oggetto.
+function widestContext(me, item) {
+  for (const role of [ownerRole, me.preferred.role]) {
+    const context = [role, item.organization, item.space].join(".");
+    if (me.couples.has(context)) return context;
+  }
+  return undefined;
+}
 const kinds = {
   product: { label: "Physical Product", types: ["VPMReference", "dseng:EngItem", "Physical Product"] },
   drawing: { label: "Drawing", types: ["Drawing", "dsdrw:Drawing"] }
@@ -147,21 +173,28 @@ function parseDrop(raw, tenant) {
 async function preview(api, id) {
   const item = await api.read(id);
   let next;
-  try { next = await api.nextStates(id); }
+  try { next = await api.nextStates(id, api.me ? widestContext(api.me, item) : undefined); }
   catch (e) { return { ...item, options: [], reason: message(e) }; }
   // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
   const at = states.indexOf(item.state);
   const promotes = states.filter((s, i) => i > at && next.includes(s));
   const demotes = states.filter((s, i) => i < at && next.includes(s)).reverse();
   const options = [...promotes, ...demotes];
-  return { ...item, options, target: options[0] };
+  return withAccess(api, { ...item, options, target: options[0] });
+}
+
+// Ruolo e Security Context necessari per la destinazione scelta.
+function withAccess(api, plan) {
+  plan.access = api.me && plan.target ? accessFor(api.me, plan, plan.target) : undefined;
+  return plan;
 }
 
 async function execute(api, plan, dryRun = true, record = () => {}) {
   const { id, target } = plan;
   const desired = watermarkFor(target);
+  const context = plan.access?.context;
   let before, observed, phase = "Controllo iniziale", mutation = false;
-  const log = (event, data = {}) => record({ id, target, desired, dryRun, event, ...data });
+  const log = (event, data = {}) => record({ id, target, desired, dryRun, event, context, ...data });
   function result(status, detail) {
     log(status, { detail, observed });
     return { status, detail, observed };
@@ -169,21 +202,23 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
   async function check(step) {
     phase = step;
     observed = undefined;
-    observed = await api.read(id);
+    observed = await api.read(id, context);
     log(step, { observed });
     return observed;
   }
+  if (plan.access?.error) return result("BLOCKED", plan.access.error);
   try {
     before = await check(phase);
     if (!same(plan, before)) return result("STALE", "Dati modificati. Aggiorna la tabella.");
     phase = "Verifica destinazione";
-    const next = await api.nextStates(id);
+    const next = await api.nextStates(id, context);
     if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target))
       return result("BLOCKED", "Transizione non consentita o non più disponibile.");
     const move = direction(before.state, target);
     // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
     const afterChange = before.state === "OBSOLETE";
-    if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") + ")." +
+    if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") +
+      (plan.access ? ", ruolo " + plan.access.label : "") + ")." +
       (afterChange ? " Il watermark sarà scritto dopo il cambio di stato." : "") +
       " I permessi di scrittura saranno verificati dal server durante l’esecuzione.");
     if (afterChange) return await changeThenWrite(move);
@@ -194,7 +229,7 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
       mutation = true;
       log("PATCH", { before });
       let stamp, problem;
-      try { stamp = await api.write(id, desired, before.stamp); }
+      try { stamp = await api.write(id, desired, before.stamp, context); }
       catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
       updated = await check("Verifica watermark");
       if (problem?.rejected && same(before, updated))
@@ -206,7 +241,7 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     mutation = true;
     log(move, { updated });
     let failure;
-    try { await api.promote(id, target); }
+    try { await api.promote(id, target, context); }
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
     const final = await check("Verifica cambio di stato");
     if (final.state === target && final.watermark === desired)
@@ -220,7 +255,7 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     phase = "Ripristino";
     log("ROLLBACK", { original: before.watermark, stamp: final.stamp });
     let rollbackError;
-    try { await api.write(id, before.watermark, final.stamp); }
+    try { await api.write(id, before.watermark, final.stamp, context); }
     catch (e) { rollbackError = e; log("ROLLBACK_ERROR", { detail: message(e) }); }
     const restored = await check("Verifica ripristino");
     if (restored.state === before.state && restored.watermark === before.watermark)
@@ -240,7 +275,7 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     mutation = true;
     log(move, { before, watermarkAfterChange: true });
     let failure;
-    try { await api.promote(id, target); }
+    try { await api.promote(id, target, context); }
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
     const moved = await check("Verifica cambio di stato");
     if (moved.state !== target) {
@@ -255,7 +290,7 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     phase = "Aggiornamento watermark";
     log("PATCH", { before: moved });
     let stamp, problem;
-    try { stamp = await api.write(id, desired, moved.stamp); }
+    try { stamp = await api.write(id, desired, moved.stamp, context); }
     catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
     const updated = await check("Verifica watermark");
     if (!problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired)
@@ -309,12 +344,13 @@ function transport(waf, service, context) {
     throw Error("URL 3DSpace Cloud non valida.");
   const root = base.href.replace(/\/$/, "") + "/resources/";
   let csrf;
-  async function request(path, method = "GET", body) {
+  async function request(path, method = "GET", body, override) {
+    const securityContext = override || context;
     const url = new URL(root + path);
     url.searchParams.set("tenant", service.platformId);
     // Gli stati sono valori NLS: forzare l'inglese evita stati tradotti dal browser.
     const headers = { "Accept-Language": "en" };
-    if (context) headers.SecurityContext = encodeURIComponent(context);
+    if (securityContext) headers.SecurityContext = encodeURIComponent(securityContext);
     if (method !== "GET") {
       if (!csrf) {
         const token = await request("v1/application/CSRF");
@@ -349,25 +385,30 @@ function transport(waf, service, context) {
   return request;
 }
 
-// Solo i Security Context con ruolo Owner assegnati all'utente: il server li convalida comunque.
-async function contexts(waf, service) {
-  const person = await transport(waf, service)("modeler/pno/person?current=true&select=collabspaces");
-  const values = new Set();
+// Credenziali dell'utente da Get Me: ruolo corrente (credenziali preferite) e ruoli per space.
+// Il server convalida comunque ogni Security Context inviato.
+async function credentials(waf, service) {
+  const person = await transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces");
+  const couples = new Set();
   for (const space of person.collabspaces || []) {
     for (const pair of space.couples || []) {
       const parts = [pair.role?.name, pair.organization?.name, space.name];
-      if (parts.every(p => typeof p === "string" && p) && parts[0] === ownerRole) values.add(parts.join("."));
+      if (parts.every(p => typeof p === "string" && p)) couples.add(parts.join("."));
     }
   }
-  if (!values.size)
-    throw Error("L’utente non ha il ruolo Owner (" + ownerRole + ") in nessun Collaborative Space. Il widget opera solo come Owner.");
-  return [...values].sort();
+  const pc = person.preferredcredentials;
+  const preferred = { role: pc?.role?.name, organization: pc?.organization?.name, space: pc?.collabspace?.name };
+  if (![preferred.role, preferred.organization, preferred.space].every(p => typeof p === "string" && p))
+    throw Error("Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze).");
+  if (!couples.size) throw Error("Nessun ruolo disponibile per l’utente.");
+  return { preferred, couples };
 }
 
-function cloud(waf, service, context) {
-  if (!context) throw Error("Seleziona il Security Context.");
-  if (!context.startsWith(ownerRole + ".")) throw Error("Il Security Context deve avere il ruolo Owner (" + ownerRole + ").");
-  const request = transport(waf, service, context);
+function cloud(waf, service, me) {
+  if (!me?.preferred?.role) throw Error("Credenziali dell’utente non disponibili.");
+  const current = [me.preferred.role, me.preferred.organization, me.preferred.space].join(".");
+  // Senza ruolo specifico si legge con le credenziali correnti.
+  const request = transport(waf, service, current);
   const lifecycle = "v1/modeler/dslc/maturity/";
   const attribute = "MaturityWatermark"; // Nome DB fornito per il tenant
   const rawStates = new Map(); // id -> { IN_WORK: valore restituito da getNextStates }
@@ -398,13 +439,13 @@ function cloud(waf, service, context) {
       throw Error("Risposta priva di ID corrispondente o cestamp.");
     return data[0];
   }
-  async function fetch(id) {
+  async function fetch(id, context) {
     // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
     const order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
     let last;
     for (const kind of order) {
       try {
-        const m = member(await request(item(id, kind) + "?$mask=" + models[kind].mask), id);
+        const m = member(await request(item(id, kind) + "?$mask=" + models[kind].mask, "GET", undefined, context), id);
         known.set(id, kind);
         return { kind, m };
       } catch (e) {
@@ -415,20 +456,23 @@ function cloud(waf, service, context) {
     throw last;
   }
   return {
+    me,
     hint(id, kind) { if (kinds[kind]) known.set(id, kind); },
-    async read(id) {
-      const { kind, m } = await fetch(id);
+    async read(id, context) {
+      const { kind, m } = await fetch(id, context);
       const model = models[kind];
       if (!model.valid(m)) throw Error("Il riferimento non è un Physical Product (VPMReference).");
       const watermark = m[model.attributes]?.[attribute];
       if (typeof watermark !== "string") throw Error("Attributo " + attribute + " assente o non testuale. Controlla nome DB e permessi.");
       const state = technical(m.state);
       if (!states.includes(state)) throw Error("Maturity state non supportato. Verifica la policy dell’oggetto.");
-      return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp };
+      return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp,
+        space: typeof m.collabspace === "string" ? m.collabspace : "",
+        organization: typeof m.organization === "string" ? m.organization : "" };
     },
-    async nextStates(id) {
+    async nextStates(id, context) {
       // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
-      const response = await request(lifecycle + "getNextStates", "POST", { data: [{ id }] });
+      const response = await request(lifecycle + "getNextStates", "POST", { data: [{ id }] }, context);
       const data = Array.isArray(response.results) ? response.results : response.data;
       const entry = data?.[0];
       if (!Array.isArray(data) || data.length !== 1 || entry?.id?.toUpperCase() !== id ||
@@ -437,15 +481,15 @@ function cloud(waf, service, context) {
       rawStates.set(id, Object.fromEntries(entry.nextStates.map(s => [technical(s), s])));
       return entry.nextStates.map(technical);
     },
-    async write(id, value, stamp) {
-      const kind = known.get(id) || (await fetch(id)).kind;
-      const response = await request(item(id, kind), "PATCH", models[kind].patch(stamp, value));
+    async write(id, value, stamp, context) {
+      const kind = known.get(id) || (await fetch(id, context)).kind;
+      const response = await request(item(id, kind), "PATCH", models[kind].patch(stamp, value), context);
       return member(response, id).cestamp;
     },
-    async promote(id, nextState) {
+    async promote(id, nextState, context) {
       // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
       const raw = rawStates.get(id)?.[nextState] || nextState;
-      await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] });
+      await request(lifecycle + "changeState", "POST", { data: [{ id, nextState: raw }] }, context);
     }
   };
 }
@@ -462,11 +506,17 @@ function demo() {
   ];
   const data = new Map(examples.map(([kind, title, revision, state, ...next], i) => {
     const id = (i + 1).toString().padStart(32, "0");
-    return [id, { id, kind, title, revision, state, watermark: watermarkFor(state), stamp: "1", next }];
+    return [id, { id, kind, title, revision, state, watermark: watermarkFor(state), stamp: "1", next,
+      space: i === 3 ? "Fornitori" : "Progettazione", organization: "Azienda" }];
   }));
   const ids = [...data.keys()];
+  // Utente demo: Leader come ruolo corrente, Owner solo in Progettazione.
+  const me = { preferred: { role: "VPLMProjectLeader", organization: "Azienda", space: "Progettazione" },
+    couples: new Set(["VPLMProjectLeader.Azienda.Progettazione", "VPLMProjectAdministrator.Azienda.Progettazione",
+      "VPLMProjectLeader.Azienda.Fornitori"]) };
   return {
     ids,
+    me,
     kinds: ids.map(id => data.get(id).kind),
     async read(id) { const { next, ...item } = data.get(id); return item; },
     async nextStates(id) { return data.get(id).next; },
@@ -541,7 +591,7 @@ function mount(host, platform) {
     </div>
     <div class="setup">
       <label><span>Piattaforma</span><select class="tenant"></select></label>
-      <label><span>Security Context · Owner</span><select class="context"></select></label>
+      <label><span>Ruolo corrente</span><select class="context" aria-label="Credenziali preferite dell’utente"></select></label>
     </div>
     <div class="drop">${icon("drop", 30)}<div><strong>Trascina qui Physical Product o Drawing</strong>
       <div class="hint">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>
@@ -559,8 +609,8 @@ function mount(host, platform) {
     <div class="alert" role="alert" hidden="hidden"></div>
     <div class="scroll"><table aria-label="Oggetti e MaturityWatermark">
       <thead><tr><th><input class="all" type="checkbox" aria-label="Seleziona tutti gli oggetti disponibili" /></th>
-        <th>Oggetto · Revisione</th><th>Stato attuale</th><th>Destinazione</th>
-        <th>Valore originale</th><th>Nuovo valore</th><th>Esito</th>
+        <th>Oggetto · Revisione</th><th>Space</th><th>Ruolo per l’operazione</th><th>Stato attuale</th><th>Destinazione</th>
+        <th>Watermark</th><th>Esito</th>
       </tr></thead><tbody></tbody></table>
       <div class="empty">Nessun oggetto caricato</div>
     </div>
@@ -605,10 +655,10 @@ function mount(host, platform) {
     node.value = value;
     return node;
   }
-  function valueCell(value) {
-    return element("td", value === "" ? "«vuoto»" : value ?? "—", value === "" ? "hint" : "value");
+  function valueText(value) {
+    return element("span", value === "" ? "«vuoto»" : value ?? "—", value === "" ? "hint" : "value");
   }
-  const eligible = r => !!r.plan?.target && ["READY", "DRY_RUN"].includes(r.status);
+  const eligible = r => !!r.plan?.target && !r.plan.access?.error && ["READY", "DRY_RUN"].includes(r.status);
   const selected = () => rows.filter(r => eligible(r) && r.selected);
   const needsReview = r => ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
 
@@ -617,7 +667,7 @@ function mount(host, platform) {
     const available = rows.filter(eligible).length;
     const totals = new Map();
     tenant.disabled = true; // sempre la piattaforma corrente del dashboard
-    context.disabled = locked || !!rows.length || !tenant.value || context.options.length < 2;
+    context.disabled = true; // credenziali preferite dell'utente, solo informative
     all.disabled = locked || !available;
     all.checked = count > 0 && count === available;
     all.indeterminate = count > 0 && count < available;
@@ -631,7 +681,10 @@ function mount(host, platform) {
     find(".empty").hidden = !!rows.length;
     find(".count").textContent = count + " selezionati su " + rows.length;
     confirm.hidden = !confirming;
-    find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value + " come Owner (" + context.value + ")?";
+    const roles = new Map();
+    for (const r of selected()) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
+    find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value +
+      (roles.size ? "? Ruoli usati: " + [...roles].map(([role, n]) => role + " " + n).join(", ") : "?");
     find("footer .hint").textContent = dry.checked ? "Dry Run · Nessuna scrittura" :
       local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta";
     tbody.replaceChildren();
@@ -652,6 +705,13 @@ function mount(host, platform) {
       const kind = kinds[p?.kind || r.kind]?.label;
       product.append(element("strong", p?.title || r.title), document.createTextNode(p ? " · " + p.revision : ""), pid);
       if (kind) product.append(element("small", kind, "hint"));
+      tr.insertCell().textContent = p?.space || "—";
+      const role = tr.insertCell(), access = p?.access;
+      if (access) {
+        role.append(element("strong", access.label), element("small", access.required, access.role === ownerRole ? "warn" : "hint"));
+        if (access.error) role.append(element("small", access.error, "error"));
+        role.title = access.context || "";
+      } else role.textContent = "—";
       const state = r.observed?.state || p?.state, badge = state && element("span", stateLabel(state), "badge " + state);
       if (badge) badge.title = state;
       tr.insertCell().append(badge || "—");
@@ -666,14 +726,19 @@ function mount(host, platform) {
           if (group.children.length) select.append(group);
         }
         select.value = p.target;
-        select.disabled = locked || !active;
+        select.disabled = locked || !["READY", "DRY_RUN"].includes(r.status);
         select.onchange = () => {
           p.target = select.value;
-          r.status = "READY"; r.detail = ""; render();
+          withAccess(api, p);
+          r.status = "READY"; r.detail = ""; r.selected = !p.access?.error; render();
         };
         target.append(select);
       } else target.textContent = "—";
-      tr.append(valueCell(p?.watermark), valueCell(p?.target ? watermarkFor(p.target) : undefined));
+      const mark = tr.insertCell();
+      if (p) {
+        mark.append(valueText(p.watermark));
+        if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
+      } else mark.textContent = "—";
       const [label, css] = statuses[r.status], outcome = tr.insertCell();
       outcome.append(element("strong", label, css));
       if (r.detail) outcome.append(element("small", r.detail));
@@ -684,7 +749,7 @@ function mount(host, platform) {
     }
     find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." :
       [...totals].map(([label, n]) => label + " " + n).join(" · ") ||
-      (api ? "Pronto per il caricamento" : "Seleziona il Security Context");
+      (api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
   }
 
   async function task(action) {
@@ -702,11 +767,11 @@ function mount(host, platform) {
     render();
     try {
       const plan = await preview(api, row.id);
-      if (previous && plan.options.includes(previous.target)) plan.target = previous.target;
+      if (previous && plan.options.includes(previous.target)) withAccess(api, Object.assign(plan, { target: previous.target }));
       row.plan = plan;
       row.status = plan.target ? "READY" : "BLOCKED";
       row.detail = plan.target ? "" : plan.reason || "Nessuno stato di destinazione disponibile.";
-      row.selected = !!plan.target && (previous ? wasSelected : true);
+      row.selected = !!plan.target && !plan.access?.error && (previous ? wasSelected : true);
     } catch (e) {
       row.status = "BLOCKED";
       row.detail = message(e);
@@ -727,16 +792,14 @@ function mount(host, platform) {
   }
   async function connect() {
     api = null;
-    context.replaceChildren(option("", "Seleziona contesto"));
     dry.checked = savedDry();
     const service = services.find(s => s.platformId === tenant.value);
     if (!service) return;
-    const list = await contexts(platform.waf, service);
-    for (const value of list) context.append(option(value));
-    if (list.length === 1) {
-      context.value = list[0];
-      api = cloud(platform.waf, service, context.value);
-    }
+    const me = await credentials(platform.waf, service);
+    const p = me.preferred;
+    context.replaceChildren(option([p.role, p.organization, p.space].join("."),
+      roleLabel(p.role) + " · " + p.organization + " · " + p.space));
+    api = cloud(platform.waf, service, me);
   }
   async function initialize() {
     if (local) {
@@ -747,16 +810,12 @@ function mount(host, platform) {
     services = [];
     api = null;
     tenant.replaceChildren(option("", "Piattaforma corrente"));
-    context.replaceChildren(option("", "Seleziona contesto"));
+    context.replaceChildren(option("", "Credenziali in lettura…"));
     services = currentPlatform(await discover(platform.compass), platform.uwa.getValue("x3dPlatformId"));
     tenant.replaceChildren(option(services[0].platformId));
     tenant.value = services[0].platformId;
     await connect();
   }
-  context.onchange = () => task(() => {
-    dry.checked = savedDry();
-    api = context.value ? cloud(platform.waf, services.find(s => s.platformId === tenant.value), context.value) : null;
-  });
   function reload() {
     return task(async () => {
       if (!rows.length) return initialize();
@@ -820,7 +879,7 @@ function mount(host, platform) {
       drop(raw) {
         drop.classList.remove("over");
         if (busy || confirming) return notify("Completa l’operazione corrente, poi ripeti il trascinamento.");
-        if (!api) return notify("Seleziona il Security Context prima di trascinare gli oggetti.");
+        if (!api) return notify("Credenziali non ancora disponibili. Attendi o premi Aggiorna.");
         task(() => load(parseDrop(raw, tenant.value)));
       }
     });
@@ -846,7 +905,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
 } else if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", function () { mount(document.body, null); });
 } else if (typeof module !== "undefined") {
-  module.exports = { execute, preview, demo, parseDrop, contexts, cloud, discover, currentPlatform, watermarkFor, direction };
+  module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction };
 }
 }());
 //]]>

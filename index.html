@@ -58,14 +58,16 @@ body { margin:0 }
 .mw .confirm { border-left:3px solid var(--ds-yellow) }
 .mw .alert { border-left:3px solid var(--ds-error);color:var(--ds-error) }
 .mw .scroll { overflow:auto;max-height:65vh }
-.mw table { width:100%;min-width:845px;text-align:left;border-spacing:0;table-layout:fixed }
+.mw table { width:100%;min-width:980px;text-align:left;border-spacing:0;table-layout:fixed }
 .mw th,.mw td { border-bottom:1px solid var(--ds-outline-dark);border-right:1px solid var(--ds-outline);padding:5px 8px;overflow-wrap:anywhere }
 .mw th { background:var(--ds-section);color:var(--ds-text);font:400 11px/19px Arial,sans-serif;position:sticky;top:0;z-index:1 }
 .mw th:first-child,.mw td:first-child { width:35px;text-align:center }
-.mw th:nth-child(2) { width:24% }
-.mw th:nth-child(3) { width:99px }
-.mw th:nth-child(4) { width:129px }
-.mw th:nth-child(5),.mw th:nth-child(6) { width:12% }
+.mw th:nth-child(2) { width:21% }
+.mw th:nth-child(3) { width:11% }
+.mw th:nth-child(4) { width:13% }
+.mw th:nth-child(5) { width:99px }
+.mw th:nth-child(6) { width:129px }
+.mw th:nth-child(7) { width:14% }
 .mw tbody tr:nth-child(even) { background:#f7f8f8 }
 .mw tbody tr:hover { background:#e8ecee }
 .mw tbody tr.selected { background:#d1d5d6 }
@@ -102,17 +104,6 @@ body { margin:0 }
 //<![CDATA[
 // File generato da build.cjs a partire da src/index.src.html. Non modificare a mano.
 var _excluded = ["next"];
-function _catch(body, recover) {
-  try {
-    var result = body();
-  } catch (e) {
-    return recover(e);
-  }
-  if (result && result.then) {
-    return result.then(void 0, recover);
-  }
-  return result;
-}
 var _iteratorSymbol = /*#__PURE__*/typeof Symbol !== "undefined" ? Symbol.iterator || (Symbol.iterator = Symbol("Symbol.iterator")) : "@@iterator";
 function _settle(pact, state, value) {
   if (!pact.s) {
@@ -267,6 +258,17 @@ function _forOf(target, body, check) {
     return body(values[i]);
   }, check);
 }
+function _catch(body, recover) {
+  try {
+    var result = body();
+  } catch (e) {
+    return recover(e);
+  }
+  if (result && result.then) {
+    return result.then(void 0, recover);
+  }
+  return result;
+}
 function _finallyRethrows(body, finalizer) {
   try {
     var result = body();
@@ -280,8 +282,6 @@ function _finallyRethrows(body, finalizer) {
 }
 function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
@@ -292,19 +292,23 @@ function _nonIterableRest() { throw new TypeError("Invalid attempt to destructur
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 (function () {
   "use strict";
 
   // Operazioni indipendenti per Physical Product e Drawing. Le mutazioni non vengono ritentate.
-  // Solo i Security Context con ruolo Owner assegnati all'utente: il server li convalida comunque.
-  var contexts = function contexts(waf, service) {
+  // Credenziali dell'utente da Get Me: ruolo corrente (credenziali preferite) e ruoli per space.
+  // Il server convalida comunque ogni Security Context inviato.
+  var credentials = function credentials(waf, service) {
     try {
-      return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=collabspaces")).then(function (person) {
-        var values = new Set();
+      return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces")).then(function (person) {
+        var _pc$role, _pc$organization, _pc$collabspace;
+        var couples = new Set();
         var _iterator5 = _createForOfIteratorHelper(person.collabspaces || []),
           _step5;
         try {
@@ -319,7 +323,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (parts.every(function (p) {
                   return typeof p === "string" && p;
-                }) && parts[0] === ownerRole) values.add(parts.join("."));
+                })) couples.add(parts.join("."));
               }
             } catch (err) {
               _iterator6.e(err);
@@ -332,8 +336,20 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         } finally {
           _iterator5.f();
         }
-        if (!values.size) throw Error("L’utente non ha il ruolo Owner (" + ownerRole + ") in nessun Collaborative Space. Il widget opera solo come Owner.");
-        return _toConsumableArray(values).sort();
+        var pc = person.preferredcredentials;
+        var preferred = {
+          role: pc === null || pc === void 0 || (_pc$role = pc.role) === null || _pc$role === void 0 ? void 0 : _pc$role.name,
+          organization: pc === null || pc === void 0 || (_pc$organization = pc.organization) === null || _pc$organization === void 0 ? void 0 : _pc$organization.name,
+          space: pc === null || pc === void 0 || (_pc$collabspace = pc.collabspace) === null || _pc$collabspace === void 0 ? void 0 : _pc$collabspace.name
+        };
+        if (![preferred.role, preferred.organization, preferred.space].every(function (p) {
+          return typeof p === "string" && p;
+        })) throw Error("Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze).");
+        if (!couples.size) throw Error("Nessun ruolo disponibile per l’utente.");
+        return {
+          preferred: preferred,
+          couples: couples
+        };
       });
     } catch (e) {
       return Promise.reject(e);
@@ -343,13 +359,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var dryRun = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : true;
     var record = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : function () {};
     try {
+      var _plan$access2, _plan$access3;
       // Ordine inverso: cambio di stato, verifica, poi PATCH con il cestamp letto nel nuovo stato.
       // Lo stato non viene mai riportato indietro in automatico.
       var changeThenWrite = function changeThenWrite(move) {
         try {
-          function _temp34() {
+          function _temp32() {
             return Promise.resolve(check("Verifica cambio di stato")).then(function (moved) {
-              function _temp32() {
+              function _temp30() {
                 return Promise.resolve(check("Verifica watermark")).then(function (updated) {
                   return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired ? result("COMPLETED", "Stato cambiato, poi watermark scritto e verificato.") : result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Stato già cambiato in " + target + ", watermark non confermato. Aggiorna l’attributo manualmente.");
                 });
@@ -365,8 +382,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 before: moved
               });
               var stamp, problem;
-              var _temp31 = _catch(function () {
-                return Promise.resolve(api.write(id, desired, moved.stamp)).then(function (_api$write2) {
+              var _temp29 = _catch(function () {
+                return Promise.resolve(api.write(id, desired, moved.stamp, context)).then(function (_api$write2) {
                   stamp = _api$write2;
                 });
               }, function (e) {
@@ -375,7 +392,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                   detail: message(e)
                 });
               });
-              return _temp31 && _temp31.then ? _temp31.then(_temp32) : _temp32(_temp31);
+              return _temp29 && _temp29.then ? _temp29.then(_temp30) : _temp30(_temp29);
             });
           }
           phase = "Cambio di stato";
@@ -385,8 +402,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             watermarkAfterChange: true
           });
           var failure;
-          var _temp33 = _catch(function () {
-            return Promise.resolve(api.promote(id, target)).then(function () {});
+          var _temp31 = _catch(function () {
+            return Promise.resolve(api.promote(id, target, context)).then(function () {});
           }, function (e) {
             failure = e;
             log(move + "_ERROR", {
@@ -394,7 +411,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
             });
           });
-          return Promise.resolve(_temp33 && _temp33.then ? _temp33.then(_temp34) : _temp34(_temp33));
+          return Promise.resolve(_temp31 && _temp31.then ? _temp31.then(_temp32) : _temp32(_temp31));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -403,7 +420,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         try {
           phase = step;
           observed = undefined;
-          return Promise.resolve(api.read(id)).then(function (_api$read) {
+          return Promise.resolve(api.read(id, context)).then(function (_api$read) {
             observed = _api$read;
             log(step, {
               observed: observed
@@ -417,6 +434,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var id = plan.id,
         target = plan.target;
       var desired = watermarkFor(target);
+      var context = (_plan$access2 = plan.access) === null || _plan$access2 === void 0 ? void 0 : _plan$access2.context;
       var before,
         observed,
         phase = "Controllo iniziale",
@@ -439,24 +457,26 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           target: target,
           desired: desired,
           dryRun: dryRun,
-          event: event
+          event: event,
+          context: context
         }, data));
       };
+      if ((_plan$access3 = plan.access) !== null && _plan$access3 !== void 0 && _plan$access3.error) return Promise.resolve(result("BLOCKED", plan.access.error));
       return Promise.resolve(_catch(function () {
         return Promise.resolve(check(phase)).then(function (_check) {
           before = _check;
           if (!same(plan, before)) return result("STALE", "Dati modificati. Aggiorna la tabella.");
           phase = "Verifica destinazione";
-          return Promise.resolve(api.nextStates(id)).then(function (next) {
-            var _exit5 = false;
-            function _temp30(_result8) {
-              var _exit6 = false;
-              if (_exit5) return _result8;
-              function _temp28(_result1) {
-                if (_exit6) return _result1;
-                function _temp26() {
+          return Promise.resolve(api.nextStates(id, context)).then(function (next) {
+            var _exit4 = false;
+            function _temp28(_result6) {
+              var _exit5 = false;
+              if (_exit4) return _result6;
+              function _temp26(_result9) {
+                if (_exit5) return _result9;
+                function _temp24() {
                   return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
-                    function _temp24() {
+                    function _temp22() {
                       return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
                         return restored.state === before.state && restored.watermark === before.watermark ? result("ROLLED_BACK", message(failure) + " Valore originale ripristinato e verificato.") : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " Ripristino rifiutato. " + message(rollbackError)) : result("REVIEW", "Ripristino non confermato. Verifica stato e attributo prima di intervenire.");
                       });
@@ -470,15 +490,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                       stamp: _final.stamp
                     });
                     var rollbackError;
-                    var _temp23 = _catch(function () {
-                      return Promise.resolve(api.write(id, before.watermark, _final.stamp)).then(function () {});
+                    var _temp21 = _catch(function () {
+                      return Promise.resolve(api.write(id, before.watermark, _final.stamp, context)).then(function () {});
                     }, function (e) {
                       rollbackError = e;
                       log("ROLLBACK_ERROR", {
                         detail: message(e)
                       });
                     });
-                    return _temp23 && _temp23.then ? _temp23.then(_temp24) : _temp24(_temp23);
+                    return _temp21 && _temp21.then ? _temp21.then(_temp22) : _temp22(_temp21);
                   });
                 }
                 phase = "Cambio di stato";
@@ -487,8 +507,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                   updated: updated
                 });
                 var failure;
-                var _temp25 = _catch(function () {
-                  return Promise.resolve(api.promote(id, target)).then(function () {});
+                var _temp23 = _catch(function () {
+                  return Promise.resolve(api.promote(id, target, context)).then(function () {});
                 }, function (e) {
                   failure = e;
                   log(move + "_ERROR", {
@@ -496,23 +516,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                     rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
                   });
                 });
-                return _temp25 && _temp25.then ? _temp25.then(_temp26) : _temp26(_temp25);
+                return _temp23 && _temp23.then ? _temp23.then(_temp24) : _temp24(_temp23);
               }
               var updated = before;
-              var _temp27 = function () {
+              var _temp25 = function () {
                 if (before.watermark !== desired) {
-                  function _temp22() {
+                  function _temp20() {
                     return Promise.resolve(check("Verifica watermark")).then(function (_check2) {
                       updated = _check2;
                       if (problem !== null && problem !== void 0 && problem.rejected && same(before, updated)) {
-                        var _result9 = result("BLOCKED", message(problem) + " Watermark invariato. Cambio di stato non eseguito.");
-                        _exit6 = true;
-                        return _result9;
+                        var _result7 = result("BLOCKED", message(problem) + " Watermark invariato. Cambio di stato non eseguito.");
+                        _exit5 = true;
+                        return _result7;
                       }
                       if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired) {
-                        var _result0 = result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Cambio di stato sospeso. Controlla l’oggetto.");
-                        _exit6 = true;
-                        return _result0;
+                        var _result8 = result("REVIEW", (problem ? message(problem) : "Aggiornamento non verificabile.") + " Cambio di stato sospeso. Controlla l’oggetto.");
+                        _exit5 = true;
+                        return _result8;
                       }
                     });
                   }
@@ -522,8 +542,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                     before: before
                   });
                   var stamp, problem;
-                  var _temp21 = _catch(function () {
-                    return Promise.resolve(api.write(id, desired, before.stamp)).then(function (_api$write) {
+                  var _temp19 = _catch(function () {
+                    return Promise.resolve(api.write(id, desired, before.stamp, context)).then(function (_api$write) {
                       stamp = _api$write;
                     });
                   }, function (e) {
@@ -532,25 +552,25 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                       detail: message(e)
                     });
                   });
-                  return _temp21 && _temp21.then ? _temp21.then(_temp22) : _temp22(_temp21);
+                  return _temp19 && _temp19.then ? _temp19.then(_temp20) : _temp20(_temp19);
                 }
               }();
-              return _temp27 && _temp27.then ? _temp27.then(_temp28) : _temp28(_temp27);
+              return _temp25 && _temp25.then ? _temp25.then(_temp26) : _temp26(_temp25);
             }
             if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", "Transizione non consentita o non più disponibile.");
             var move = direction(before.state, target);
             // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
             var afterChange = before.state === "OBSOLETE";
-            if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") + ")." + (afterChange ? " Il watermark sarà scritto dopo il cambio di stato." : "") + " I permessi di scrittura saranno verificati dal server durante l’esecuzione.");
-            var _temp29 = function () {
+            if (dryRun) return result("DRY_RUN", "Transizione disponibile (" + (move === "PROMOTE" ? "promote" : "demote") + (plan.access ? ", ruolo " + plan.access.label : "") + ")." + (afterChange ? " Il watermark sarà scritto dopo il cambio di stato." : "") + " I permessi di scrittura saranno verificati dal server durante l’esecuzione.");
+            var _temp27 = function () {
               if (afterChange) {
                 return Promise.resolve(changeThenWrite(move)).then(function (_await$changeThenWrit) {
-                  _exit5 = true;
+                  _exit4 = true;
                   return _await$changeThenWrit;
                 });
               }
             }();
-            return _temp29 && _temp29.then ? _temp29.then(_temp30) : _temp30(_temp29);
+            return _temp27 && _temp27.then ? _temp27.then(_temp28) : _temp28(_temp27);
           });
         });
       }, function (e) {
@@ -563,9 +583,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var preview = function preview(api, id) {
     try {
       return Promise.resolve(api.read(id)).then(function (item) {
-        var _exit4 = false;
-        function _temp20(_result7) {
-          if (_exit4) return _result7;
+        var _exit3 = false;
+        function _temp18(_result5) {
+          if (_exit3) return _result5;
           // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
           var at = states.indexOf(item.state);
           var promotes = states.filter(function (s, i) {
@@ -575,14 +595,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             return i < at && next.includes(s);
           }).reverse();
           var options = [].concat(_toConsumableArray(promotes), _toConsumableArray(demotes));
-          return _objectSpread(_objectSpread({}, item), {}, {
+          return withAccess(api, _objectSpread(_objectSpread({}, item), {}, {
             options: options,
             target: options[0]
-          });
+          }));
         }
         var next;
-        var _temp19 = _catch(function () {
-          return Promise.resolve(api.nextStates(id)).then(function (_api$nextStates) {
+        var _temp17 = _catch(function () {
+          return Promise.resolve(api.nextStates(id, api.me ? widestContext(api.me, item) : undefined)).then(function (_api$nextStates) {
             next = _api$nextStates;
           });
         }, function (e) {
@@ -590,15 +610,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             options: [],
             reason: message(e)
           });
-          _exit4 = true;
+          _exit3 = true;
           return _item$options$reason;
         });
-        return _temp19 && _temp19.then ? _temp19.then(_temp20) : _temp20(_temp19);
+        return _temp17 && _temp17.then ? _temp17.then(_temp18) : _temp18(_temp17);
       });
     } catch (e) {
       return Promise.reject(e);
     }
-  };
+  }; // Ruolo e Security Context necessari per la destinazione scelta.
   var states = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
   // Accetta "IN_WORK", "In Work" e "dslc:MaturityStateInWork".
   var technical = function technical(value) {
@@ -627,8 +647,48 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var direction = function direction(from, to) {
     return states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
   };
-  // Ruolo Owner: tutte le operazioni avvengono con questo ruolo.
+  // Ruoli 3DEXPERIENCE. Owner serve solo quando si esce da RELEASED o OBSOLETE, dove solo
+  // l'Owner può modificare l'attributo; negli altri stati basta il ruolo corrente dell'utente.
   var ownerRole = "VPLMProjectAdministrator";
+  var roleLabels = {
+    VPLMProjectAdministrator: "Owner",
+    VPLMProjectLeader: "Leader",
+    VPLMCreator: "Author",
+    VPLMContributor: "Contributor",
+    VPLMViewer: "Reader",
+    VPLMAdmin: "Admin"
+  };
+  var roleLabel = function roleLabel(role) {
+    return roleLabels[role] || role;
+  };
+  var needsOwner = function needsOwner(from) {
+    return from === "RELEASED" || from === "OBSOLETE";
+  };
+  // me: { preferred: { role, organization, space }, couples: Set("ruolo.organizzazione.space") }
+  function accessFor(me, item, target) {
+    var owner = needsOwner(item.state);
+    var role = owner ? ownerRole : me.preferred.role;
+    var access = {
+      role: role,
+      label: roleLabel(role),
+      required: owner ? "Owner richiesto" : "Ruolo corrente"
+    };
+    if (!item.space || !item.organization) return _objectSpread(_objectSpread({}, access), {}, {
+      error: "Space dell’oggetto non disponibile."
+    });
+    access.context = [role, item.organization, item.space].join(".");
+    if (!me.couples.has(access.context)) access.error = "Ruolo " + access.label + " non assegnato nello space " + item.space + ".";
+    return access;
+  }
+  // Per leggere le transizioni si usa il ruolo più ampio che l'utente ha nello space dell'oggetto.
+  function widestContext(me, item) {
+    for (var _i = 0, _arr = [ownerRole, me.preferred.role]; _i < _arr.length; _i++) {
+      var role = _arr[_i];
+      var context = [role, item.organization, item.space].join(".");
+      if (me.couples.has(context)) return context;
+    }
+    return undefined;
+  }
   var kinds = {
     product: {
       label: "Physical Product",
@@ -659,6 +719,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         error: error
       };
     });
+  }
+  function withAccess(api, plan) {
+    plan.access = api.me && plan.target ? accessFor(api.me, plan, plan.target) : undefined;
+    return plan;
   }
   function discover(compass) {
     return new Promise(function (resolve, reject) {
@@ -713,6 +777,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var _request = function request(path) {
       var method = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "GET";
       var body = arguments.length > 2 ? arguments[2] : undefined;
+      var override = arguments.length > 3 ? arguments[3] : undefined;
       try {
         var _exit = false;
         function _temp4(_result2) {
@@ -749,13 +814,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             });
           });
         }
+        var securityContext = override || context;
         var url = new URL(root + path);
         url.searchParams.set("tenant", service.platformId);
         // Gli stati sono valori NLS: forzare l'inglese evita stati tradotti dal browser.
         var headers = {
           "Accept-Language": "en"
         };
-        if (context) headers.SecurityContext = encodeURIComponent(context);
+        if (securityContext) headers.SecurityContext = encodeURIComponent(securityContext);
         var _temp3 = function () {
           if (method !== "GET") {
             function _temp2(_result) {
@@ -786,27 +852,28 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var csrf;
     return _request;
   }
-  function cloud(waf, service, context) {
-    var fetch = function fetch(id) {
+  function cloud(waf, service, me) {
+    var _me$preferred;
+    var fetch = function fetch(id, context) {
       try {
-        var _exit2 = false;
-        function _temp7(_result4) {
-          if (_exit2) return _result4;
+        var _exit6 = false;
+        function _temp34(_result1) {
+          if (_exit6) return _result1;
           throw last;
         }
         // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
         var order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
         var last;
-        var _temp6 = _forOf(order, function (kind) {
+        var _temp33 = _forOf(order, function (kind) {
           return _catch(function () {
-            return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask)).then(function (_request2) {
+            return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "GET", undefined, context)).then(function (_request2) {
               var m = member(_request2, id);
               known.set(id, kind);
               var _kind$m = {
                 kind: kind,
                 m: m
               };
-              _exit2 = true;
+              _exit6 = true;
               return _kind$m;
             });
           }, function (e) {
@@ -814,16 +881,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             if (!e.rejected) throw e;
           });
         }, function () {
-          return _exit2;
+          return _exit6;
         });
-        return Promise.resolve(_temp6 && _temp6.then ? _temp6.then(_temp7) : _temp7(_temp6));
+        return Promise.resolve(_temp33 && _temp33.then ? _temp33.then(_temp34) : _temp34(_temp33));
       } catch (e) {
         return Promise.reject(e);
       }
     };
-    if (!context) throw Error("Seleziona il Security Context.");
-    if (!context.startsWith(ownerRole + ".")) throw Error("Il Security Context deve avere il ruolo Owner (" + ownerRole + ").");
-    var request = transport(waf, service, context);
+    if (!(me !== null && me !== void 0 && (_me$preferred = me.preferred) !== null && _me$preferred !== void 0 && _me$preferred.role)) throw Error("Credenziali dell’utente non disponibili.");
+    var current = [me.preferred.role, me.preferred.organization, me.preferred.space].join(".");
+    // Senza ruolo specifico si legge con le credenziali correnti.
+    var request = transport(waf, service, current);
     var lifecycle = "v1/modeler/dslc/maturity/";
     var attribute = "MaturityWatermark"; // Nome DB fornito per il tenant
     var rawStates = new Map(); // id -> { IN_WORK: valore restituito da getNextStates }
@@ -872,11 +940,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return data[0];
     }
     return {
+      me: me,
       hint: function hint(id, kind) {
         if (kinds[kind]) known.set(id, kind);
       },
-      read: function read(id) {
-        return Promise.resolve(fetch(id)).then(function (_ref) {
+      read: function read(id, context) {
+        return Promise.resolve(fetch(id, context)).then(function (_ref) {
           var _m$model$attributes;
           var kind = _ref.kind,
             m = _ref.m;
@@ -893,18 +962,20 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             revision: m.revision || "—",
             state: state,
             watermark: watermark,
-            stamp: m.cestamp
+            stamp: m.cestamp,
+            space: typeof m.collabspace === "string" ? m.collabspace : "",
+            organization: typeof m.organization === "string" ? m.organization : ""
           };
         });
       },
-      nextStates: function nextStates(id) {
+      nextStates: function nextStates(id, context) {
         try {
           // Le specifiche dslc disponibili rispondono con results[]; data[] resta accettato.
           return Promise.resolve(request(lifecycle + "getNextStates", "POST", {
             data: [{
               id: id
             }]
-          })).then(function (response) {
+          }, context)).then(function (response) {
             var _entry$id;
             var data = Array.isArray(response.results) ? response.results : response.data;
             var entry = data === null || data === void 0 ? void 0 : data[0];
@@ -920,21 +991,21 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return Promise.reject(e);
         }
       },
-      write: function write(id, value, stamp) {
+      write: function write(id, value, stamp, context) {
         try {
           function _temp5(_fetch) {
             var kind = _known$get || _fetch.kind;
-            return Promise.resolve(request(item(id, kind), "PATCH", models[kind].patch(stamp, value))).then(function (response) {
+            return Promise.resolve(request(item(id, kind), "PATCH", models[kind].patch(stamp, value), context)).then(function (response) {
               return member(response, id).cestamp;
             });
           }
           var _known$get = known.get(id);
-          return Promise.resolve(_known$get ? _temp5(_known$get) : Promise.resolve(fetch(id)).then(_temp5));
+          return Promise.resolve(_known$get ? _temp5(_known$get) : Promise.resolve(fetch(id, context)).then(_temp5));
         } catch (e) {
           return Promise.reject(e);
         }
       },
-      promote: function promote(id, nextState) {
+      promote: function promote(id, nextState, context) {
         try {
           var _rawStates$get;
           // Promote e demote: stesso servizio, stato nella forma restituita (es. dslc:MaturityStateReleased).
@@ -944,7 +1015,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               id: id,
               nextState: raw
             }]
-          })).then(function () {});
+          }, context)).then(function () {});
         } catch (e) {
           return Promise.reject(e);
         }
@@ -971,12 +1042,24 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         state: state,
         watermark: watermarkFor(state),
         stamp: "1",
-        next: next
+        next: next,
+        space: i === 3 ? "Fornitori" : "Progettazione",
+        organization: "Azienda"
       }];
     }));
     var ids = _toConsumableArray(data.keys());
+    // Utente demo: Leader come ruolo corrente, Owner solo in Progettazione.
+    var me = {
+      preferred: {
+        role: "VPLMProjectLeader",
+        organization: "Azienda",
+        space: "Progettazione"
+      },
+      couples: new Set(["VPLMProjectLeader.Azienda.Progettazione", "VPLMProjectAdministrator.Azienda.Progettazione", "VPLMProjectLeader.Azienda.Fornitori"])
+    };
     return {
       ids: ids,
+      me: me,
       kinds: ids.map(function (id) {
         return data.get(id).kind;
       }),
@@ -1051,13 +1134,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function mount(host, platform) {
     var initialize = function initialize() {
       try {
-        var _exit3 = false;
-        function _temp18(_result6) {
-          if (_exit3) return _result6;
+        var _exit2 = false;
+        function _temp16(_result4) {
+          if (_exit2) return _result4;
           services = [];
           api = null;
           tenant.replaceChildren(option("", "Piattaforma corrente"));
-          context.replaceChildren(option("", "Seleziona contesto"));
+          context.replaceChildren(option("", "Credenziali in lettura…"));
           return Promise.resolve(discover(platform.compass)).then(function (_discover) {
             services = currentPlatform(_discover, platform.uwa.getValue("x3dPlatformId"));
             tenant.replaceChildren(option(services[0].platformId));
@@ -1065,7 +1148,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             return Promise.resolve(connect()).then(function () {});
           });
         }
-        var _temp17 = function () {
+        var _temp15 = function () {
           if (local) {
             api = demo();
             return Promise.resolve(load(api.ids.map(function (id, i) {
@@ -1074,11 +1157,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
                 kind: api.kinds[i]
               };
             }))).then(function () {
-              _exit3 = true;
+              _exit2 = true;
             });
           }
         }();
-        return Promise.resolve(_temp17 && _temp17.then ? _temp17.then(_temp18) : _temp18(_temp17));
+        return Promise.resolve(_temp15 && _temp15.then ? _temp15.then(_temp16) : _temp16(_temp15));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1086,29 +1169,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var connect = function connect() {
       try {
         api = null;
-        context.replaceChildren(option("", "Seleziona contesto"));
         dry.checked = savedDry();
         var service = services.find(function (s) {
           return s.platformId === tenant.value;
         });
         if (!service) return Promise.resolve();
-        return Promise.resolve(contexts(platform.waf, service)).then(function (list) {
-          var _iterator4 = _createForOfIteratorHelper(list),
-            _step4;
-          try {
-            for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-              var value = _step4.value;
-              context.append(option(value));
-            }
-          } catch (err) {
-            _iterator4.e(err);
-          } finally {
-            _iterator4.f();
-          }
-          if (list.length === 1) {
-            context.value = list[0];
-            api = cloud(platform.waf, service, context.value);
-          }
+        return Promise.resolve(credentials(platform.waf, service)).then(function (me) {
+          var p = me.preferred;
+          context.replaceChildren(option([p.role, p.organization, p.space].join("."), roleLabel(p.role) + " · " + p.organization + " · " + p.space));
+          api = cloud(platform.waf, service, me);
         });
       } catch (e) {
         return Promise.reject(e);
@@ -1116,11 +1185,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     };
     var load = function load(refs) {
       try {
-        function _temp16() {
+        function _temp14() {
           if (duplicates) notify("Oggetti già presenti ignorati · " + duplicates);
         }
         var duplicates = 0;
-        var _temp15 = _forOf(refs, function (ref) {
+        var _temp13 = _forOf(refs, function (ref) {
           if (!ref.error && rows.some(function (r) {
             return !r.error && r.id === ref.id;
           })) {
@@ -1132,7 +1201,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             detail: ref.error
           });
           rows.push(row);
-          var _temp14 = function () {
+          var _temp12 = function () {
             if (ref.error) record({
               event: "DROP_REJECTED",
               id: ref.id,
@@ -1143,16 +1212,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               return Promise.resolve(inspect(row)).then(function () {});
             }
           }();
-          if (_temp14 && _temp14.then) return _temp14.then(function () {});
+          if (_temp12 && _temp12.then) return _temp12.then(function () {});
         });
-        return Promise.resolve(_temp15 && _temp15.then ? _temp15.then(_temp16) : _temp16(_temp15));
+        return Promise.resolve(_temp13 && _temp13.then ? _temp13.then(_temp14) : _temp14(_temp13));
       } catch (e) {
         return Promise.reject(e);
       }
     };
     var inspect = function inspect(row) {
       try {
-        function _temp13() {
+        function _temp11() {
           var _row$plan, _row$plan2;
           record({
             id: row.id,
@@ -1173,19 +1242,22 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           selected: false
         });
         render();
-        var _temp12 = _catch(function () {
+        var _temp10 = _catch(function () {
           return Promise.resolve(preview(api, row.id)).then(function (plan) {
-            if (previous && plan.options.includes(previous.target)) plan.target = previous.target;
+            var _plan$access;
+            if (previous && plan.options.includes(previous.target)) withAccess(api, Object.assign(plan, {
+              target: previous.target
+            }));
             row.plan = plan;
             row.status = plan.target ? "READY" : "BLOCKED";
             row.detail = plan.target ? "" : plan.reason || "Nessuno stato di destinazione disponibile.";
-            row.selected = !!plan.target && (previous ? wasSelected : true);
+            row.selected = !!plan.target && !((_plan$access = plan.access) !== null && _plan$access !== void 0 && _plan$access.error) && (previous ? wasSelected : true);
           });
         }, function (e) {
           row.status = "BLOCKED";
           row.detail = message(e);
         });
-        return Promise.resolve(_temp12 && _temp12.then ? _temp12.then(_temp13) : _temp13(_temp12));
+        return Promise.resolve(_temp10 && _temp10.then ? _temp10.then(_temp11) : _temp11(_temp10));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1196,19 +1268,19 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         busy = true;
         notify();
         render();
-        var _temp11 = _finallyRethrows(function () {
+        var _temp1 = _finallyRethrows(function () {
           return _catch(function () {
             return Promise.resolve(action()).then(function () {});
           }, function (e) {
             notify(message(e));
           });
-        }, function (_wasThrown, _result5) {
+        }, function (_wasThrown, _result3) {
           busy = false;
           render();
-          if (_wasThrown) throw _result5;
-          return _result5;
+          if (_wasThrown) throw _result3;
+          return _result3;
         });
-        return Promise.resolve(_temp11 && _temp11.then ? _temp11.then(function () {}) : void 0);
+        return Promise.resolve(_temp1 && _temp1.then ? _temp1.then(function () {}) : void 0);
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1253,7 +1325,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var app = document.createElement("section");
     app.className = local ? "mw local" : "mw";
     // Markup costante. I dati dei servizi e dei drop vengono sempre inseriti come testo.
-    app.innerHTML = "\n    <header>".concat(icon("product", 20), "<h1>Maturity Watermark</h1>\n      <span class=\"demo\" hidden=\"hidden\">DEMO LOCALE</span>\n      <button class=\"right icon export\" title=\"Esporta log\" aria-label=\"Esporta log\">").concat(icon("export"), "</button>\n    </header>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>Log JSON</strong> \xB7 Se il download \xE8 bloccato, seleziona e copia il testo.\n      <textarea readonly=\"readonly\" aria-label=\"Log JSON\"></textarea>\n      <button class=\"selectLog\">Seleziona tutto</button> <button class=\"closeLog\">Chiudi</button>\n    </div>\n    <div class=\"setup\">\n      <label><span>Piattaforma</span><select class=\"tenant\"></select></label>\n      <label><span>Security Context \xB7 Owner</span><select class=\"context\"></select></label>\n    </div>\n    <div class=\"drop\">").concat(icon("drop", 30), "<div><strong>Trascina qui Physical Product o Drawing</strong>\n      <div class=\"hint\">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>\n    </div>\n    <div class=\"bar\">\n      <button class=\"icon refresh\" title=\"Aggiorna\" aria-label=\"Aggiorna\">").concat(icon("refresh"), "</button>\n      <button class=\"clear\">Svuota</button>\n      <span class=\"count\"></span>\n      <label class=\"right\"><input class=\"dry\" type=\"checkbox\" checked=\"checked\" />Dry Run</label>\n      <button class=\"primary run\"></button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">Annulla</button><button class=\"primary accept\">Conferma cambio di stato</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"scroll\"><table aria-label=\"Oggetti e MaturityWatermark\">\n      <thead><tr><th><input class=\"all\" type=\"checkbox\" aria-label=\"Seleziona tutti gli oggetti disponibili\" /></th>\n        <th>Oggetto \xB7 Revisione</th><th>Stato attuale</th><th>Destinazione</th>\n        <th>Valore originale</th><th>Nuovo valore</th><th>Esito</th>\n      </tr></thead><tbody></tbody></table>\n      <div class=\"empty\">Nessun oggetto caricato</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
+    app.innerHTML = "\n    <header>".concat(icon("product", 20), "<h1>Maturity Watermark</h1>\n      <span class=\"demo\" hidden=\"hidden\">DEMO LOCALE</span>\n      <button class=\"right icon export\" title=\"Esporta log\" aria-label=\"Esporta log\">").concat(icon("export"), "</button>\n    </header>\n    <div class=\"log\" hidden=\"hidden\">\n      <strong>Log JSON</strong> \xB7 Se il download \xE8 bloccato, seleziona e copia il testo.\n      <textarea readonly=\"readonly\" aria-label=\"Log JSON\"></textarea>\n      <button class=\"selectLog\">Seleziona tutto</button> <button class=\"closeLog\">Chiudi</button>\n    </div>\n    <div class=\"setup\">\n      <label><span>Piattaforma</span><select class=\"tenant\"></select></label>\n      <label><span>Ruolo corrente</span><select class=\"context\" aria-label=\"Credenziali preferite dell\u2019utente\"></select></label>\n    </div>\n    <div class=\"drop\">").concat(icon("drop", 30), "<div><strong>Trascina qui Physical Product o Drawing</strong>\n      <div class=\"hint\">3DSearch, Bookmark Editor o ENOVIA Content Explorer</div></div>\n    </div>\n    <div class=\"bar\">\n      <button class=\"icon refresh\" title=\"Aggiorna\" aria-label=\"Aggiorna\">").concat(icon("refresh"), "</button>\n      <button class=\"clear\">Svuota</button>\n      <span class=\"count\"></span>\n      <label class=\"right\"><input class=\"dry\" type=\"checkbox\" checked=\"checked\" />Dry Run</label>\n      <button class=\"primary run\"></button>\n    </div>\n    <div class=\"confirm\" hidden=\"hidden\"><strong></strong>\n      <button class=\"right cancel\">Annulla</button><button class=\"primary accept\">Conferma cambio di stato</button>\n    </div>\n    <div class=\"alert\" role=\"alert\" hidden=\"hidden\"></div>\n    <div class=\"scroll\"><table aria-label=\"Oggetti e MaturityWatermark\">\n      <thead><tr><th><input class=\"all\" type=\"checkbox\" aria-label=\"Seleziona tutti gli oggetti disponibili\" /></th>\n        <th>Oggetto \xB7 Revisione</th><th>Space</th><th>Ruolo per l\u2019operazione</th><th>Stato attuale</th><th>Destinazione</th>\n        <th>Watermark</th><th>Esito</th>\n      </tr></thead><tbody></tbody></table>\n      <div class=\"empty\">Nessun oggetto caricato</div>\n    </div>\n    <footer role=\"status\"><span class=\"summary\"></span><span class=\"right hint\"></span></footer>");
     host.appendChild(app);
     resolveIcons(app);
     var find = function find(selector) {
@@ -1319,12 +1391,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       node.value = value;
       return node;
     }
-    function valueCell(value) {
-      return element("td", value === "" ? "«vuoto»" : value !== null && value !== void 0 ? value : "—", value === "" ? "hint" : "value");
+    function valueText(value) {
+      return element("span", value === "" ? "«vuoto»" : value !== null && value !== void 0 ? value : "—", value === "" ? "hint" : "value");
     }
     var eligible = function eligible(r) {
-      var _r$plan;
-      return !!((_r$plan = r.plan) !== null && _r$plan !== void 0 && _r$plan.target) && ["READY", "DRY_RUN"].includes(r.status);
+      var _r$plan, _r$plan$access;
+      return !!((_r$plan = r.plan) !== null && _r$plan !== void 0 && _r$plan.target) && !((_r$plan$access = r.plan.access) !== null && _r$plan$access !== void 0 && _r$plan$access.error) && ["READY", "DRY_RUN"].includes(r.status);
     };
     var selected = function selected() {
       return rows.filter(function (r) {
@@ -1340,7 +1412,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var available = rows.filter(eligible).length;
       var totals = new Map();
       tenant.disabled = true; // sempre la piattaforma corrente del dashboard
-      context.disabled = locked || !!rows.length || !tenant.value || context.options.length < 2;
+      context.disabled = true; // credenziali preferite dell'utente, solo informative
       all.disabled = locked || !available;
       all.checked = count > 0 && count === available;
       all.indeterminate = count > 0 && count < available;
@@ -1354,15 +1426,33 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       find(".empty").hidden = !!rows.length;
       find(".count").textContent = count + " selezionati su " + rows.length;
       confirm.hidden = !confirming;
-      find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value + " come Owner (" + context.value + ")?";
+      var roles = new Map();
+      var _iterator2 = _createForOfIteratorHelper(selected()),
+        _step2;
+      try {
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var r = _step2.value;
+          if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
+        }
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
+      }
+      find(".confirm strong").textContent = "Cambiare lo stato di " + count + " oggetti su " + tenant.value + (roles.size ? "? Ruoli usati: " + _toConsumableArray(roles).map(function (_ref4) {
+        var _ref5 = _slicedToArray(_ref4, 2),
+          role = _ref5[0],
+          n = _ref5[1];
+        return role + " " + n;
+      }).join(", ") : "?");
       find("footer .hint").textContent = dry.checked ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta";
       tbody.replaceChildren();
-      var _iterator2 = _createForOfIteratorHelper(rows),
-        _step2;
+      var _iterator3 = _createForOfIteratorHelper(rows),
+        _step3;
       try {
         var _loop = function _loop() {
           var _kinds, _r$observed;
-          var r = _step2.value;
+          var r = _step3.value;
           var p = r.plan,
             tr = document.createElement("tr"),
             active = eligible(r);
@@ -1384,6 +1474,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           var kind = (_kinds = kinds[(p === null || p === void 0 ? void 0 : p.kind) || r.kind]) === null || _kinds === void 0 ? void 0 : _kinds.label;
           product.append(element("strong", (p === null || p === void 0 ? void 0 : p.title) || r.title), document.createTextNode(p ? " · " + p.revision : ""), pid);
           if (kind) product.append(element("small", kind, "hint"));
+          tr.insertCell().textContent = (p === null || p === void 0 ? void 0 : p.space) || "—";
+          var role = tr.insertCell(),
+            access = p === null || p === void 0 ? void 0 : p.access;
+          if (access) {
+            role.append(element("strong", access.label), element("small", access.required, access.role === ownerRole ? "warn" : "hint"));
+            if (access.error) role.append(element("small", access.error, "error"));
+            role.title = access.context || "";
+          } else role.textContent = "—";
           var state = ((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || (p === null || p === void 0 ? void 0 : p.state),
             badge = state && element("span", stateLabel(state), "badge " + state);
           if (badge) badge.title = state;
@@ -1392,37 +1490,44 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           if (p !== null && p !== void 0 && p.target) {
             var select = document.createElement("select");
             select.setAttribute("aria-label", "Destinazione " + r.id);
-            for (var _i = 0, _arr = [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]; _i < _arr.length; _i++) {
-              var _arr$_i = _slicedToArray(_arr[_i], 2),
-                move = _arr$_i[0],
-                _label = _arr$_i[1];
+            for (var _i2 = 0, _arr2 = [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]; _i2 < _arr2.length; _i2++) {
+              var _arr2$_i = _slicedToArray(_arr2[_i2], 2),
+                move = _arr2$_i[0],
+                _label = _arr2$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
-              var _iterator3 = _createForOfIteratorHelper(p.options),
-                _step3;
+              var _iterator4 = _createForOfIteratorHelper(p.options),
+                _step4;
               try {
-                for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-                  var s = _step3.value;
+                for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+                  var s = _step4.value;
                   if (direction(p.state, s) === move) group.append(option(s, stateLabel(s)));
                 }
               } catch (err) {
-                _iterator3.e(err);
+                _iterator4.e(err);
               } finally {
-                _iterator3.f();
+                _iterator4.f();
               }
               if (group.children.length) select.append(group);
             }
             select.value = p.target;
-            select.disabled = locked || !active;
+            select.disabled = locked || !["READY", "DRY_RUN"].includes(r.status);
             select.onchange = function () {
+              var _p$access;
               p.target = select.value;
+              withAccess(api, p);
               r.status = "READY";
               r.detail = "";
+              r.selected = !((_p$access = p.access) !== null && _p$access !== void 0 && _p$access.error);
               render();
             };
             target.append(select);
           } else target.textContent = "—";
-          tr.append(valueCell(p === null || p === void 0 ? void 0 : p.watermark), valueCell(p !== null && p !== void 0 && p.target ? watermarkFor(p.target) : undefined));
+          var mark = tr.insertCell();
+          if (p) {
+            mark.append(valueText(p.watermark));
+            if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
+          } else mark.textContent = "—";
           var _statuses$r$status = _slicedToArray(statuses[r.status], 2),
             label = _statuses$r$status[0],
             css = _statuses$r$status[1],
@@ -1433,44 +1538,36 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           tbody.append(tr);
           totals.set(label, 1 + (totals.get(label) || 0));
         };
-        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+        for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
           _loop();
         }
       } catch (err) {
-        _iterator2.e(err);
+        _iterator3.e(err);
       } finally {
-        _iterator2.f();
+        _iterator3.f();
       }
-      find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." : _toConsumableArray(totals).map(function (_ref4) {
-        var _ref5 = _slicedToArray(_ref4, 2),
-          label = _ref5[0],
-          n = _ref5[1];
+      find(".summary").textContent = busy ? "Operazione in corso… Non chiudere il widget." : _toConsumableArray(totals).map(function (_ref6) {
+        var _ref7 = _slicedToArray(_ref6, 2),
+          label = _ref7[0],
+          n = _ref7[1];
         return label + " " + n;
-      }).join(" · ") || (api ? "Pronto per il caricamento" : "Seleziona il Security Context");
+      }).join(" · ") || (api ? "Pronto per il caricamento" : "Lettura delle credenziali…");
     }
-    context.onchange = function () {
-      return task(function () {
-        dry.checked = savedDry();
-        api = context.value ? cloud(platform.waf, services.find(function (s) {
-          return s.platformId === tenant.value;
-        }), context.value) : null;
-      });
-    };
     function reload() {
       return task(function () {
         try {
-          function _temp0() {
+          function _temp8() {
             if (rows.some(needsReview)) notify("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle.");
           }
           if (!rows.length) return initialize();
           dry.checked = savedDry();
-          var _temp9 = _forOf(rows, function (row) {
-            var _temp8 = function () {
+          var _temp7 = _forOf(rows, function (row) {
+            var _temp6 = function () {
               if (!row.error && !needsReview(row)) return Promise.resolve(inspect(row)).then(function () {});
             }();
-            if (_temp8 && _temp8.then) return _temp8.then(function () {});
+            if (_temp6 && _temp6.then) return _temp6.then(function () {});
           });
-          return Promise.resolve(_temp9 && _temp9.then ? _temp9.then(_temp0) : _temp0(_temp9));
+          return Promise.resolve(_temp7 && _temp7.then ? _temp7.then(_temp8) : _temp8(_temp7));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -1485,8 +1582,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       render();
     };
     all.onchange = function () {
-      for (var _i2 = 0, _rows = rows; _i2 < _rows.length; _i2++) {
-        var row = _rows[_i2];
+      for (var _i3 = 0, _rows = rows; _i3 < _rows.length; _i3++) {
+        var row = _rows[_i3];
         row.selected = eligible(row) && all.checked;
       }
       render();
@@ -1501,11 +1598,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         simulation = dry.checked;
       return task(function () {
         try {
-          function _temp10() {
+          function _temp0() {
             dry.checked = savedDry();
             if (rows.some(needsReview)) notify("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.");
           }
-          var _temp1 = _forOf(batch, function (row) {
+          var _temp9 = _forOf(batch, function (row) {
             row.status = "BUSY";
             row.detail = "";
             render();
@@ -1514,7 +1611,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               if (row.status !== "DRY_RUN") row.selected = false;
             });
           });
-          return Promise.resolve(_temp1 && _temp1.then ? _temp1.then(_temp10) : _temp10(_temp1));
+          return Promise.resolve(_temp9 && _temp9.then ? _temp9.then(_temp0) : _temp0(_temp9));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -1588,7 +1685,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         drop: function drop(raw) {
           _drop.classList.remove("over");
           if (busy || confirming) return notify("Completa l’operazione corrente, poi ripeti il trascinamento.");
-          if (!api) return notify("Seleziona il Security Context prima di trascinare gli oggetti.");
+          if (!api) return notify("Credenziali non ancora disponibili. Attendi o premi Aggiorna.");
           task(function () {
             return load(parseDrop(raw, tenant.value));
           });
@@ -1635,7 +1732,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       preview: preview,
       demo: demo,
       parseDrop: parseDrop,
-      contexts: contexts,
+      credentials: credentials,
+      accessFor: accessFor,
       cloud: cloud,
       discover: discover,
       currentPlatform: currentPlatform,
