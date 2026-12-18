@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/">
 <head>
 <title>Maturity Watermark</title>
@@ -220,7 +221,7 @@ function mount(host,WAF,DND){
  const space=field("3DSpace URL","https://tenant-eu1-space.3dexperience.3ds.com/enovia");
  const tenant=field("Tenant ID","R...");
  const context=field("SecurityContext","ctx::VPLMProjectLeader.Company.Space");
- try{tenant.value=root.widget?.getValue("PlatFormInstanceId")||"";}catch{}
+ try{tenant.value=(typeof widget!=="undefined"?widget:root.widget)?.getValue("PlatFormInstanceId")||"";}catch{}
  const arm=el("input",{type:"checkbox"});arm.disabled=!MWConfig.enableLiveWrites;
  const armLabel=el("label",{class:"mw-inline"});armLabel.append(arm,document.createTextNode("Arm live writes (staging only)"));
  form.append(armLabel);
@@ -306,12 +307,20 @@ function mount(host,WAF,DND){
  root.addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue="";}});
  render();
 }
-function boot(){const host=root.widget?.body||document.getElementById("mw-host")||document.body;if(typeof root.require==="function"&&root.widget){
-  root.require(["DS/WAFData/WAFData","DS/DataDragAndDrop/DataDragAndDrop"],(w,d)=>mount(host,w,d),()=>mount(host,null,null));
- }else mount(host,null,null);}
-if(root.widget&&typeof root.widget.addEvent==="function")root.widget.addEvent("onLoad",boot);
+function boot(){
+ const uwa=typeof widget!=="undefined"?widget:root.widget;
+ const host=uwa?.body||document.getElementById("mw-host")||document.body;
+ const loader=typeof requirejs==="function"?requirejs:typeof require==="function"?require:root.require;
+ if(uwa&&typeof loader==="function"){
+  try{loader(["DS/WAFData/WAFData","DS/DataDragAndDrop/DataDragAndDrop"],(w,d)=>mount(host,w,d),()=>mount(host,null,null));}
+  catch(e){mount(host,null,null);}
+ }else mount(host,null,null);
+}
+if(typeof widget!=="undefined"&&widget&&typeof widget.addEvent==="function")widget.addEvent("onLoad",boot);
+else if(root.widget&&typeof root.widget.addEvent==="function")root.widget.addEvent("onLoad",boot);
 else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })(globalThis);
+
 
 
 
