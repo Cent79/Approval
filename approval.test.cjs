@@ -42,6 +42,8 @@ test("Compass service discovery, Get Me and untrusted host rejection", async () 
   } }, service);
   assert.deepEqual(found.preferred, me.preferred);
   assert.deepEqual([...found.couples].sort(), [...me.couples].sort());
+  // Contesti impersonabili per le opzioni del widget: senza duplicati, ordinati per space e ruolo.
+  assert.deepEqual(found.contexts.map(c => c.role), ["VPLMProjectAdministrator", "VPLMProjectLeader"]);
   await assert.rejects(credentials({ authenticatedRequest(url, o) { o.onComplete({ collabspaces: [] }); } }, service), /preferite/);
   assert.throws(() => cloud({}, { ...service, url: service.url.replace(".com/", ".com.example/") }, me));
 });

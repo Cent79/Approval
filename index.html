@@ -94,6 +94,10 @@ html,body { height:100%;margin:0 }
 .mw td.mark .ico { width:22px;height:22px;line-height:22px;font-size:16px;color:#57b847;vertical-align:middle }
 .mw td.mark .wux-ui-3ds-check { font-size:15.6px }
 .mw td.mark .ico.free { color:#b4b6ba }
+/* Disegni sostitutivi se il font WebUX non si carica: tratto pieno come i glifi di Content Explorer. */
+.mw td.mark .ico.svg svg { stroke-width:2.6 }
+.mw td.mark .wux-ui-3ds-key.svg svg,.mw td.mark .wux-ui-3ds-lock-open.svg svg { fill:currentColor;stroke-width:1.2 }
+.mw td.mark .wux-ui-3ds-lock-open.svg svg { fill:none;stroke-width:2.2 }
 .mw td .detail { color:#77797c;margin-left:6px }
 /* Badge di maturità (wux-controls-label-secondary): 20px, contenuto 18px con rientro 3px, raggio 4px, 12px normale. */
 .mw .badge { display:inline-block;vertical-align:middle;height:20px;padding:1px 3px;font:400 12px/18px Arial,sans-serif;border-radius:4px;white-space:nowrap;text-align:center;color:white;background:#007da3 }
@@ -327,7 +331,8 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     try {
       return Promise.resolve(transport(waf, service)("modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces")).then(function (person) {
         var _pc$role, _pc$organization, _pc$collabspace;
-        var couples = new Set();
+        var couples = new Set(),
+          contexts = [];
         var _iterator9 = _createForOfIteratorHelper(person.collabspaces || []),
           _step9;
         try {
@@ -340,9 +345,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 var _pair$role, _pair$organization;
                 var pair = _step0.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
-                if (parts.every(function (p) {
+                if (!parts.every(function (p) {
                   return typeof p === "string" && p;
-                })) couples.add(parts.join("."));
+                }) || couples.has(parts.join("."))) continue;
+                couples.add(parts.join("."));
+                contexts.push({
+                  role: parts[0],
+                  organization: parts[1],
+                  space: parts[2]
+                });
               }
             } catch (err) {
               _iterator0.e(err);
@@ -365,9 +376,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           return typeof p === "string" && p;
         })) throw Error(t("Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze)."));
         if (!couples.size) throw Error(t("Nessun ruolo disponibile per l’utente."));
+        // Tutti i contesti impersonabili dall'utente, per space e ruolo: si sceglie nelle opzioni del widget.
+        contexts.sort(function (a, b) {
+          return (a.space + "." + a.role).localeCompare(b.space + "." + b.role);
+        });
         return {
           preferred: preferred,
-          couples: couples
+          couples: couples,
+          contexts: contexts
         };
       });
     } catch (e) {
@@ -383,9 +399,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       // Lo stato non viene mai riportato indietro in automatico.
       var changeThenWrite = function changeThenWrite(move) {
         try {
-          function _temp35() {
+          function _temp39() {
             return Promise.resolve(check("Verifica cambio di stato")).then(function (moved) {
-              function _temp33() {
+              function _temp37() {
                 return Promise.resolve(check("Verifica watermark")).then(function (updated) {
                   return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired ? result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato.")) : result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
                 });
@@ -401,7 +417,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 before: moved
               });
               var stamp, problem;
-              var _temp32 = _catch(function () {
+              var _temp36 = _catch(function () {
                 return Promise.resolve(api.write(id, desired, moved.stamp, context)).then(function (_api$write2) {
                   stamp = _api$write2;
                 });
@@ -411,7 +427,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   detail: message(e)
                 });
               });
-              return _temp32 && _temp32.then ? _temp32.then(_temp33) : _temp33(_temp32);
+              return _temp36 && _temp36.then ? _temp36.then(_temp37) : _temp37(_temp36);
             });
           }
           phase = "Cambio di stato";
@@ -421,7 +437,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             watermarkAfterChange: true
           });
           var failure;
-          var _temp34 = _catch(function () {
+          var _temp38 = _catch(function () {
             return Promise.resolve(api.promote(id, target, context)).then(function () {});
           }, function (e) {
             failure = e;
@@ -430,7 +446,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
             });
           });
-          return Promise.resolve(_temp34 && _temp34.then ? _temp34.then(_temp35) : _temp35(_temp34));
+          return Promise.resolve(_temp38 && _temp38.then ? _temp38.then(_temp39) : _temp39(_temp38));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -487,15 +503,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           if (!same(plan, before)) return result("STALE", t("Dati modificati. Aggiorna la tabella."));
           phase = "Verifica destinazione";
           return Promise.resolve(api.nextStates(id, context)).then(function (next) {
-            var _exit4 = false;
-            function _temp31(_result6) {
-              var _exit5 = false;
-              if (_exit4) return _result6;
-              function _temp29(_result9) {
-                if (_exit5) return _result9;
-                function _temp27() {
+            var _exit5 = false;
+            function _temp35(_result6) {
+              var _exit6 = false;
+              if (_exit5) return _result6;
+              function _temp33(_result9) {
+                if (_exit6) return _result9;
+                function _temp31() {
                   return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
-                    function _temp25() {
+                    function _temp29() {
                       return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
                         return restored.state === before.state && restored.watermark === before.watermark ? result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato.")) : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError)) : result("REVIEW", t("Ripristino non confermato. Verifica stato e attributo prima di intervenire."));
                       });
@@ -509,7 +525,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                       stamp: _final.stamp
                     });
                     var rollbackError;
-                    var _temp24 = _catch(function () {
+                    var _temp28 = _catch(function () {
                       return Promise.resolve(api.write(id, before.watermark, _final.stamp, context)).then(function () {});
                     }, function (e) {
                       rollbackError = e;
@@ -517,7 +533,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                         detail: message(e)
                       });
                     });
-                    return _temp24 && _temp24.then ? _temp24.then(_temp25) : _temp25(_temp24);
+                    return _temp28 && _temp28.then ? _temp28.then(_temp29) : _temp29(_temp28);
                   });
                 }
                 phase = "Cambio di stato";
@@ -526,7 +542,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   updated: updated
                 });
                 var failure;
-                var _temp26 = _catch(function () {
+                var _temp30 = _catch(function () {
                   return Promise.resolve(api.promote(id, target, context)).then(function () {});
                 }, function (e) {
                   failure = e;
@@ -535,22 +551,22 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                     rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
                   });
                 });
-                return _temp26 && _temp26.then ? _temp26.then(_temp27) : _temp27(_temp26);
+                return _temp30 && _temp30.then ? _temp30.then(_temp31) : _temp31(_temp30);
               }
               var updated = before;
-              var _temp28 = function () {
+              var _temp32 = function () {
                 if (before.watermark !== desired) {
-                  function _temp23() {
+                  function _temp27() {
                     return Promise.resolve(check("Verifica watermark")).then(function (_check2) {
                       updated = _check2;
                       if (problem !== null && problem !== void 0 && problem.rejected && same(before, updated)) {
                         var _result7 = result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
-                        _exit5 = true;
+                        _exit6 = true;
                         return _result7;
                       }
                       if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired) {
                         var _result8 = result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
-                        _exit5 = true;
+                        _exit6 = true;
                         return _result8;
                       }
                     });
@@ -561,7 +577,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                     before: before
                   });
                   var stamp, problem;
-                  var _temp22 = _catch(function () {
+                  var _temp26 = _catch(function () {
                     return Promise.resolve(api.write(id, desired, before.stamp, context)).then(function (_api$write) {
                       stamp = _api$write;
                     });
@@ -571,25 +587,25 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                       detail: message(e)
                     });
                   });
-                  return _temp22 && _temp22.then ? _temp22.then(_temp23) : _temp23(_temp22);
+                  return _temp26 && _temp26.then ? _temp26.then(_temp27) : _temp27(_temp26);
                 }
               }();
-              return _temp28 && _temp28.then ? _temp28.then(_temp29) : _temp29(_temp28);
+              return _temp32 && _temp32.then ? _temp32.then(_temp33) : _temp33(_temp32);
             }
             if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
             var move = direction(before.state, target);
             // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
             var afterChange = before.state === "OBSOLETE";
             if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") + (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." + (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") + " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
-            var _temp30 = function () {
+            var _temp34 = function () {
               if (afterChange) {
                 return Promise.resolve(changeThenWrite(move)).then(function (_await$changeThenWrit) {
-                  _exit4 = true;
+                  _exit5 = true;
                   return _await$changeThenWrit;
                 });
               }
             }();
-            return _temp30 && _temp30.then ? _temp30.then(_temp31) : _temp31(_temp30);
+            return _temp34 && _temp34.then ? _temp34.then(_temp35) : _temp35(_temp34);
           });
         });
       }, function (e) {
@@ -602,10 +618,10 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   var preview = function preview(api, id) {
     try {
       return Promise.resolve(api.read(id)).then(function (item) {
-        function _temp21() {
-          var _exit3 = false;
-          function _temp19(_result5) {
-            if (_exit3) return _result5;
+        function _temp25() {
+          var _exit4 = false;
+          function _temp23(_result5) {
+            if (_exit4) return _result5;
             // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
             var at = states.indexOf(item.state);
             var promotes = states.filter(function (s, i) {
@@ -621,7 +637,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             }));
           }
           var next;
-          var _temp18 = _catch(function () {
+          var _temp22 = _catch(function () {
             return Promise.resolve(api.nextStates(id, api.me ? widestContext(api.me, item) : undefined)).then(function (_api$nextStates) {
               next = _api$nextStates;
             });
@@ -630,14 +646,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               options: [],
               reason: message(e)
             });
-            _exit3 = true;
+            _exit4 = true;
             return _item$options$reason;
           });
-          return _temp18 && _temp18.then ? _temp18.then(_temp19) : _temp19(_temp18);
+          return _temp22 && _temp22.then ? _temp22.then(_temp23) : _temp23(_temp22);
         }
-        var _temp20 = function () {
+        var _temp24 = function () {
           if (typeof api.info === "function") {
-            var _temp17 = _catch(function () {
+            var _temp21 = _catch(function () {
               return Promise.resolve(api.info(id)).then(function (info) {
                 if (info) {
                   item.latest = info.latest;
@@ -647,11 +663,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 }
               });
             }, function () {});
-            if (_temp17 && _temp17.then) return _temp17.then(function () {});
+            if (_temp21 && _temp21.then) return _temp21.then(function () {});
           }
         }();
         // Informativo: se l'indice 6W non risponde le colonne di Content Explorer restano vuote.
-        return _temp20 && _temp20.then ? _temp20.then(_temp21) : _temp21(_temp20);
+        return _temp24 && _temp24.then ? _temp24.then(_temp25) : _temp25(_temp24);
       });
     } catch (e) {
       return Promise.reject(e);
@@ -1115,15 +1131,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     var _me$preferred;
     var fetch = function fetch(id, context) {
       try {
-        var _exit6 = false;
-        function _temp37(_result1) {
-          if (_exit6) return _result1;
+        var _exit7 = false;
+        function _temp41(_result1) {
+          if (_exit7) return _result1;
           throw last;
         }
         // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
         var order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
         var last;
-        var _temp36 = _forOf(order, function (kind) {
+        var _temp40 = _forOf(order, function (kind) {
           return _catch(function () {
             return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "GET", undefined, context)).then(function (_request2) {
               var m = member(_request2, id);
@@ -1132,7 +1148,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 kind: kind,
                 m: m
               };
-              _exit6 = true;
+              _exit7 = true;
               return _kind$m;
             });
           }, function (e) {
@@ -1140,9 +1156,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             if (!e.rejected) throw e;
           });
         }, function () {
-          return _exit6;
+          return _exit7;
         });
-        return Promise.resolve(_temp36 && _temp36.then ? _temp36.then(_temp37) : _temp37(_temp36));
+        return Promise.resolve(_temp40 && _temp40.then ? _temp40.then(_temp41) : _temp41(_temp40));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1531,19 +1547,22 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   function mount(host, platform) {
     var initialize = function initialize() {
       try {
-        var _exit2 = false;
-        function _temp16(_result4) {
-          if (_exit2) return _result4;
+        var _exit3 = false;
+        function _temp20(_result4) {
+          if (_exit3) return _result4;
           services = [];
           api = null;
           return Promise.resolve(discover(platform.compass)).then(function (_discover) {
             services = currentPlatform(_discover, platform.uwa.getValue("x3dPlatformId"));
             platformId = services[0].platformId;
-            preference("approvalPlatform", t("Piattaforma"), platformId, platformId);
+            preference("approvalPlatform", t("Piattaforma"), platformId, [{
+              value: platformId,
+              label: platformId
+            }]);
             return Promise.resolve(connect()).then(function () {});
           });
         }
-        var _temp15 = function () {
+        var _temp19 = function () {
           if (local) {
             api = demo();
             platformId = "DEMO";
@@ -1555,11 +1574,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 kind: api.kinds[i]
               };
             }))).then(function () {
-              _exit2 = true;
+              _exit3 = true;
             });
           }
         }();
-        return Promise.resolve(_temp15 && _temp15.then ? _temp15.then(_temp16) : _temp16(_temp15));
+        return Promise.resolve(_temp19 && _temp19.then ? _temp19.then(_temp20) : _temp20(_temp19));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1575,11 +1594,18 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         var space = service.url.replace(/\/$/, "");
         iconBase = space + "/snresources/images/icons/";
         useNativeAssets(space);
-        return Promise.resolve(credentials(platform.waf, service)).then(function (me) {
-          var p = me.preferred;
-          contextId = [p.role, p.organization, p.space].join(".");
-          preference("approvalContext", t("Contesto corrente"), contextId, roleLabel(p.role) + " · " + p.organization + " · " + p.space);
-          api = cloud(platform.waf, service, me);
+        return Promise.resolve(credentials(platform.waf, service)).then(function (_credentials) {
+          me = _credentials;
+          me["default"] = me.preferred;
+          currentService = service;
+          var chosen = chooseContext();
+          var options = (me.contexts.length ? me.contexts : [chosen]).map(function (c) {
+            return {
+              value: contextKey(c),
+              label: contextText(c)
+            };
+          });
+          preference("approvalContext", t("Contesto corrente"), contextKey(chosen), options);
         });
       } catch (e) {
         return Promise.reject(e);
@@ -1587,11 +1613,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     };
     var load = function load(refs) {
       try {
-        function _temp14() {
+        function _temp18() {
           if (duplicates) notify(t("Oggetti già presenti ignorati · {0}", duplicates));
         }
         var duplicates = 0;
-        var _temp13 = _forOf(refs, function (ref) {
+        var _temp17 = _forOf(refs, function (ref) {
           if (!ref.error && rows.some(function (r) {
             return !r.error && r.id === ref.id;
           })) {
@@ -1603,7 +1629,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             detail: ref.error
           });
           rows.push(row);
-          var _temp12 = function () {
+          var _temp16 = function () {
             if (ref.error) record({
               event: "DROP_REJECTED",
               id: ref.id,
@@ -1614,16 +1640,16 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               return Promise.resolve(inspect(row)).then(function () {});
             }
           }();
-          if (_temp12 && _temp12.then) return _temp12.then(function () {});
+          if (_temp16 && _temp16.then) return _temp16.then(function () {});
         });
-        return Promise.resolve(_temp13 && _temp13.then ? _temp13.then(_temp14) : _temp14(_temp13));
+        return Promise.resolve(_temp17 && _temp17.then ? _temp17.then(_temp18) : _temp18(_temp17));
       } catch (e) {
         return Promise.reject(e);
       }
     }; // Icone della barra e glifi della griglia presi dalle risorse 3DSpace di Content Explorer.
     var inspect = function inspect(row) {
       try {
-        function _temp11() {
+        function _temp15() {
           var _row$plan, _row$plan2;
           record({
             id: row.id,
@@ -1644,7 +1670,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           selected: false
         });
         render();
-        var _temp10 = _catch(function () {
+        var _temp14 = _catch(function () {
           return Promise.resolve(preview(api, row.id)).then(function (plan) {
             var _plan$access;
             if (previous && plan.options.includes(previous.target)) withAccess(api, Object.assign(plan, {
@@ -1659,7 +1685,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           row.status = "BLOCKED";
           row.detail = message(e);
         });
-        return Promise.resolve(_temp10 && _temp10.then ? _temp10.then(_temp11) : _temp11(_temp10));
+        return Promise.resolve(_temp14 && _temp14.then ? _temp14.then(_temp15) : _temp15(_temp14));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1670,7 +1696,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         busy = true;
         notify();
         render();
-        var _temp1 = _finallyRethrows(function () {
+        var _temp13 = _finallyRethrows(function () {
           return _catch(function () {
             return Promise.resolve(action()).then(function () {});
           }, function (e) {
@@ -1682,11 +1708,34 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           if (_wasThrown) throw _result3;
           return _result3;
         });
-        return Promise.resolve(_temp1 && _temp1.then ? _temp1.then(function () {}) : void 0);
+        return Promise.resolve(_temp13 && _temp13.then ? _temp13.then(function () {}) : void 0);
       } catch (e) {
         return Promise.reject(e);
       }
     };
+    // Dopo la modifica delle opzioni: nuovo contesto di partenza e righe rilette con i ruoli adattati.
+    var contextChanged = function contextChanged() {
+      try {
+        function _temp12() {
+          record({
+            event: "CONTEXT",
+            context: contextId
+          });
+          return true;
+        }
+        if (!me || platform.uwa.getValue("approvalContext") === contextId) return Promise.resolve(false);
+        chooseContext();
+        var _temp11 = _forOf(rows, function (row) {
+          var _temp10 = function () {
+            if (!row.error && !needsReview(row)) return Promise.resolve(inspect(row)).then(function () {});
+          }();
+          if (_temp10 && _temp10.then) return _temp10.then(function () {});
+        });
+        return Promise.resolve(_temp11 && _temp11.then ? _temp11.then(_temp12) : _temp12(_temp11));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }; // Colonne: larghezza ridimensionabile trascinando il bordo dell'intestazione, ordinamento con un clic.
     if (host.querySelector(".mw")) return;
     var local = !platform;
     if (!local) host.textContent = ""; // rimuove il "Loading..." di UWA
@@ -1706,7 +1755,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       search: ["search", "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z M15.5 15.5 20 20"],
       dry: ["eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
       check: ["check", "M5 12.5l4.5 4.5L19 7"],
-      key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M16.5 7.5h.01"],
+      key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M15.5 7.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z"],
       unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"]
     };
     var icon = function icon(name) {
@@ -1797,30 +1846,48 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       } catch (e) {/* preferenza non salvabile: resta la scelta corrente */}
     }
     // Voce informativa nelle opzioni del widget (menu Proprietà): una lista con il solo valore corrente.
-    function preference(name, label, value, text) {
+    // Voce nelle opzioni del widget (menu Proprietà). Con un solo valore la lista è di sola lettura.
+    function preference(name, label, value, options) {
       if (local) return;
       var uwa = platform.uwa,
-        options = [{
-          value: value,
-          label: text
-        }];
+        readonly = options.length < 2;
       try {
         var existing = typeof uwa.getPreference === "function" ? uwa.getPreference(name) : null;
-        if (existing) Object.assign(existing, {
-          label: label,
-          options: options,
-          defaultValue: value
-        });else uwa.addPreference({
+        var definition = {
           name: name,
           type: "list",
           label: label,
           defaultValue: value,
-          options: options
-        });
+          options: options,
+          readonly: readonly,
+          disabled: readonly
+        };
+        if (existing) Object.assign(existing, definition);else uwa.addPreference(definition);
         uwa.setValue(name, value);
       } catch (e) {/* opzioni non disponibili: il contesto resta nel log e nei tooltip */}
     }
-    // Colonne: larghezza ridimensionabile trascinando il bordo dell'intestazione, ordinamento con un clic.
+    var contextKey = function contextKey(c) {
+      return [c.role, c.organization, c.space].join(".");
+    };
+    var contextText = function contextText(c) {
+      return roleLabel(c.role) + " · " + c.organization + " · " + c.space;
+    };
+    var me = null,
+      currentService = null;
+    // Contesto scelto nelle opzioni (default: credenziali preferite). È il ruolo di partenza: in esecuzione
+    // il widget usa per ogni oggetto il ruolo minimo richiesto, se l'utente può impersonarlo nello space dell'oggetto.
+    function chooseContext() {
+      var saved = platform.uwa.getValue("approvalContext");
+      var chosen = me.contexts.find(function (c) {
+        return contextKey(c) === saved;
+      }) || me.contexts.find(function (c) {
+        return contextKey(c) === contextKey(me["default"]);
+      }) || me["default"];
+      me.preferred = chosen;
+      contextId = contextKey(chosen);
+      api = cloud(platform.waf, currentService, me);
+      return chosen;
+    }
     var statusText = function statusText(r) {
       return t(statuses[r.status][0]);
     };
@@ -2439,18 +2506,26 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     function reload() {
       return task(function () {
         try {
-          function _temp8() {
-            if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
+          var _exit2 = false;
+          function _temp9(_contextChanged) {
+            function _temp8() {
+              if (rows.some(needsReview)) notify(t("Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle."));
+            }
+            if (_contextChanged) {
+              _exit2 = true;
+              return;
+            }
+            var _temp7 = _forOf(rows, function (row) {
+              var _temp6 = function () {
+                if (!row.error && !needsReview(row)) return Promise.resolve(inspect(row)).then(function () {});
+              }();
+              if (_temp6 && _temp6.then) return _temp6.then(function () {});
+            });
+            return _temp7 && _temp7.then ? _temp7.then(_temp8) : _temp8(_temp7);
           }
           if (!rows.length) return initialize();
           setDry(savedDry());
-          var _temp7 = _forOf(rows, function (row) {
-            var _temp6 = function () {
-              if (!row.error && !needsReview(row)) return Promise.resolve(inspect(row)).then(function () {});
-            }();
-            if (_temp6 && _temp6.then) return _temp6.then(function () {});
-          });
-          return Promise.resolve(_temp7 && _temp7.then ? _temp7.then(_temp8) : _temp8(_temp7));
+          return Promise.resolve(local ? _temp9(!local && contextChanged()) : Promise.resolve(!local && contextChanged()).then(_temp9));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -2477,11 +2552,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         simulation = isDry();
       return task(function () {
         try {
-          function _temp0() {
+          function _temp1() {
             setDry(savedDry());
             if (rows.some(needsReview)) notify(t("Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere."));
           }
-          var _temp9 = _forOf(batch, function (row) {
+          var _temp0 = _forOf(batch, function (row) {
             row.status = "BUSY";
             row.detail = "";
             render();
@@ -2490,7 +2565,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               if (row.status !== "DRY_RUN") row.selected = false;
             });
           });
-          return Promise.resolve(_temp9 && _temp9.then ? _temp9.then(_temp0) : _temp0(_temp9));
+          return Promise.resolve(_temp0 && _temp0.then ? _temp0.then(_temp1) : _temp1(_temp0));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -2620,6 +2695,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         }
       });
       platform.uwa.addEvent("onRefresh", reload);
+      // Salvataggio delle opzioni del widget: applica subito il contesto scelto.
+      platform.uwa.addEvent("endEdit", function () {
+        return task(function () {
+          return contextChanged();
+        });
+      });
       connectTags();
     }
     window.addEventListener("beforeunload", function (event) {
