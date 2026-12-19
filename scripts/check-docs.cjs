@@ -23,7 +23,7 @@ if (code.length && !docs.length) {
 if (changed.includes("index.html")) {
   const top = JSON.parse(require("node:fs").readFileSync("src/changelog.json", "utf8"))[0].version;
   let previous = [];
-  try { previous = JSON.parse(execFileSync("git", ["show", base + ":src/changelog.json"], { encoding: "utf8" })).map(e => e.version); }
+  try { previous = JSON.parse(execFileSync("git", ["show", base + ":src/changelog.json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).map(e => e.version); }
   catch (e) { /* la base non ha ancora il changelog */ }
   if (previous.includes(top)) {
     console.error("index.html è cambiato ma la versione " + top + " esiste già nella base: esegui npm run release -- <id> <tipo> " +
