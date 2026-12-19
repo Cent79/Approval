@@ -54,6 +54,6 @@
 ## Domande aperte
 
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
-- **Approvazione (PR 18):** da verificare sul tenant che `ApprovedBy` e `ApprovedDate` esistano in `dseno:EnterpriseAttributes` dei Physical Product con questi nomi, che siano stringhe e che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS`. Da verificare anche se getNextStates cambia davvero secondo il ruolo e che il ruolo Administrator sia `VPLMAdmin`.
+- **Approvazione (PR 18):** da verificare sul tenant che `ApprovedBy` e `ApprovedDate` esistano in `dseno:EnterpriseAttributes` dei Physical Product con questi nomi, che siano stringhe e che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS`. Da verificare anche se getNextStates cambia davvero secondo il ruolo.
 - **Scritture in batch** (PR 17): funzionano sul tenant (collaudo del 18/12/2026). Resta da documentare con un log reale la forma della risposta di `bulkupdate` e il comportamento con un oggetto rifiutato nel gruppo.
 - Le verifiche sul tenant ancora da fare sono elencate in fondo a `docs/tenant-3dexperience.md`.
