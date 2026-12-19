@@ -219,7 +219,7 @@
   ],
   [
    "Filtrer et rechercher",
-   "{{Filtra assiemi}}, {{Filtra parti}} et {{Filtra tavole}} n’affichent que les objets de ce type. {{Trova}} met en évidence les lignes contenant un texte (Entrée passe à la suivante) ; {{Cerca}} n’affiche que ces lignes.",
+   "{{Filtra assiemi}}, {{Filtra parti}} et {{Filtra tavole}} n’affichent que les objets de ce type. {{Trova}} met en évidence les lignes contenant un texte (Entrée les sélectionne toutes ; une nouvelle pression sur Entrée les désélectionne) ; {{Cerca}} n’affiche que ces lignes.",
    "Vous pouvez aussi filtrer la grille avec le panneau 6WTags du dashboard : type, état de maturité, espace collaboratif, cible, rôle et résultat."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "Le choix du Dry Run est mémorisé.",
   "26.12.18 003/style": "Interface alignée sur le style de 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Les états accessibles sont lus correctement quel que soit le format de la réponse.",
-  "26.12.18 001/server-reason": "Quand la plateforme refuse une opération, la ligne affiche le motif."
+  "26.12.18 001/server-reason": "Quand la plateforme refuse une opération, la ligne affiche le motif.",
+  "26.12.19 008/find-select": "Dans Trouver, Entrée sélectionne toutes les lignes mises en évidence et une seconde pression sur Entrée les désélectionne."
  }
 }

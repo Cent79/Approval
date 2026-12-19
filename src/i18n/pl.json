@@ -219,7 +219,7 @@
   ],
   [
    "Filtrowanie i wyszukiwanie",
-   "{{Filtra assiemi}}, {{Filtra parti}} i {{Filtra tavole}} pokazują tylko obiekty danego typu. {{Trova}} wyróżnia wiersze zawierające tekst (Enter przechodzi do następnego); {{Cerca}} pokazuje tylko te wiersze.",
+   "{{Filtra assiemi}}, {{Filtra parti}} i {{Filtra tavole}} pokazują tylko obiekty danego typu. {{Trova}} wyróżnia wiersze zawierające tekst (Enter zaznacza je wszystkie; kolejny Enter usuwa zaznaczenie); {{Cerca}} pokazuje tylko te wiersze.",
    "Tabelę można też filtrować panelem 6WTags dashboardu: typ, stan dojrzałości, przestrzeń współpracy, cel, rola i wynik."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "Wybór Dry Run jest zapamiętywany.",
   "26.12.18 003/style": "Interfejs dopasowany do stylu 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Osiągalne stany są odczytywane poprawnie niezależnie od formatu odpowiedzi.",
-  "26.12.18 001/server-reason": "Gdy platforma odrzuci operację, wiersz pokazuje powód."
+  "26.12.18 001/server-reason": "Gdy platforma odrzuci operację, wiersz pokazuje powód.",
+  "26.12.19 008/find-select": "W poleceniu Znajdź Enter zaznacza wszystkie wyróżnione wiersze, a drugi Enter usuwa zaznaczenie."
  }
 }

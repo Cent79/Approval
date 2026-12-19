@@ -48,7 +48,7 @@ Altezza 20px, rientro `1px 3px`, raggio 4px, 12px peso normale, testo bianco.
 | Cambia stato | `{space}/webapps/IPClassifyUXUtil/assets/icons/22/I_Lifecycle22.png` |
 | Esporta log | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Export_22.png` |
 | Svuota | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_DeleteRecoverable_22.png` |
-| Trova (evidenzia, Invio per la successiva) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Find_22.png` |
+| Trova (evidenzia; Invio seleziona le righe trovate, un altro Invio le deseleziona) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Find_22.png` |
 | Cerca (filtra le righe) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Search_22.png` |
 | Novità delle versioni (PR 25) | `{space}/webapps/ContentExplorer/assets/icons/22/I_CommonIcon_Clock_22.png` (icona Recent di CE) |
 | Guida (PR 25) | glifo WebUX `wux-ui-3ds-help` (CE non ha un’icona Guida a 22px: `I_CommonIcon_Help_22.png` non esiste; esiste `I_CommonIcon_Information_22.png`) |

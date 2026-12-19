@@ -219,7 +219,7 @@
   ],
   [
    "Filtrare e cercare",
-   "{{Filtra assiemi}}, {{Filtra parti}} e {{Filtra tavole}} mostrano solo gli oggetti di quel tipo. {{Trova}} evidenzia le righe che contengono un testo (Invio passa alla successiva); {{Cerca}} mostra solo quelle righe.",
+   "{{Filtra assiemi}}, {{Filtra parti}} e {{Filtra tavole}} mostrano solo gli oggetti di quel tipo. {{Trova}} evidenzia le righe che contengono un testo (Invio le seleziona tutte; un altro Invio le deseleziona); {{Cerca}} mostra solo quelle righe.",
    "Puoi filtrare la griglia anche con il pannello 6WTags del dashboard: tipo, stato di maturità, spazio collaborativo, destinazione, ruolo ed esito."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "La scelta del Dry Run viene ricordata.",
   "26.12.18 003/style": "Interfaccia allineata allo stile di 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Gli stati raggiungibili vengono letti correttamente qualunque sia il formato della risposta.",
-  "26.12.18 001/server-reason": "Quando la piattaforma rifiuta un’operazione, la riga mostra il motivo."
+  "26.12.18 001/server-reason": "Quando la piattaforma rifiuta un’operazione, la riga mostra il motivo.",
+  "26.12.19 008/find-select": "In Trova, Invio seleziona tutte le righe evidenziate e un secondo Invio le deseleziona."
  }
 }

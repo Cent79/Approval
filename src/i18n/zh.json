@@ -219,7 +219,7 @@
   ],
   [
    "过滤和搜索",
-   "{{Filtra assiemi}}、{{Filtra parti}} 和 {{Filtra tavole}} 只显示该类型的对象。{{Trova}} 突出显示包含某段文本的行（按 Enter 转到下一行）；{{Cerca}} 只显示这些行。",
+   "{{Filtra assiemi}}、{{Filtra parti}} 和 {{Filtra tavole}} 只显示该类型的对象。{{Trova}} 突出显示包含某段文本的行（按 Enter 全部选中，再按一次 Enter 取消选中）；{{Cerca}} 只显示这些行。",
    "也可以使用仪表板的 6WTags 面板过滤表格：类型、成熟度状态、协作空间、目标、角色和结果。"
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "会记住 Dry Run 的选择。",
   "26.12.18 003/style": "界面与 3DEXPERIENCE 风格保持一致。",
   "26.12.18 002/next-states": "无论响应格式如何，都能正确读取可达状态。",
-  "26.12.18 001/server-reason": "当平台拒绝操作时，行中会显示原因。"
+  "26.12.18 001/server-reason": "当平台拒绝操作时，行中会显示原因。",
+  "26.12.19 008/find-select": "在“查找”中，按 Enter 选中所有突出显示的行，再按一次取消选中。"
  }
 }

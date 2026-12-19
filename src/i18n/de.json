@@ -219,7 +219,7 @@
   ],
   [
    "Filtern und suchen",
-   "{{Filtra assiemi}}, {{Filtra parti}} und {{Filtra tavole}} zeigen nur Objekte dieses Typs. {{Trova}} hebt Zeilen mit einem Text hervor (Eingabe springt zur nächsten); {{Cerca}} zeigt nur diese Zeilen.",
+   "{{Filtra assiemi}}, {{Filtra parti}} und {{Filtra tavole}} zeigen nur Objekte dieses Typs. {{Trova}} hebt Zeilen mit einem Text hervor (Eingabe wählt alle aus; erneute Eingabe hebt die Auswahl auf); {{Cerca}} zeigt nur diese Zeilen.",
    "Sie können das Raster auch mit dem 6WTags-Bereich des Dashboards filtern: Typ, Reifegrad, kollaborativer Bereich, Ziel, Rolle und Ergebnis."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "Die Dry-Run-Einstellung wird gespeichert.",
   "26.12.18 003/style": "Oberfläche an den Stil von 3DEXPERIENCE angepasst.",
   "26.12.18 002/next-states": "Erreichbare Status werden unabhängig vom Antwortformat korrekt gelesen.",
-  "26.12.18 001/server-reason": "Lehnt die Plattform einen Vorgang ab, zeigt die Zeile den Grund."
+  "26.12.18 001/server-reason": "Lehnt die Plattform einen Vorgang ab, zeigt die Zeile den Grund.",
+  "26.12.19 008/find-select": "In Finden wählt die Eingabetaste alle hervorgehobenen Zeilen aus, ein zweites Drücken hebt die Auswahl auf."
  }
 }

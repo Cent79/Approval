@@ -219,7 +219,7 @@
   ],
   [
    "Filtreleme ve arama",
-   "{{Filtra assiemi}}, {{Filtra parti}} ve {{Filtra tavole}} yalnızca o türdeki nesneleri gösterir. {{Trova}} bir metin içeren satırları vurgular (Enter sonrakine geçer); {{Cerca}} yalnızca bu satırları gösterir.",
+   "{{Filtra assiemi}}, {{Filtra parti}} ve {{Filtra tavole}} yalnızca o türdeki nesneleri gösterir. {{Trova}} bir metin içeren satırları vurgular (Enter hepsini seçer; ikinci Enter seçimi kaldırır); {{Cerca}} yalnızca bu satırları gösterir.",
    "Tabloyu dashboard'un 6WTags paneliyle de filtreleyebilirsiniz: tür, olgunluk durumu, işbirliği alanı, hedef, rol ve sonuç."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "Dry Run seçimi hatırlanır.",
   "26.12.18 003/style": "Arayüz 3DEXPERIENCE stiline uyarlandı.",
   "26.12.18 002/next-states": "Ulaşılabilir durumlar yanıt biçimi ne olursa olsun doğru okunur.",
-  "26.12.18 001/server-reason": "Platform bir işlemi reddettiğinde satır nedenini gösterir."
+  "26.12.18 001/server-reason": "Platform bir işlemi reddettiğinde satır nedenini gösterir.",
+  "26.12.19 008/find-select": "Bul komutunda Enter vurgulanan tüm satırları seçer, ikinci Enter seçimi kaldırır."
  }
 }

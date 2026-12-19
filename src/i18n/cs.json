@@ -219,7 +219,7 @@
   ],
   [
    "Filtrování a hledání",
-   "{{Filtra assiemi}}, {{Filtra parti}} a {{Filtra tavole}} zobrazí jen objekty daného typu. {{Trova}} zvýrazní řádky obsahující text (Enter přejde na další); {{Cerca}} zobrazí jen tyto řádky.",
+   "{{Filtra assiemi}}, {{Filtra parti}} a {{Filtra tavole}} zobrazí jen objekty daného typu. {{Trova}} zvýrazní řádky obsahující text (Enter je všechny vybere; další Enter výběr zruší); {{Cerca}} zobrazí jen tyto řádky.",
    "Tabulku můžete filtrovat i panelem 6WTags v dashboardu: typ, stav zralosti, prostor pro spolupráci, cíl, role a výsledek."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "Volba Dry Run se pamatuje.",
   "26.12.18 003/style": "Rozhraní sladěné se stylem 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Dosažitelné stavy se čtou správně bez ohledu na formát odpovědi.",
-  "26.12.18 001/server-reason": "Když platforma operaci odmítne, řádek ukáže důvod."
+  "26.12.18 001/server-reason": "Když platforma operaci odmítne, řádek ukáže důvod.",
+  "26.12.19 008/find-select": "V hledání Najít klávesa Enter vybere všechny zvýrazněné řádky a druhý Enter výběr zruší."
  }
 }
