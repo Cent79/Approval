@@ -137,7 +137,7 @@ const english = {
   "ApprovedBy e ApprovedDate saranno svuotati.": "ApprovedBy and ApprovedDate will be cleared.",
   "Utente corrente non disponibile per ApprovedBy.": "Current user not available for ApprovedBy.",
   "Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita.": "ApprovedBy and ApprovedDate attributes missing on the object. Transition not performed.",
-  "Attributi scritti in {0} con {1}": "Attributes written in {0} with {1}",
+  "Attributi scritti in {0} con {1}": "Attributes written in {0} with {1}", "o": "or",
   "cambio di stato con {0}": "state change with {0}",
   "Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.": "Attributes cannot be modified in {0} or in {1}. Transition cannot be performed.",
   "Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.": "Writing the attributes in {0} requires role {1} in space {2}, which you cannot assume. Transition cannot be performed.",
@@ -296,30 +296,35 @@ const rejected = description => Object.assign(new Error(description), { rejected
 // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
 const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
 // Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE e IN_WORK,
-// solo con l'Owner in FROZEN e RELEASED e mai in OBSOLETE.
-const ownerRole = "VPLMProjectAdministrator";
+// con l'Owner o l'Administrator in FROZEN e RELEASED, solo con l'Administrator in OBSOLETE.
+const ownerRole = "VPLMProjectAdministrator", adminRole = "VPLMAdmin";
 const roleLabels = { VPLMProjectAdministrator: "Owner", VPLMProjectLeader: "Leader", VPLMCreator: "Author",
-  VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Admin" };
+  VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Administrator" };
 const roleLabel = role => roleLabels[role] || role;
-const writeRole = (me, state) => state === "PRIVATE" || state === "IN_WORK" ? me.preferred.role :
-  state === "FROZEN" || state === "RELEASED" ? ownerRole : undefined;
-// Ruoli candidati dal più basso: il ruolo corrente, poi l'Owner.
-const candidateRoles = me => [me.preferred.role, ownerRole].filter((r, i, a) => a.indexOf(r) === i);
+// In PRIVATE e IN_WORK basta il ruolo corrente; i ruoli più potenti servono solo se l'utente non ha quello corrente nello space.
+const writeRoles = (me, state) => state === "PRIVATE" || state === "IN_WORK" ? candidateRoles(me) :
+  state === "FROZEN" || state === "RELEASED" ? [ownerRole, adminRole] : state === "OBSOLETE" ? [adminRole] : [];
+// Ruoli candidati dal meno potente: il ruolo corrente, poi l'Owner, poi l'Administrator.
+const candidateRoles = me => [me.preferred.role, ownerRole, adminRole].filter((r, i, a) => a.indexOf(r) === i);
 const rank = (me, role) => candidateRoles(me).indexOf(role);
 const contextOf = (role, item) => [role, item.organization, item.space].join(".");
-// Ruoli che l'utente può impersonare nello space dell'oggetto, dal più basso.
+// Ruoli che l'utente può impersonare nello space dell'oggetto, dal meno potente.
 const availableRoles = (me, item) => candidateRoles(me).filter(role => me.couples.has(contextOf(role, item)));
 // me: { preferred: { role, organization, space }, couples: Set("ruolo.organizzazione.space") }
 // next: { ruolo: stati raggiungibili secondo getNextStates con quel ruolo } (facoltativo).
 // Scrittura: tra lo stato di partenza e quello di destinazione si sceglie quello in cui gli attributi
-// sono modificabili con il ruolo più basso; a parità si scrive prima del cambio di stato (ripristinabile).
-// Cambio di stato: il ruolo più basso con cui getNextStates offre la destinazione.
+// sono modificabili con il ruolo meno potente che l'utente può assumere; a parità si scrive prima del
+// cambio di stato (ripristinabile). Cambio di stato: il ruolo meno potente con cui getNextStates offre la destinazione.
+// Calcolato al caricamento: se manca un ruolo la riga è subito bloccata con il motivo.
 function accessFor(me, item, target, next) {
   if (!item.space || !item.organization) return { error: t("Space dell’oggetto non disponibile."), required: "", label: "—" };
   const roles = availableRoles(me, item);
   const phases = [{ after: false, state: item.state }, { after: true, state: target }]
-    .map(p => ({ ...p, role: writeRole(me, p.state) })).filter(p => p.role);
-  const usable = phases.filter(p => roles.includes(p.role)).sort((a, b) => rank(me, a.role) - rank(me, b.role));
+    .map(p => ({ ...p, roles: writeRoles(me, p.state) }));
+  const options = [];
+  for (const p of phases) for (const role of p.roles) options.push({ ...p, role });
+  const byRank = (a, b) => rank(me, a.role) - rank(me, b.role) || (a.after ? 1 : 0) - (b.after ? 1 : 0);
+  const usable = options.filter(o => roles.includes(o.role)).sort(byRank);
   const allowed = role => !next || !next[role] || next[role].includes(target);
   const moveRole = roles.find(role => (!next || next[role]) && allowed(role));
   const write = usable[0], access = {};
@@ -333,13 +338,15 @@ function accessFor(me, item, target, next) {
     (moveRole ? "; " + t("cambio di stato con {0}", roleLabel(moveRole)) : "");
   else access.required = "";
   access.label = access.label || "—";
-  if (!phases.length) access.error = t("Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.",
+  if (!options.length) access.error = t("Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.",
     stateLabel(item.state), stateLabel(target));
   else if (!write) {
-    const best = phases.sort((a, b) => rank(me, a.role) - rank(me, b.role))[0];
-    access.label = roleLabel(best.role);
+    // Lo stato che richiede il ruolo meno potente: è quello indicato all'utente.
+    const best = phases.filter(p => p.roles.length).sort((a, b) => rank(me, a.roles[0]) - rank(me, b.roles[0]))[0];
+    const names = best.roles.map(roleLabel).join(" " + t("o") + " ");
+    access.label = roleLabel(best.roles[0]);
     access.error = t("Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.",
-      stateLabel(best.state), roleLabel(best.role), item.space);
+      stateLabel(best.state), names, item.space);
   } else if (!moveRole)
     access.error = roles.length ? t("Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.", item.space, stateLabel(target))
       : t("Ruolo {0} non assegnato nello space {1}.", roleLabel(me.preferred.role), item.space);
@@ -1416,7 +1423,7 @@ function mount(host, platform) {
       space.textContent = space.title = p?.space || "";
       const role = cell("role"), access = p?.access;
       if (access) {
-        role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
+        role.append(element("span", access.label, access.error ? "error" : [ownerRole, adminRole].includes(access.role) ? "warn" : ""));
         role.title = access.required + (access.context ? " · " + access.context : "");
         if (access.error) { role.append(element("span", access.error, "detail")); role.title += "\n" + access.error; }
       } else role.textContent = "—";

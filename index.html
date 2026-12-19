@@ -311,10 +311,10 @@ function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread n
 function _toArray(r) { return _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
@@ -333,17 +333,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         var _pc$role, _pc$organization, _pc$collabspace;
         var couples = new Set(),
           contexts = [];
-        var _iterator13 = _createForOfIteratorHelper(person.collabspaces || []),
-          _step13;
+        var _iterator15 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step15;
         try {
-          for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
-            var space = _step13.value;
-            var _iterator14 = _createForOfIteratorHelper(space.couples || []),
-              _step14;
+          for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
+            var space = _step15.value;
+            var _iterator16 = _createForOfIteratorHelper(space.couples || []),
+              _step16;
             try {
-              for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+              for (_iterator16.s(); !(_step16 = _iterator16.n()).done;) {
                 var _pair$role, _pair$organization;
-                var pair = _step14.value;
+                var pair = _step16.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (!parts.every(function (p) {
                   return typeof p === "string" && p;
@@ -356,15 +356,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 });
               }
             } catch (err) {
-              _iterator14.e(err);
+              _iterator16.e(err);
             } finally {
-              _iterator14.f();
+              _iterator16.f();
             }
           }
         } catch (err) {
-          _iterator13.e(err);
+          _iterator15.e(err);
         } finally {
-          _iterator13.f();
+          _iterator15.f();
         }
         var pc = person.preferredcredentials;
         var preferred = {
@@ -735,17 +735,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 var _temp12 = _catch(function () {
                   return Promise.resolve(reads[i]).then(function (list) {
                     if (roles[i]) next[roles[i]] = list;
-                    var _iterator12 = _createForOfIteratorHelper(list),
-                      _step12;
+                    var _iterator14 = _createForOfIteratorHelper(list),
+                      _step14;
                     try {
-                      for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
-                        var s = _step12.value;
+                      for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+                        var s = _step14.value;
                         if (!all.includes(s)) all.push(s);
                       }
                     } catch (err) {
-                      _iterator12.e(err);
+                      _iterator14.e(err);
                     } finally {
-                      _iterator12.f();
+                      _iterator14.f();
                     }
                   });
                 }, function (e) {
@@ -771,6 +771,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     "Utente corrente non disponibile per ApprovedBy.": "Current user not available for ApprovedBy.",
     "Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita.": "ApprovedBy and ApprovedDate attributes missing on the object. Transition not performed.",
     "Attributi scritti in {0} con {1}": "Attributes written in {0} with {1}",
+    "o": "or",
     "cambio di stato con {0}": "state change with {0}",
     "Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.": "Attributes cannot be modified in {0} or in {1}. Transition cannot be performed.",
     "Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.": "Writing the attributes in {0} requires role {1} in space {2}, which you cannot assume. Transition cannot be performed.",
@@ -1000,25 +1001,27 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     return states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
   };
   // Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE e IN_WORK,
-  // solo con l'Owner in FROZEN e RELEASED e mai in OBSOLETE.
-  var ownerRole = "VPLMProjectAdministrator";
+  // con l'Owner o l'Administrator in FROZEN e RELEASED, solo con l'Administrator in OBSOLETE.
+  var ownerRole = "VPLMProjectAdministrator",
+    adminRole = "VPLMAdmin";
   var roleLabels = {
     VPLMProjectAdministrator: "Owner",
     VPLMProjectLeader: "Leader",
     VPLMCreator: "Author",
     VPLMContributor: "Contributor",
     VPLMViewer: "Reader",
-    VPLMAdmin: "Admin"
+    VPLMAdmin: "Administrator"
   };
   var roleLabel = function roleLabel(role) {
     return roleLabels[role] || role;
   };
-  var writeRole = function writeRole(me, state) {
-    return state === "PRIVATE" || state === "IN_WORK" ? me.preferred.role : state === "FROZEN" || state === "RELEASED" ? ownerRole : undefined;
+  // In PRIVATE e IN_WORK basta il ruolo corrente; i ruoli più potenti servono solo se l'utente non ha quello corrente nello space.
+  var writeRoles = function writeRoles(me, state) {
+    return state === "PRIVATE" || state === "IN_WORK" ? candidateRoles(me) : state === "FROZEN" || state === "RELEASED" ? [ownerRole, adminRole] : state === "OBSOLETE" ? [adminRole] : [];
   };
-  // Ruoli candidati dal più basso: il ruolo corrente, poi l'Owner.
+  // Ruoli candidati dal meno potente: il ruolo corrente, poi l'Owner, poi l'Administrator.
   var candidateRoles = function candidateRoles(me) {
-    return [me.preferred.role, ownerRole].filter(function (r, i, a) {
+    return [me.preferred.role, ownerRole, adminRole].filter(function (r, i, a) {
       return a.indexOf(r) === i;
     });
   };
@@ -1028,7 +1031,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   var contextOf = function contextOf(role, item) {
     return [role, item.organization, item.space].join(".");
   };
-  // Ruoli che l'utente può impersonare nello space dell'oggetto, dal più basso.
+  // Ruoli che l'utente può impersonare nello space dell'oggetto, dal meno potente.
   var availableRoles = function availableRoles(me, item) {
     return candidateRoles(me).filter(function (role) {
       return me.couples.has(contextOf(role, item));
@@ -1037,8 +1040,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   // me: { preferred: { role, organization, space }, couples: Set("ruolo.organizzazione.space") }
   // next: { ruolo: stati raggiungibili secondo getNextStates con quel ruolo } (facoltativo).
   // Scrittura: tra lo stato di partenza e quello di destinazione si sceglie quello in cui gli attributi
-  // sono modificabili con il ruolo più basso; a parità si scrive prima del cambio di stato (ripristinabile).
-  // Cambio di stato: il ruolo più basso con cui getNextStates offre la destinazione.
+  // sono modificabili con il ruolo meno potente che l'utente può assumere; a parità si scrive prima del
+  // cambio di stato (ripristinabile). Cambio di stato: il ruolo meno potente con cui getNextStates offre la destinazione.
+  // Calcolato al caricamento: se manca un ruolo la riga è subito bloccata con il motivo.
   function accessFor(me, item, target, next) {
     var _access$write, _access$move;
     if (!item.space || !item.organization) return {
@@ -1055,16 +1059,41 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       state: target
     }].map(function (p) {
       return _objectSpread(_objectSpread({}, p), {}, {
-        role: writeRole(me, p.state)
+        roles: writeRoles(me, p.state)
       });
-    }).filter(function (p) {
-      return p.role;
     });
-    var usable = phases.filter(function (p) {
-      return roles.includes(p.role);
-    }).sort(function (a, b) {
-      return rank(me, a.role) - rank(me, b.role);
-    });
+    var options = [];
+    var _iterator = _createForOfIteratorHelper(phases),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var p = _step.value;
+        var _iterator2 = _createForOfIteratorHelper(p.roles),
+          _step2;
+        try {
+          for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+            var role = _step2.value;
+            options.push(_objectSpread(_objectSpread({}, p), {}, {
+              role: role
+            }));
+          }
+        } catch (err) {
+          _iterator2.e(err);
+        } finally {
+          _iterator2.f();
+        }
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+    var byRank = function byRank(a, b) {
+      return rank(me, a.role) - rank(me, b.role) || (a.after ? 1 : 0) - (b.after ? 1 : 0);
+    };
+    var usable = options.filter(function (o) {
+      return roles.includes(o.role);
+    }).sort(byRank);
     var allowed = function allowed(role) {
       return !next || !next[role] || next[role].includes(target);
     };
@@ -1093,12 +1122,16 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     access.context = ((_access$write = access.write) === null || _access$write === void 0 ? void 0 : _access$write.context) || ((_access$move = access.move) === null || _access$move === void 0 ? void 0 : _access$move.context);
     if (write) access.required = t("Attributi scritti in {0} con {1}", stateLabel(write.state), roleLabel(write.role)) + (moveRole ? "; " + t("cambio di stato con {0}", roleLabel(moveRole)) : "");else access.required = "";
     access.label = access.label || "—";
-    if (!phases.length) access.error = t("Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.", stateLabel(item.state), stateLabel(target));else if (!write) {
-      var best = phases.sort(function (a, b) {
-        return rank(me, a.role) - rank(me, b.role);
+    if (!options.length) access.error = t("Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.", stateLabel(item.state), stateLabel(target));else if (!write) {
+      // Lo stato che richiede il ruolo meno potente: è quello indicato all'utente.
+      var best = phases.filter(function (p) {
+        return p.roles.length;
+      }).sort(function (a, b) {
+        return rank(me, a.roles[0]) - rank(me, b.roles[0]);
       })[0];
-      access.label = roleLabel(best.role);
-      access.error = t("Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.", stateLabel(best.state), roleLabel(best.role), item.space);
+      var names = best.roles.map(roleLabel).join(" " + t("o") + " ");
+      access.label = roleLabel(best.roles[0]);
+      access.error = t("Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.", stateLabel(best.state), names, item.space);
     } else if (!moveRole) access.error = roles.length ? t("Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.", item.space, stateLabel(target)) : t("Ruolo {0} non assegnato nello space {1}.", roleLabel(me.preferred.role), item.space);
     return access;
   }
@@ -1563,11 +1596,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           var data = Array.isArray(response.results) ? response.results : response.data;
           if (!Array.isArray(data)) throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
           var values = new Map();
-          var _iterator = _createForOfIteratorHelper(data),
-            _step;
+          var _iterator3 = _createForOfIteratorHelper(data),
+            _step3;
           try {
-            for (_iterator.s(); !(_step = _iterator.n()).done;) {
-              var entry = _step.value;
+            for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+              var entry = _step3.value;
               var key = typeof (entry === null || entry === void 0 ? void 0 : entry.id) === "string" ? entry.id.toUpperCase() : "";
               if (!ids.includes(key) || !Array.isArray(entry.nextStates) || !entry.nextStates.every(function (s) {
                 return typeof s === "string";
@@ -1578,9 +1611,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               values.set(key, entry.nextStates.map(technical));
             }
           } catch (err) {
-            _iterator.e(err);
+            _iterator3.e(err);
           } finally {
-            _iterator.f();
+            _iterator3.f();
           }
           if (ids.length === 1 && !values.has(ids[0])) throw Error(t("Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant."));
           return values;
@@ -1603,11 +1636,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             var list = Array.isArray(response.member) ? response.member : Array.isArray(response) ? response : undefined;
             if (!list) throw Error(t("Risposta bulkupdate non riconosciuta."));
             var values = new Map();
-            var _iterator2 = _createForOfIteratorHelper(list),
-              _step2;
+            var _iterator4 = _createForOfIteratorHelper(list),
+              _step4;
             try {
               var _loop = function _loop() {
-                var m = _step2.value;
+                var m = _step4.value;
                 var key = typeof (m === null || m === void 0 ? void 0 : m.id) === "string" ? m.id.toUpperCase() : "";
                 if (!items.some(function (i) {
                   return i.id === key;
@@ -1623,13 +1656,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   item: updated
                 });
               };
-              for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+              for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
                 if (_loop()) continue;
               }
             } catch (err) {
-              _iterator2.e(err);
+              _iterator4.e(err);
             } finally {
-              _iterator2.f();
+              _iterator4.f();
             }
             return values;
           });
@@ -1665,17 +1698,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         }, context)).then(function (response) {
           var list = Array.isArray(response === null || response === void 0 ? void 0 : response.results) ? response.results : response === null || response === void 0 ? void 0 : response.data;
           var reached = new Map();
-          var _iterator3 = _createForOfIteratorHelper(Array.isArray(list) ? list : []),
-            _step3;
+          var _iterator5 = _createForOfIteratorHelper(Array.isArray(list) ? list : []),
+            _step5;
           try {
-            for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-              var e = _step3.value;
+            for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+              var e = _step5.value;
               if (typeof (e === null || e === void 0 ? void 0 : e.id) === "string" && typeof e.maturityState === "string") reached.set(e.id.toUpperCase(), technical(e.maturityState));
             }
           } catch (err) {
-            _iterator3.e(err);
+            _iterator5.e(err);
           } finally {
-            _iterator3.f();
+            _iterator5.f();
           }
           return new Map(items.map(function (i) {
             return [i.id, reached.get(i.id)];
@@ -1879,12 +1912,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   // Tipo, stato di maturità e Collaborative Space usano le categorie native; destinazione, ruolo ed esito sono categorie del widget.
   function subjectTags(rows) {
     var tags = {};
-    var _iterator4 = _createForOfIteratorHelper(rows),
-      _step4;
+    var _iterator6 = _createForOfIteratorHelper(rows),
+      _step6;
     try {
-      for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
         var _r$observed;
-        var r = _step4.value;
+        var r = _step6.value;
         var p = r.plan;
         if (!p || !kinds[p.kind]) continue;
         var state = ((_r$observed = r.observed) === null || _r$observed === void 0 ? void 0 : _r$observed.state) || p.state;
@@ -1921,9 +1954,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         tags["pid://" + r.id] = list;
       }
     } catch (err) {
-      _iterator4.e(err);
+      _iterator6.e(err);
     } finally {
-      _iterator4.f();
+      _iterator6.f();
     }
     return tags;
   }
@@ -2043,11 +2076,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       try {
         var duplicates = 0;
         var fresh = [];
-        var _iterator11 = _createForOfIteratorHelper(refs),
-          _step11;
+        var _iterator13 = _createForOfIteratorHelper(refs),
+          _step13;
         try {
           var _loop5 = function _loop5() {
-            var ref = _step11.value;
+            var ref = _step13.value;
             if (!ref.error && rows.some(function (r) {
               return !r.error && r.id === ref.id;
             })) {
@@ -2069,14 +2102,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               fresh.push(row);
             }
           };
-          for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+          for (_iterator13.s(); !(_step13 = _iterator13.n()).done;) {
             if (_loop5()) continue;
           }
           // Lettura delle righe nuove in parallelo.
         } catch (err) {
-          _iterator11.e(err);
+          _iterator13.e(err);
         } finally {
-          _iterator11.f();
+          _iterator13.f();
         }
         return Promise.resolve(inPool(fresh, loadParallel, inspect)).then(function () {
           if (duplicates) notify(t("Oggetti già presenti ignorati · {0}", duplicates));
@@ -2198,11 +2231,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     // Un glifo UIKIT esiste solo se il CSS della piattaforma gli assegna un contenuto ::before.
     var fonticons = new Map();
     function resolveIcons(root) {
-      var _iterator5 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon, .ico.wux3ds")),
-        _step5;
+      var _iterator7 = _createForOfIteratorHelper(root.querySelectorAll(".ico.fonticon, .ico.wux3ds")),
+        _step7;
       try {
-        for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-          var node = _step5.value;
+        for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+          var node = _step7.value;
           var name = _toConsumableArray(node.classList).find(function (c) {
             return c.startsWith("fonticon-") || c.startsWith("wux-ui-3ds-") && c !== "wux-ui-3ds-1x";
           });
@@ -2213,9 +2246,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           node.classList.toggle("svg", !fonticons.get(name));
         }
       } catch (err) {
-        _iterator5.e(err);
+        _iterator7.e(err);
       } finally {
-        _iterator5.f();
+        _iterator7.f();
       }
     }
     // Glifi WebUX usati da Content Explorer (font DSFontIcon di wux-3ds-fonticons.css); SVG se il font non c'è.
@@ -2681,17 +2714,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       all.checked = count > 0 && count === available;
       all.indeterminate = count > 0 && count < available;
       clear.disabled = locked || !rows.length;
-      var _iterator6 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
-        _step6;
+      var _iterator8 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
+        _step8;
       try {
-        for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
-          var b = _step6.value;
+        for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+          var b = _step8.value;
           b.setAttribute("aria-pressed", types.has(b.dataset.type) ? "true" : "false");
         }
       } catch (err) {
-        _iterator6.e(err);
+        _iterator8.e(err);
       } finally {
-        _iterator6.f();
+        _iterator8.f();
       }
       find(".tool.find").setAttribute("aria-pressed", queryMode === "find" ? "true" : "false");
       find(".tool.search").setAttribute("aria-pressed", queryMode === "search" ? "true" : "false");
@@ -2717,17 +2750,17 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       } catch (e) {/* titolo invariato */}
       confirm.hidden = !confirming;
       var roles = new Map();
-      var _iterator7 = _createForOfIteratorHelper(selected()),
-        _step7;
+      var _iterator9 = _createForOfIteratorHelper(selected()),
+        _step9;
       try {
-        for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
-          var r = _step7.value;
+        for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+          var r = _step9.value;
           if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
         }
       } catch (err) {
-        _iterator7.e(err);
+        _iterator9.e(err);
       } finally {
-        _iterator7.f();
+        _iterator9.f();
       }
       find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) + (roles.size ? " " + t("Ruoli usati") + ": " + _toConsumableArray(roles).map(function (_ref5) {
         var _ref6 = _slicedToArray(_ref5, 2),
@@ -2738,12 +2771,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
       tbody.replaceChildren();
       var shown = rows.filter(visible);
-      var _iterator8 = _createForOfIteratorHelper(ordered().filter(visible)),
-        _step8;
+      var _iterator0 = _createForOfIteratorHelper(ordered().filter(visible)),
+        _step0;
       try {
         var _loop3 = function _loop3() {
           var _kinds$kind, _r$observed3;
-          var r = _step8.value;
+          var r = _step0.value;
           var p = r.plan,
             tr = document.createElement("tr"),
             active = eligible(r);
@@ -2792,7 +2825,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
           var role = cell("role"),
             access = p === null || p === void 0 ? void 0 : p.access;
           if (access) {
-            role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
+            role.append(element("span", access.label, access.error ? "error" : [ownerRole, adminRole].includes(access.role) ? "warn" : ""));
             role.title = access.required + (access.context ? " · " + access.context : "");
             if (access.error) {
               role.append(element("span", access.error, "detail"));
@@ -2813,11 +2846,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                 _label = _arr$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
-              var _iterator9 = _createForOfIteratorHelper(p.options),
-                _step9;
+              var _iterator1 = _createForOfIteratorHelper(p.options),
+                _step1;
               try {
-                for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
-                  var s = _step9.value;
+                for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
+                  var s = _step1.value;
                   if (direction(p.state, s) === move) {
                     var node = element("option", stateLabel(s));
                     node.value = s;
@@ -2825,9 +2858,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
                   }
                 }
               } catch (err) {
-                _iterator9.e(err);
+                _iterator1.e(err);
               } finally {
-                _iterator9.f();
+                _iterator1.f();
               }
               if (group.children.length) select.append(group);
             }
@@ -2861,30 +2894,30 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
             outcome.append(element("span", note, "detail"));
             outcome.title = t(label) + "\n" + note;
           }
-          var _iterator0 = _createForOfIteratorHelper(columns),
-            _step0;
+          var _iterator10 = _createForOfIteratorHelper(columns),
+            _step10;
           try {
-            for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
-              var _c = _step0.value;
+            for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+              var _c = _step10.value;
               tr.append(cells[_c.key] || document.createElement("td"));
             }
           } catch (err) {
-            _iterator0.e(err);
+            _iterator10.e(err);
           } finally {
-            _iterator0.f();
+            _iterator10.f();
           }
           resolveIcons(tr);
           if (p && !locked) draggable(tr, r);
           tbody.append(tr);
           totals.set(t(label), 1 + (totals.get(t(label)) || 0));
         };
-        for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+        for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
           _loop3();
         }
       } catch (err) {
-        _iterator8.e(err);
+        _iterator0.e(err);
       } finally {
-        _iterator8.f();
+        _iterator0.f();
       }
       find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref7) {
         var _ref8 = _slicedToArray(_ref7, 2),
@@ -2981,18 +3014,18 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       return task(function () {
         try {
           // Righe in parallelo (fino a parallel): PATCH e cambi di stato vicini nel tempo confluiscono nei batch.
-          var _iterator1 = _createForOfIteratorHelper(batch),
-            _step1;
+          var _iterator11 = _createForOfIteratorHelper(batch),
+            _step11;
           try {
-            for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
-              var row = _step1.value;
+            for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+              var row = _step11.value;
               row.status = "BUSY";
               row.detail = "";
             }
           } catch (err) {
-            _iterator1.e(err);
+            _iterator11.e(err);
           } finally {
-            _iterator1.f();
+            _iterator11.f();
           }
           render();
           return Promise.resolve(inPool(batch, parallel, function (row) {
@@ -3053,23 +3086,23 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         return URL.revokeObjectURL(link.href);
       }, 60000);
     };
-    var _iterator10 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
-      _step10;
+    var _iterator12 = _createForOfIteratorHelper(app.querySelectorAll(".tool.type")),
+      _step12;
     try {
       var _loop6 = function _loop6() {
-        var b = _step10.value;
+        var b = _step12.value;
         b.onclick = function () {
           if (types.has(b.dataset.type)) types["delete"](b.dataset.type);else types.add(b.dataset.type);
           render();
         };
       };
-      for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+      for (_iterator12.s(); !(_step12 = _iterator12.n()).done;) {
         _loop6();
       }
     } catch (err) {
-      _iterator10.e(err);
+      _iterator12.e(err);
     } finally {
-      _iterator10.f();
+      _iterator12.f();
     }
     var queryBox = find(".query");
     function openQuery(mode) {

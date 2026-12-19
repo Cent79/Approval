@@ -108,7 +108,7 @@ test("sample batch isolates failures and covers all five mappings", async () => 
   assert.deepEqual(results.map(r => r.observed?.watermark), ["3D IN WORK", "3D FROZEN", "3D IN WORK", undefined, "3D OBSOLETE", "",
     "", "3D FROZEN"]);
   // Owner assente nello space Fornitori: l'uscita da RELEASED è bloccata con il motivo.
-  assert.match(results[3].detail, /serve il ruolo Owner nello space Fornitori/);
+  assert.match(results[3].detail, /serve il ruolo Owner o Administrator nello space Fornitori/);
   assert.deepEqual(results.map(r => r.observed?.kind), ["product", "product", "product", undefined, "product", "drawing", "product", "product"]);
   // Approvazione scritta nel promote verso RELEASED, svuotata nel demote verso FROZEN, invariata verso OBSOLETE.
   assert.equal(results[6].observed.approval.ApprovedBy, "Utente Demo");
@@ -415,12 +415,25 @@ test("write state and role: the state where the attributes are writable with the
   assert.match(accessFor(me, { ...item, state: "RELEASED" }, "IN_WORK", { [L]: [], [O]: [] }).error, /Nessun ruolo.*Team A/);
   // Owner assente nello space dell'oggetto: uscita da RELEASED verso OBSOLETE bloccata con il motivo.
   const noOwner = { ...me, couples: new Set([leaderContext, "VPLMProjectLeader.Company.Other"]) };
-  assert.match(accessFor(noOwner, { ...item, state: "RELEASED" }, "OBSOLETE").error, /serve il ruolo Owner nello space Team A/);
+  assert.match(accessFor(noOwner, { ...item, state: "RELEASED" }, "OBSOLETE").error, /serve il ruolo Owner o Administrator nello space Team A/);
   // Senza Owner: FROZEN → RELEASED bloccato; il demote da RELEASED a IN_WORK resta possibile, scritto in IN_WORK con il Leader.
-  assert.match(accessFor(noOwner, { ...item, state: "FROZEN" }, "RELEASED").error, /in Congelato serve il ruolo Owner/);
+  assert.match(accessFor(noOwner, { ...item, state: "FROZEN" }, "RELEASED").error, /in Congelato serve il ruolo Owner o Administrator/);
   const leaderOnly = accessFor(noOwner, { ...item, state: "RELEASED" }, "IN_WORK", { [L]: ["IN_WORK"] });
   assert.deepEqual([leaderOnly.write.role, leaderOnly.write.after, leaderOnly.move.role, leaderOnly.error], [L, true, L, undefined]);
   assert.match(accessFor(me, { ...item, space: "Other" }, "PRIVATE").error, /Leader.*Other/);
+  // Administrator: scrive in FROZEN e RELEASED se manca l'Owner, ed è l'unico che scrive in OBSOLETE.
+  const A = "VPLMAdmin", adminContext = A + ".Company.Team A";
+  const admin = { ...me, couples: new Set([leaderContext, adminContext]) };
+  const viaAdmin = accessFor(admin, { ...item, state: "FROZEN" }, "RELEASED");
+  assert.deepEqual([viaAdmin.write.role, viaAdmin.write.after, viaAdmin.write.context, viaAdmin.label], [A, false, adminContext, "Leader + Administrator"]);
+  assert.deepEqual([accessFor(admin, { ...item, state: "OBSOLETE" }, "RELEASED").write.role,
+    accessFor(admin, { ...item, state: "OBSOLETE" }, "RELEASED").write.after], [A, false]);
+  // Con Owner e Administrator: da OBSOLETE a RELEASED si preferisce l'Owner, dopo il cambio.
+  const all = { ...me, couples: new Set([leaderContext, ownerContext, adminContext]) };
+  const obsolete = accessFor(all, { ...item, state: "OBSOLETE" }, "RELEASED");
+  assert.deepEqual([obsolete.write.role, obsolete.write.after], [O, true]);
+  assert.deepEqual([accessFor(all, { ...item, state: "RELEASED" }, "OBSOLETE").write.role,
+    accessFor(all, { ...item, state: "RELEASED" }, "OBSOLETE").write.after], [O, false]);
   // Ruolo corrente Owner: a parità di ruolo si scrive prima del cambio di stato.
   const owner = { ...me, preferred: { ...me.preferred, role: O } };
   assert.equal(accessFor(owner, { ...item, state: "RELEASED" }, "IN_WORK").write.after, false);
@@ -473,7 +486,7 @@ test("language follows 3DEXPERIENCE: Italian, English, others fall back to Engli
     assert.equal(stateLabel("IN_WORK"), "In Work");
     assert.equal(t("Ruolo {0} non assegnato nello space {1}.", "Owner", "Design"), "Role Owner is not assigned in space Design.");
     assert.match(accessFor({ ...me, couples: new Set([leaderContext]) }, { state: "RELEASED", space: "Team A", organization: "Company" },
-      "OBSOLETE").error, /in Released requires role Owner in space Team A/);
+      "OBSOLETE").error, /in Released requires role Owner or Administrator in space Team A/);
     const dry = await execute(demo(), { id: "x", target: "FROZEN", access: { error: t("Approvazione scritta.") } });
     assert.equal(dry.detail, "Approval written.");
     assert.equal(setLanguage("fr"), "en");
