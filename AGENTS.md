@@ -4,7 +4,7 @@ Questo file è il punto di ingresso per qualsiasi assistente AI (Claude Code, Co
 
 ## Cos’è il progetto
 
-Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la maturità di Physical Product e Drawing e scrive in modo verificato gli attributi dello stato corrente: `MaturityWatermark` (`3D <stato>`/`2D <stato>`, vuoto in RELEASED), `ApprovedBy` e `ApprovedDate` (all’approvazione, svuotati tornando in lavorazione), scegliendo lo stato e il ruolo meno potente con cui scriverli. Lo storico delle revisioni non è gestito. È un unico file `index.html`, caricato come **Additional App** (Platform Management → Members → Additional Apps → Widget → Internal Storage). Non c’è backend. Il proprietario è Davide (GitHub `Cent79`) e comunica in italiano.
+Widget UWA **Smart Lifecycle** (fino alla PR 24 "Approval · Maturity Watermark") per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la maturità di Physical Product e Drawing e scrive in modo verificato gli attributi dello stato corrente: `MaturityWatermark` (`3D <stato>`/`2D <stato>`, vuoto in RELEASED), `ApprovedBy` e `ApprovedDate` (all’approvazione, svuotati tornando in lavorazione), scegliendo lo stato e il ruolo meno potente con cui scriverli. Lo storico delle revisioni non è gestito. Il titolo del widget porta la versione `AA.MM.GG BUILD`; i pulsanti Guida e Novità delle versioni aprono la guida utente e il changelog, ricercabili e in 14 lingue. È un unico file `index.html`, caricato come **Additional App** (Platform Management → Members → Additional Apps → Widget → Internal Storage). Non c’è backend. Il proprietario è Davide (GitHub `Cent79`) e comunica in italiano.
 
 ## Regole che non si possono violare
 
@@ -14,7 +14,7 @@ Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la mat
    - niente parole riservate come nomi di proprietà se non passano dai plugin Babel (sono già attivi `member-expression-literals`, `property-literals`, `reserved-words`);
    - Babel converte la sintassi ma non aggiunge polyfill: le API successive a ES5 (es. `Object.entries`, `Array.prototype.includes`) funzionano solo se il browser le ha. Rhino serve solo a compilare; lo script gira nel browser.
    Se lo script non compila, il widget mostra *This Web App cannot be loaded right now* (`WidgetCompilerException`).
-3. **Prima di ogni commit:** `npm run build`, poi `npm test` (36 test con Node 20+, tutti verdi). Se puoi, esegui anche il controllo Rhino descritto in `docs/workflow.md`.
+3. **Prima di ogni commit:** `npm run build`, poi `npm test` (38 test con Node 20+, tutti verdi). Se puoi, esegui anche il controllo Rhino descritto in `docs/workflow.md`.
 4. **Non scrivere sul tenant** (PATCH, changeState, altro) senza il consenso esplicito del proprietario. Le letture (GET, getNextStates, ricerca federata) sono ammesse.
 5. **Unisci una PR solo quando il proprietario lo chiede** ("unisci", "fai il merge"). Usa lo squash.
 6. **Sul clone locale del proprietario** (`C:\Users\davide.centomo\AI\3DExperience\Approval`):
@@ -22,15 +22,18 @@ Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la mat
    - non toccare il branch `lavoro-locale-20261218`;
    - fermati e riferisci se ci sono file modificati o non tracciati (escluso `node_modules/`);
    - niente `npm install` su quella macchina.
-7. **Aggiorna la documentazione nella stessa PR del codice** (vedi "Tenere la conoscenza allineata" sotto). Il controllo CI `docs-check` fallisce se cambi `src/`, `build.cjs` o i test senza toccare `AGENTS.md`, `docs/` o `README.md`.
+7. **Ogni nuovo `index.html` è una nuova versione.** Esegui `npm run release -- <id> <enhancement|fix|breaking> [...]` (aggiunge in cima a `src/changelog.json` la versione `AA.MM.GG BUILD` di oggi, BUILD progressivo del giorno) e scrivi il testo di ogni novità in `changes["<versione>/<id>"]` di **tutti** i 14 file `src/i18n/*.json`. Nel changelog va solo ciò che l’utente nota (miglioramenti, correzioni, modifiche incompatibili), non refactoring o documentazione. Se cambi il comportamento descritto nella guida, aggiorna `help` in tutte le lingue. La CI rifiuta un `index.html` cambiato con una versione già presente in `main`. Se due PR aperte prendono lo stesso numero, quella unita per seconda deve rifare `npm run release`.
+8. **Aggiorna la documentazione nella stessa PR del codice** (vedi "Tenere la conoscenza allineata" sotto). Il controllo CI `docs-check` fallisce se cambi `src/`, `build.cjs` o i test senza toccare `AGENTS.md`, `docs/` o `README.md`.
 
 ## Mappa del repository
 
 | Percorso | Contenuto |
 | --- | --- |
 | `src/index.src.html` | Sorgente unico: XML UWA, CSS, script (i18n, REST, logica di esecuzione, UI). |
-| `src/i18n/<lingua>.json` | Traduzioni: `it.json` elenca i testi italiani (chiavi) e i nomi degli stati; le altre lingue hanno gli stessi elenchi nello stesso ordine. |
-| `build.cjs` | Inserisce le traduzioni, Babel (target ie11 + plugin ES3) → acorn ES3 → scrive `index.html`. |
+| `src/i18n/<lingua>.json` | Traduzioni: `it.json` elenca i testi italiani (chiavi) e i nomi degli stati; le altre lingue hanno gli stessi elenchi nello stesso ordine. In più `help` (guida: sezioni `[titolo, paragrafi…]`) e `changes` (testo di ogni novità del changelog). |
+| `src/changelog.json` | Versioni e novità, dalla più recente: `{ version, date, pr, items: [{ id, type }] }`. La prima voce è la versione del widget. |
+| `scripts/release.cjs` | `npm run release`: aggiunge la versione successiva al changelog. |
+| `build.cjs` | Controlla e inserisce traduzioni, guida, changelog e versione (anche nel `<title>`), Babel (target ie11 + plugin ES3) → acorn ES3 → scrive `index.html`. |
 | `index.html` | **Generato.** È il file da caricare nella piattaforma. |
 | `approval.test.cjs` | Test `node:test` che eseguono `index.html` con UWA, WAFData e REST simulati. |
 | `README.md` | Manuale utente e contratti REST (in italiano). |

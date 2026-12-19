@@ -1,5 +1,11 @@
 {
- "states": ["Koncept", "Probíhá práce", "Zmrazeno", "Uvolněno", "Neaktuální"],
+ "states": [
+  "Koncept",
+  "Probíhá práce",
+  "Zmrazeno",
+  "Uvolněno",
+  "Neaktuální"
+ ],
  "texts": [
   "Chyba bez podrobností",
   "Atributy budou zapsány po změně stavu.",
@@ -157,6 +163,115 @@
   "Nezamčeno",
   "Vybráno objektů: {0}",
   "zapnuto, žádný zápis",
-  "vypnuto, skutečné změny"
- ]
+  "vypnuto, skutečné změny",
+  "Poznámky k verzím",
+  "Uživatelská příručka",
+  "Verze {0}",
+  "Novinky",
+  "Hledat v příručce a novinkách",
+  "Typ změny",
+  "Vylepšení",
+  "Oprava",
+  "Nekompatibilní změna",
+  "Žádné výsledky pro „{0}“",
+  "Žádné výsledky"
+ ],
+ "help": [
+  [
+   "Co dělá Smart Lifecycle",
+   "Smart Lifecycle mění stav zralosti objektů Physical Product a Drawing a ve stejné operaci aktualizuje MaturityWatermark, ApprovedBy a ApprovedDate. Každý zápis se ověří opětovným načtením objektu.",
+   "Používaná verze je v názvu widgetu ve formátu RR.MM.DD následovaném pořadovým číslem sestavení v daném dni (např. 26.12.19 007)."
+  ],
+  [
+   "Načtení objektů",
+   "Přetáhněte jeden nebo více objektů Physical Product nebo Drawing kamkoli do tabulky z 3DSearch, Bookmark Editor nebo ENOVIA Content Explorer.",
+   "Již načtené objekty, objekty jiného tenanta nebo nepodporovaných typů se ignorují a ohlásí."
+  ],
+  [
+   "Volba cíle",
+   "Ve sloupci {{Destinazione}} zvolte stav, kterého chcete dosáhnout. Seznam nabízí jen stavy, které platforma s vašimi rolemi povoluje: nejprve promote, potom demote.",
+   "Sloupec {{Ruolo per l’operazione}} ukazuje role, se kterými se zapíší atributy a změní stav: widget vždy používá nejslabší možnou roli v prostoru pro spolupráci objektu. Pokud vám potřebná role chybí, řádek je blokován a důvod je ve sloupci {{Esito}}."
+  ],
+  [
+   "Vyzkoušení s Dry Run",
+   "Se zapnutým Dry Run (stisknuté tlačítko oka) widget zkontroluje stav, hodnoty a přechod, nic nezapíše a ukáže hodnoty, které by zapsal.",
+   "Volba Dry Run se pamatuje. Vypněte jej, jen když chcete provést skutečné změny."
+  ],
+  [
+   "Změna stavu",
+   "Vyberte řádky, stiskněte {{Cambia stato}}, zkontrolujte počet objektů, platformu a použité role a pak stiskněte {{Conferma cambio di stato}}.",
+   "Během operace widget nezavírejte. Každý řádek je nezávislý: chyba u jednoho objektu nezastaví ostatní."
+  ],
+  [
+   "Co se zapisuje",
+   "MaturityWatermark: „3D <stav>“ pro Physical Product a „2D <stav>“ pro Drawing (např. „3D IN WORK“); ve stavu [[RELEASED]] prázdný.",
+   "ApprovedBy a ApprovedDate: vaše jméno a aktuální datum a čas při přechodu objektu do stavu [[RELEASED]]. Při návratu do stavu [[PRIVATE]], [[IN_WORK]] nebo [[FROZEN]] se vyprázdní a při přechodu do a ze stavu [[OBSOLETE]] se nemění."
+  ],
+  [
+   "Význam výsledků",
+   "[[DRY_RUN]]: kontrola prošla, nic se nezapsalo.",
+   "[[COMPLETED]]: atributy a stav zapsány a ověřeny.",
+   "[[BLOCKED]]: operaci nelze provést; důvod je vedle výsledku.",
+   "[[STALE]]: objekt se po načtení změnil. Stiskněte {{Aggiorna}} a zkuste to znovu.",
+   "[[FAILED]]: platforma změnu stavu odmítla a nic se nezměnilo.",
+   "[[ROLLED_BACK]]: změna stavu byla odmítnuta a atributy se vrátily na předchozí hodnoty.",
+   "[[REVIEW]] a [[ROLLBACK_FAILED]]: nejistý výsledek. Před dalším pokusem zkontrolujte objekt v platformě."
+  ],
+  [
+   "Filtrování a hledání",
+   "{{Filtra assiemi}}, {{Filtra parti}} a {{Filtra tavole}} zobrazí jen objekty daného typu. {{Trova}} zvýrazní řádky obsahující text (Enter přejde na další); {{Cerca}} zobrazí jen tyto řádky.",
+   "Tabulku můžete filtrovat i panelem 6WTags v dashboardu: typ, stav zralosti, prostor pro spolupráci, cíl, role a výsledek."
+  ],
+  [
+   "Další příkazy",
+   "{{Esporta log}} uloží operace relace do souboru JSON; pokud je stažení blokováno, lze text zkopírovat. {{Svuota}} odstraní všechny řádky. {{Aggiorna}} v nabídce widgetu objekty znovu načte.",
+   "Řádky můžete přetáhnout do jiných widgetů, například 3DPlay nebo Content Explorer. Je-li řádek vybrán, přetáhnou se všechny vybrané řádky.",
+   "Ve vlastnostech widgetu nastavuje {{Contesto corrente}} výchozí kontext; řádky se znovu načtou s novými rolemi."
+  ],
+  [
+   "Příručka a novinky",
+   "{{Guida}} otevře tuto příručku; {{Novità delle versioni}} uvádí vylepšení, opravy a nekompatibilní změny každé verze. Pole hledání filtruje obojí. Opětovným stisknutím tlačítka nebo klávesou Esc se vrátíte k tabulce.",
+   "Pokud se widget po aktualizaci chová jako dříve, znovu načtěte dashboard: platforma dlouho uchovává předchozí verzi. Porovnejte verzi v názvu s nejnovější verzí v novinkách."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "Widget se nyní jmenuje Smart Lifecycle.",
+  "26.12.19 007/version": "Verze widgetu je v názvu ve formátu RR.MM.DD následovaném pořadovým číslem sestavení v daném dni.",
+  "26.12.19 007/help": "Vestavěná uživatelská příručka v jazyce 3DEXPERIENCE.",
+  "26.12.19 007/changelog": "Novinky každé verze s hledáním a filtrem podle typu.",
+  "26.12.19 006/languages": "Rozhraní ve všech 14 jazycích 3DEXPERIENCE s názvy stavů platformy.",
+  "26.12.19 006/speed-grid": "Mnohem rychlejší tabulka s mnoha objekty, při načítání i v Dry Run.",
+  "26.12.19 006/glyphs": "Sloupce {{Blocco}} a {{È l’ultima revisione}} používají ikony platformy místo náhradních kreseb.",
+  "26.12.19 005/approval-drawing": "ApprovedBy a ApprovedDate se zapisují i do objektů Drawing.",
+  "26.12.19 004/demote-unreadable": "Demote ze stavu [[RELEASED]] nebo [[OBSOLETE]] se zablokuje, pokud nelze přečíst ApprovedBy a ApprovedDate, místo aby pokračoval bez jejich vyprázdnění.",
+  "26.12.19 003/watermark-format": "MaturityWatermark ve formátu „3D <stav>“ pro Physical Product a „2D <stav>“ pro Drawing, ve stavu [[RELEASED]] prázdný.",
+  "26.12.19 003/history-removed": "Historie uvolnění (Revision, Approver a ApprovedDate 01..03) se už nezapisuje.",
+  "26.12.19 003/approval": "ApprovedBy a ApprovedDate se zapíší při přechodu do stavu [[RELEASED]] a vyprázdní při návratu do práce.",
+  "26.12.19 003/least-role": "Pro každý objekt se volí stav a nejslabší role pro zápis; pokud role chybí, řádek je blokován s důvodem.",
+  "26.12.19 002/batch-write": "Rychlejší provedení: zápisy a změny stavu seskupené do několika volání.",
+  "26.12.19 002/locked-skip": "Objekty zamčené jinými uživateli se před zápisem vyřadí.",
+  "26.12.19 001/batch-read": "Rychlejší načítání a ověřování: čtení seskupená do několika volání.",
+  "26.12.18 014/parallel": "Více řádků se zpracovává současně.",
+  "26.12.18 014/history": "Historie uvolnění (Revision, Approver a ApprovedDate 01..03) aktualizovaná před uvolněním.",
+  "26.12.18 013/contexts": "Ve vlastnostech widgetu lze zvolit všechny kontexty, které můžete převzít.",
+  "26.12.18 012/lock-latest": "Sloupce {{Blocco}} a {{È l’ultima revisione}} čtené z indexu, jako v Content Explorer.",
+  "26.12.18 012/filters": "Filtry sestav, dílů a výkresů; příkazy {{Trova}} a {{Cerca}}.",
+  "26.12.18 011/toolbar": "Panel příkazů s ikonami a Dry Run jako přepínač, jako v Content Explorer.",
+  "26.12.18 011/tags": "Tabulku lze filtrovat pomocí 6WTags.",
+  "26.12.18 010/drop-grid": "Celá tabulka přijímá přetažené objekty; sloupce lze měnit a řadit.",
+  "26.12.18 010/thumbnail-removed": "Sloupec náhledů byl odstraněn.",
+  "26.12.18 009/language": "Rozhraní se řídí jazykem 3DEXPERIENCE.",
+  "26.12.18 009/drag-out": "Řádky lze přetáhnout do jiných widgetů.",
+  "26.12.18 009/context-options": "Kontext se volí ve vlastnostech widgetu.",
+  "26.12.18 008/role-per-object": "Každý objekt používá minimální potřebnou roli; nové sloupce Space a Role.",
+  "26.12.18 007/drawing-attribute": "MaturityWatermark objektů Drawing se správně čte a zapisuje.",
+  "26.12.18 006/compiler": "Opravena chyba „This Web App cannot be loaded right now“ v 3DDashboard.",
+  "26.12.18 005/loading": "Widget se v 3DDashboard opět načítá.",
+  "26.12.18 004/drawings": "Podpora objektů Drawing vedle Physical Product.",
+  "26.12.18 004/promote-demote": "Promote a demote do všech stavů povolených platformou, včetně [[OBSOLETE]].",
+  "26.12.18 004/dry-saved": "Volba Dry Run se pamatuje.",
+  "26.12.18 003/style": "Rozhraní sladěné se stylem 3DEXPERIENCE.",
+  "26.12.18 002/next-states": "Dosažitelné stavy se čtou správně bez ohledu na formát odpovědi.",
+  "26.12.18 001/server-reason": "Když platforma operaci odmítne, řádek ukáže důvod."
+ }
 }

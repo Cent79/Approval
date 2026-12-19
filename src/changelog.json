@@ -1,0 +1,23 @@
+[
+ {"version":"26.12.19 007","date":"2026-12-19","pr":25,"items":[{"id":"name","type":"enhancement"},{"id":"version","type":"enhancement"},{"id":"help","type":"enhancement"},{"id":"changelog","type":"enhancement"}]},
+ {"version":"26.12.19 006","date":"2026-12-19","pr":24,"items":[{"id":"languages","type":"enhancement"},{"id":"speed-grid","type":"enhancement"},{"id":"glyphs","type":"fix"}]},
+ {"version":"26.12.19 005","date":"2026-12-19","pr":20,"items":[{"id":"approval-drawing","type":"enhancement"}]},
+ {"version":"26.12.19 004","date":"2026-12-19","pr":19,"items":[{"id":"demote-unreadable","type":"fix"}]},
+ {"version":"26.12.19 003","date":"2026-12-19","pr":18,"items":[{"id":"watermark-format","type":"breaking"},{"id":"history-removed","type":"breaking"},{"id":"approval","type":"enhancement"},{"id":"least-role","type":"enhancement"}]},
+ {"version":"26.12.19 002","date":"2026-12-19","pr":17,"items":[{"id":"batch-write","type":"enhancement"},{"id":"locked-skip","type":"enhancement"}]},
+ {"version":"26.12.19 001","date":"2026-12-19","pr":16,"items":[{"id":"batch-read","type":"enhancement"}]},
+ {"version":"26.12.18 014","date":"2026-12-18","pr":15,"items":[{"id":"parallel","type":"enhancement"},{"id":"history","type":"enhancement"}]},
+ {"version":"26.12.18 013","date":"2026-12-18","pr":13,"items":[{"id":"contexts","type":"enhancement"}]},
+ {"version":"26.12.18 012","date":"2026-12-18","pr":12,"items":[{"id":"lock-latest","type":"enhancement"},{"id":"filters","type":"enhancement"}]},
+ {"version":"26.12.18 011","date":"2026-12-18","pr":11,"items":[{"id":"toolbar","type":"enhancement"},{"id":"tags","type":"enhancement"}]},
+ {"version":"26.12.18 010","date":"2026-12-18","pr":10,"items":[{"id":"drop-grid","type":"enhancement"},{"id":"thumbnail-removed","type":"breaking"}]},
+ {"version":"26.12.18 009","date":"2026-12-18","pr":9,"items":[{"id":"language","type":"enhancement"},{"id":"drag-out","type":"enhancement"},{"id":"context-options","type":"enhancement"}]},
+ {"version":"26.12.18 008","date":"2026-12-18","pr":8,"items":[{"id":"role-per-object","type":"enhancement"}]},
+ {"version":"26.12.18 007","date":"2026-12-18","pr":7,"items":[{"id":"drawing-attribute","type":"fix"}]},
+ {"version":"26.12.18 006","date":"2026-12-18","pr":6,"items":[{"id":"compiler","type":"fix"}]},
+ {"version":"26.12.18 005","date":"2026-12-18","pr":5,"items":[{"id":"loading","type":"fix"}]},
+ {"version":"26.12.18 004","date":"2026-12-18","pr":4,"items":[{"id":"drawings","type":"enhancement"},{"id":"promote-demote","type":"enhancement"},{"id":"dry-saved","type":"enhancement"}]},
+ {"version":"26.12.18 003","date":"2026-12-18","pr":3,"items":[{"id":"style","type":"enhancement"}]},
+ {"version":"26.12.18 002","date":"2026-12-18","pr":2,"items":[{"id":"next-states","type":"fix"}]},
+ {"version":"26.12.18 001","date":"2026-12-18","pr":1,"items":[{"id":"server-reason","type":"fix"}]}
+]

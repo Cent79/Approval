@@ -163,6 +163,115 @@
   "Not locked",
   "{0} objects selected",
   "on, no writes",
-  "off, real changes"
- ]
+  "off, real changes",
+  "Release notes",
+  "User guide",
+  "Version {0}",
+  "What’s new",
+  "Search the guide and release notes",
+  "Type of change",
+  "Enhancement",
+  "Fix",
+  "Breaking change",
+  "No results for “{0}”",
+  "No results"
+ ],
+ "help": [
+  [
+   "What Smart Lifecycle does",
+   "Smart Lifecycle changes the maturity state of Physical Products and Drawings and, in the same operation, updates MaturityWatermark, ApprovedBy and ApprovedDate. Every write is verified by reading the object again.",
+   "The version in use is shown in the widget title, as YY.MM.DD followed by the build number of the day (e.g. 26.12.19 007)."
+  ],
+  [
+   "Loading objects",
+   "Drag one or more Physical Products or Drawings anywhere on the grid, from 3DSearch, Bookmark Editor or ENOVIA Content Explorer.",
+   "Objects already loaded, from another tenant or of unsupported types are ignored and reported."
+  ],
+  [
+   "Choosing the target",
+   "In the {{Destinazione}} column, choose the state to reach. The list shows only the states the platform allows with your roles: promotes first, then demotes.",
+   "The {{Ruolo per l’operazione}} column shows the roles used to write the attributes and change the state: the widget always uses the least powerful role possible in the object’s collaborative space. If you lack the required role, the row is blocked and the reason is in the {{Esito}} column."
+  ],
+  [
+   "Trying with Dry Run",
+   "With Dry Run on (eye button pressed), the widget checks state, values and transition without writing anything, and shows the values it would write.",
+   "Your Dry Run choice is remembered. Turn it off only when you want to make real changes."
+  ],
+  [
+   "Changing the state",
+   "Select the rows, press {{Cambia stato}}, check the number of objects, the platform and the roles used, then press {{Conferma cambio di stato}}.",
+   "Do not close the widget while the operation is running. Each row is independent: an error on one object does not stop the others."
+  ],
+  [
+   "What is written",
+   "MaturityWatermark: “3D <state>” for Physical Products and “2D <state>” for Drawings (e.g. “3D IN WORK”); empty in [[RELEASED]].",
+   "ApprovedBy and ApprovedDate: your name and the current date and time when the object moves to [[RELEASED]]. They are cleared when going back to [[PRIVATE]], [[IN_WORK]] or [[FROZEN]], and stay unchanged towards and from [[OBSOLETE]]."
+  ],
+  [
+   "What the outcomes mean",
+   "[[DRY_RUN]]: check passed, nothing written.",
+   "[[COMPLETED]]: attributes and state written and verified.",
+   "[[BLOCKED]]: the operation cannot run; the reason is next to the outcome.",
+   "[[STALE]]: the object changed after it was loaded. Press {{Aggiorna}} and try again.",
+   "[[FAILED]]: the platform refused the state change and nothing was modified.",
+   "[[ROLLED_BACK]]: the state change was refused and the attributes were restored to their previous values.",
+   "[[REVIEW]] and [[ROLLBACK_FAILED]]: uncertain outcome. Check the object in the platform before trying again."
+  ],
+  [
+   "Filtering and searching",
+   "{{Filtra assiemi}}, {{Filtra parti}} and {{Filtra tavole}} show only objects of that type. {{Trova}} highlights the rows containing a text (Enter moves to the next one); {{Cerca}} shows only those rows.",
+   "You can also filter the grid with the dashboard’s 6WTags panel: type, maturity state, collaborative space, target, role and outcome."
+  ],
+  [
+   "Other commands",
+   "{{Esporta log}} saves the session’s operations to a JSON file; if the download is blocked, the text can be copied. {{Svuota}} removes all rows. {{Aggiorna}}, in the widget menu, reads the objects again.",
+   "You can drag rows to other widgets, such as 3DPlay or Content Explorer. If the row is selected, all selected rows are dragged.",
+   "In the widget properties, {{Contesto corrente}} sets the starting context; the rows are read again with the new roles."
+  ],
+  [
+   "Guide and release notes",
+   "{{Guida}} opens this guide; {{Novità delle versioni}} lists the enhancements, fixes and breaking changes of each version. The search box filters both. Press the button again or Esc to go back to the grid.",
+   "If the widget still behaves as before after an update, reload the dashboard: the platform keeps the previous version for a long time. Compare the version in the title with the latest one in the release notes."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "The widget is now called Smart Lifecycle.",
+  "26.12.19 007/version": "The widget version is shown in the title, as YY.MM.DD followed by the build number of the day.",
+  "26.12.19 007/help": "Built-in user guide, in the 3DEXPERIENCE language.",
+  "26.12.19 007/changelog": "Release notes for every version, searchable and filterable by type.",
+  "26.12.19 006/languages": "Interface in all 14 3DEXPERIENCE languages, with the platform’s state names.",
+  "26.12.19 006/speed-grid": "Much faster grid with many objects, both when loading and in Dry Run.",
+  "26.12.19 006/glyphs": "The {{Blocco}} and {{È l’ultima revisione}} columns use the platform icons instead of the fallback drawings.",
+  "26.12.19 005/approval-drawing": "ApprovedBy and ApprovedDate are written on Drawings too.",
+  "26.12.19 004/demote-unreadable": "A demote from [[RELEASED]] or [[OBSOLETE]] is blocked when ApprovedBy and ApprovedDate cannot be read, instead of going ahead without clearing them.",
+  "26.12.19 003/watermark-format": "MaturityWatermark as “3D <state>” for Physical Products and “2D <state>” for Drawings, empty in [[RELEASED]].",
+  "26.12.19 003/history-removed": "The release history (Revision, Approver and ApprovedDate 01..03) is no longer written.",
+  "26.12.19 003/approval": "ApprovedBy and ApprovedDate written when moving to [[RELEASED]] and cleared when going back to work.",
+  "26.12.19 003/least-role": "For each object, the state and the least powerful role to write with are chosen; if the role is missing, the row is blocked with the reason.",
+  "26.12.19 002/batch-write": "Faster execution: writes and state changes grouped into a few calls.",
+  "26.12.19 002/locked-skip": "Objects locked by other users are excluded before writing.",
+  "26.12.19 001/batch-read": "Faster loading and verification: reads grouped into a few calls.",
+  "26.12.18 014/parallel": "Several rows processed at the same time.",
+  "26.12.18 014/history": "Release history (Revision, Approver and ApprovedDate 01..03) updated before release.",
+  "26.12.18 013/contexts": "All the contexts you can impersonate can be chosen in the widget properties.",
+  "26.12.18 012/lock-latest": "{{Blocco}} and {{È l’ultima revisione}} columns read from the index, as in Content Explorer.",
+  "26.12.18 012/filters": "Filters for assemblies, parts and drawings; {{Trova}} and {{Cerca}} commands.",
+  "26.12.18 011/toolbar": "Icon toolbar and Dry Run as a toggle, as in Content Explorer.",
+  "26.12.18 011/tags": "The grid can be filtered with 6WTags.",
+  "26.12.18 010/drop-grid": "The whole grid accepts dropped objects; resizable and sortable columns.",
+  "26.12.18 010/thumbnail-removed": "The thumbnail column was removed.",
+  "26.12.18 009/language": "The interface follows the 3DEXPERIENCE language.",
+  "26.12.18 009/drag-out": "Rows can be dragged to other widgets.",
+  "26.12.18 009/context-options": "The context is chosen in the widget properties.",
+  "26.12.18 008/role-per-object": "Each object uses the minimum role required; new Space and Role columns.",
+  "26.12.18 007/drawing-attribute": "Drawing MaturityWatermark read and written correctly.",
+  "26.12.18 006/compiler": "Fixed the “This Web App cannot be loaded right now” error in 3DDashboard.",
+  "26.12.18 005/loading": "The widget loads in 3DDashboard again.",
+  "26.12.18 004/drawings": "Drawings supported in addition to Physical Products.",
+  "26.12.18 004/promote-demote": "Promote and demote to every state the platform allows, including [[OBSOLETE]].",
+  "26.12.18 004/dry-saved": "The Dry Run choice is remembered.",
+  "26.12.18 003/style": "Interface aligned with the 3DEXPERIENCE style.",
+  "26.12.18 002/next-states": "Reachable states are read correctly whatever the response format.",
+  "26.12.18 001/server-reason": "When the platform refuses an operation, the row shows the reason."
+ }
 }

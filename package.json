@@ -1,10 +1,11 @@
 {
-  "name": "approval-maturity-watermark",
+  "name": "smart-lifecycle",
   "private": true,
-  "description": "Widget UWA Maturity Watermark per 3DDashboard",
+  "description": "Widget UWA Smart Lifecycle per 3DDashboard",
   "scripts": {
     "build": "node build.cjs",
     "test": "node --test approval.test.cjs",
+    "release": "node scripts/release.cjs",
     "rhino": "sh scripts/rhino-check.sh",
     "docs:check": "node scripts/check-docs.cjs"
   },

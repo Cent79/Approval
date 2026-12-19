@@ -4,7 +4,8 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 ## Strati dello script (in ordine nel file)
 
-1. **Lingua.** Tutte le lingue di 3DEXPERIENCE: `it, en, fr, de, es, ja, ko, pt` (portoghese brasiliano), `ru, zh` (cinese semplificato), `zh-TW` (tradizionale), `cs, pl, tr`. Le traduzioni stanno in `src/i18n/<lingua>.json` (`states`: 5 nomi nell’ordine PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE; `texts`: stesso ordine di `it.json`, che contiene le chiavi italiane). `build.cjs` controlla numero di voci e segnaposto e sostituisce `/*I18N*/{}` con `{ keys, langs }`. `setLanguage(value)` normalizza il codice (`it-IT`, `de_DE`, `pt-BR` → `pt`, `zh_TW`/`zh-Hant` → `zh-TW`, altre → `en`) e prepara le tabelle della lingua. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`; `stateLabel(stato)` dà il nome dello stato.
+1. **Lingua.** Tutte le lingue di 3DEXPERIENCE: `it, en, fr, de, es, ja, ko, pt` (portoghese brasiliano), `ru, zh` (cinese semplificato), `zh-TW` (tradizionale), `cs, pl, tr`. Le traduzioni stanno in `src/i18n/<lingua>.json` (`states`: 5 nomi nell’ordine PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE; `texts`: stesso ordine di `it.json`, che contiene le chiavi italiane). `build.cjs` controlla numero di voci e segnaposto e sostituisce `/*I18N*/{}` con `{ keys, langs }`. `setLanguage(value)` normalizza il codice (`it-IT`, `de_DE`, `pt-BR` → `pt`, `zh_TW`/`zh-Hant` → `zh-TW`, altre → `en`) e prepara le tabelle della lingua. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`; `stateLabel(stato)` dà il nome dello stato. `setLanguage` prepara anche `help` (sezioni della guida) e `changes` (testi delle novità per `"<versione>/<id>"`) della lingua.
+   **Versione e changelog (PR 25).** `build.cjs` legge `src/changelog.json`, controlla formato (`AA.MM.GG BUILD`, data coerente, ordine decrescente, tipi `enhancement`/`fix`/`breaking`) e che ogni lingua abbia guida e novità con la stessa struttura e gli stessi segnaposto dell’italiano, poi sostituisce `/*RELEASE*/{}` con `{ version, changelog: [{ version, date, items: [{ id: "<versione>/<id>", type }] }] }` e `@VERSION@` nel `<title>`. `appName = "Smart Lifecycle"`.
 2. **Regole di dominio.**
    - `states` = `PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE`. `normalize` accetta `IN_WORK`, `In Work`, `dslc:MaturityStateInWork`.
    - `watermarkFor(target, kind)`: `3D <stato>` per i Physical Product, `2D <stato>` per i Drawing (trattino basso → spazio), `""` in `RELEASED`.
@@ -41,6 +42,8 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
    - `preference(name, label, value, options)` dichiara una preferenza UWA a runtime, in sola lettura se ha meno di due opzioni.
    - `chooseContext()` e `contextChanged()` gestiscono il contesto scelto nelle opzioni (`approvalContext`).
    - `useNativeAssets(space)` carica le icone di Content Explorer e il CSS dei glifi WebUX da 3DSpace.
+   - Titolo: `baseTitle = appName + " " + release.version`, più il numero di oggetti selezionati; nella demo va in `document.title`.
+   - **Guida e novità** (PR 25): pulsanti `.tool.help` (glifo `wux-ui-3ds-help`) e `.tool.changes` (icona Recent di CE) aprono `openDocs(tab)`, che nasconde la griglia e mostra il pannello `.docs` con le schede Guida e Novità, la casella di ricerca e, nelle novità, i filtri per tipo. `drawDocs()` ridisegna il pannello: `expand` sostituisce `[[STATO]]`/`[[ESITO]]` con `stateLabel`/`t(statuses[…])` e `{{testo}}` con `t(testo)`; `fold` toglie maiuscole e accenti latini mantenendo le posizioni, così `marked` evidenzia i termini con `<mark>`. Una sezione o una novità compare se contiene tutte le parole cercate (nelle novità valgono anche versione, data e tipo). Esc, la X o lo stesso pulsante tornano alla griglia.
    - `connect()`, `initialize()` e `reload()` gestiscono l’avvio. Eventi UWA: `onRefresh` → `reload`, `endEdit` → `contextChanged`.
 9. **`start(uwa)`.** Punto d’ingresso. In piattaforma usa `widget` e i moduli AMD `DS/WAFData/WAFData`, `DS/DataDragAndDrop/DataDragAndDrop`, `DS/i3DXCompassServices/i3DXCompassServices`, `DS/TagNavigatorProxy/TagNavigatorProxy`. Fuori dalla piattaforma avvia `demo()`.
 
@@ -48,7 +51,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate`
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide` (`guide()` restituisce `{ help, changes }` della lingua corrente)
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 

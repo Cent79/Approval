@@ -19,4 +19,16 @@ if (code.length && !docs.length) {
     "oppure metti [no-docs] nel titolo della PR se la modifica non cambia nulla da documentare.");
   process.exit(1);
 }
+// Ogni nuovo index.html è una nuova versione: la prima voce di src/changelog.json non deve esistere nella base.
+if (changed.includes("index.html")) {
+  const top = JSON.parse(require("node:fs").readFileSync("src/changelog.json", "utf8"))[0].version;
+  let previous = [];
+  try { previous = JSON.parse(execFileSync("git", ["show", base + ":src/changelog.json"], { encoding: "utf8" })).map(e => e.version); }
+  catch (e) { /* la base non ha ancora il changelog */ }
+  if (previous.includes(top)) {
+    console.error("index.html è cambiato ma la versione " + top + " esiste già nella base: esegui npm run release -- <id> <tipo> " +
+      "e scrivi le novità in src/i18n/*.json.");
+    process.exit(1);
+  }
+}
 console.log("Documentazione: ok (" + code.length + " file di codice, " + docs.length + " file di documentazione cambiati).");

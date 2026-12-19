@@ -163,6 +163,115 @@
   "Non bloccato",
   "{0} oggetti selezionati",
   "attivo, nessuna scrittura",
-  "disattivato, modifiche reali"
- ]
+  "disattivato, modifiche reali",
+  "Novità delle versioni",
+  "Guida",
+  "Versione {0}",
+  "Novità",
+  "Cerca nella guida e nelle novità",
+  "Tipo di modifica",
+  "Miglioramento",
+  "Correzione",
+  "Modifica incompatibile",
+  "Nessun risultato per «{0}»",
+  "Nessun risultato"
+ ],
+ "help": [
+  [
+   "Cos’è Smart Lifecycle",
+   "Smart Lifecycle cambia lo stato di maturità di Physical Product e Drawing e, nella stessa operazione, aggiorna MaturityWatermark, ApprovedBy e ApprovedDate. Ogni scrittura viene verificata rileggendo l’oggetto.",
+   "La versione in uso è nel titolo del widget, nel formato AA.MM.GG seguito dal numero progressivo del giorno (es. 26.12.19 007)."
+  ],
+  [
+   "Caricare gli oggetti",
+   "Trascina uno o più Physical Product o Drawing in un punto qualsiasi della griglia, da 3DSearch, Bookmark Editor o ENOVIA Content Explorer.",
+   "Gli oggetti già presenti, di un altro tenant o di tipi non supportati vengono ignorati e segnalati."
+  ],
+  [
+   "Scegliere la destinazione",
+   "Nella colonna {{Destinazione}} scegli lo stato da raggiungere. L’elenco mostra solo gli stati che la piattaforma consente con i tuoi ruoli: prima i promote, poi i demote.",
+   "La colonna {{Ruolo per l’operazione}} indica i ruoli con cui verranno scritti gli attributi e cambiato lo stato: il widget usa sempre il ruolo meno potente possibile nello spazio collaborativo dell’oggetto. Se ti manca il ruolo necessario, la riga è bloccata e il motivo è nella colonna {{Esito}}."
+  ],
+  [
+   "Provare con il Dry Run",
+   "Con il Dry Run attivo (pulsante con l’occhio premuto) il widget controlla stato, valori e transizione senza scrivere nulla e mostra i valori che scriverebbe.",
+   "La scelta del Dry Run viene ricordata. Disattivalo solo quando vuoi eseguire le modifiche reali."
+  ],
+  [
+   "Cambiare lo stato",
+   "Seleziona le righe, premi {{Cambia stato}}, controlla numero di oggetti, piattaforma e ruoli usati, poi premi {{Conferma cambio di stato}}.",
+   "Non chiudere il widget finché l’operazione è in corso. Ogni riga è indipendente: un errore su un oggetto non ferma gli altri."
+  ],
+  [
+   "Cosa viene scritto",
+   "MaturityWatermark: «3D <stato>» per i Physical Product e «2D <stato>» per i Drawing (es. «3D IN WORK»); vuoto in [[RELEASED]].",
+   "ApprovedBy e ApprovedDate: il tuo nome e la data e l’ora correnti quando l’oggetto passa a [[RELEASED]]. Vengono svuotati tornando a [[PRIVATE]], [[IN_WORK]] o [[FROZEN]] e restano invariati verso e da [[OBSOLETE]]."
+  ],
+  [
+   "Significato degli esiti",
+   "[[DRY_RUN]]: controllo superato, nessuna scrittura.",
+   "[[COMPLETED]]: attributi e stato scritti e verificati.",
+   "[[BLOCKED]]: operazione non eseguibile; il motivo è accanto all’esito.",
+   "[[STALE]]: l’oggetto è cambiato dopo il caricamento. Premi {{Aggiorna}} e riprova.",
+   "[[FAILED]]: la piattaforma ha rifiutato il cambio di stato e nulla è stato modificato.",
+   "[[ROLLED_BACK]]: il cambio di stato è stato rifiutato e gli attributi sono tornati ai valori precedenti.",
+   "[[REVIEW]] e [[ROLLBACK_FAILED]]: esito incerto. Controlla l’oggetto in piattaforma prima di riprovare."
+  ],
+  [
+   "Filtrare e cercare",
+   "{{Filtra assiemi}}, {{Filtra parti}} e {{Filtra tavole}} mostrano solo gli oggetti di quel tipo. {{Trova}} evidenzia le righe che contengono un testo (Invio passa alla successiva); {{Cerca}} mostra solo quelle righe.",
+   "Puoi filtrare la griglia anche con il pannello 6WTags del dashboard: tipo, stato di maturità, spazio collaborativo, destinazione, ruolo ed esito."
+  ],
+  [
+   "Altri comandi",
+   "{{Esporta log}} salva in un file JSON le operazioni della sessione; se il download è bloccato, il testo si può copiare. {{Svuota}} toglie tutte le righe. {{Aggiorna}}, nel menu del widget, rilegge gli oggetti.",
+   "Puoi trascinare le righe su altri widget, ad esempio 3DPlay o Content Explorer. Se la riga è selezionata, vengono trascinate tutte le righe selezionate.",
+   "Nelle proprietà del widget, {{Contesto corrente}} sceglie il contesto di partenza; le righe vengono rilette con i nuovi ruoli."
+  ],
+  [
+   "Guida e novità",
+   "{{Guida}} apre questa guida; {{Novità delle versioni}} elenca miglioramenti, correzioni e modifiche incompatibili di ogni versione. La casella di ricerca filtra entrambe. Premi di nuovo il pulsante o Esc per tornare alla griglia.",
+   "Se dopo un aggiornamento il widget si comporta come prima, ricarica il dashboard: la piattaforma conserva a lungo la versione precedente. Confronta la versione nel titolo con la più recente delle novità."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "Il widget si chiama ora Smart Lifecycle.",
+  "26.12.19 007/version": "La versione del widget compare nel titolo, nel formato AA.MM.GG seguito dal numero progressivo del giorno.",
+  "26.12.19 007/help": "Guida utente integrata, nella lingua di 3DEXPERIENCE.",
+  "26.12.19 007/changelog": "Elenco delle novità di ogni versione, con ricerca e filtro per tipo.",
+  "26.12.19 006/languages": "Interfaccia in tutte le 14 lingue di 3DEXPERIENCE, con i nomi degli stati della piattaforma.",
+  "26.12.19 006/speed-grid": "Griglia molto più veloce con molti oggetti, sia nel caricamento sia nel Dry Run.",
+  "26.12.19 006/glyphs": "Le colonne {{Blocco}} ed {{È l’ultima revisione}} usano le icone della piattaforma invece dei disegni sostitutivi.",
+  "26.12.19 005/approval-drawing": "ApprovedBy e ApprovedDate vengono scritti anche sui Drawing.",
+  "26.12.19 004/demote-unreadable": "Un demote da [[RELEASED]] o [[OBSOLETE]] viene bloccato se ApprovedBy e ApprovedDate non sono leggibili, invece di proseguire senza svuotarli.",
+  "26.12.19 003/watermark-format": "MaturityWatermark nel formato «3D <stato>» per i Physical Product e «2D <stato>» per i Drawing, vuoto in [[RELEASED]].",
+  "26.12.19 003/history-removed": "Lo storico dei rilasci (Revision, Approver e ApprovedDate 01..03) non viene più scritto.",
+  "26.12.19 003/approval": "ApprovedBy e ApprovedDate scritti al passaggio a [[RELEASED]] e svuotati tornando in lavorazione.",
+  "26.12.19 003/least-role": "Per ogni oggetto vengono scelti lo stato e il ruolo meno potente con cui scrivere; se il ruolo manca, la riga è bloccata con il motivo.",
+  "26.12.19 002/batch-write": "Esecuzione più veloce: scritture e cambi di stato raggruppati in poche chiamate.",
+  "26.12.19 002/locked-skip": "Gli oggetti bloccati da altri utenti vengono esclusi prima di scrivere.",
+  "26.12.19 001/batch-read": "Caricamento e verifica più veloci: letture raggruppate in poche chiamate.",
+  "26.12.18 014/parallel": "Più righe elaborate contemporaneamente.",
+  "26.12.18 014/history": "Storico dei rilasci (Revision, Approver e ApprovedDate 01..03) aggiornato prima del rilascio.",
+  "26.12.18 013/contexts": "Nelle proprietà del widget si possono scegliere tutti i contesti che puoi impersonare.",
+  "26.12.18 012/lock-latest": "Colonne {{Blocco}} ed {{È l’ultima revisione}} lette dall’indice, come in Content Explorer.",
+  "26.12.18 012/filters": "Filtri per assiemi, parti e tavole; comandi {{Trova}} e {{Cerca}}.",
+  "26.12.18 011/toolbar": "Barra comandi a icone e Dry Run come interruttore, come in Content Explorer.",
+  "26.12.18 011/tags": "La griglia si può filtrare con i 6WTags.",
+  "26.12.18 010/drop-grid": "Tutta la griglia accetta il rilascio degli oggetti; colonne ridimensionabili e ordinabili.",
+  "26.12.18 010/thumbnail-removed": "Rimossa la colonna delle miniature.",
+  "26.12.18 009/language": "L’interfaccia segue la lingua di 3DEXPERIENCE.",
+  "26.12.18 009/drag-out": "Le righe si possono trascinare su altri widget.",
+  "26.12.18 009/context-options": "Il contesto si sceglie nelle proprietà del widget.",
+  "26.12.18 008/role-per-object": "Per ogni oggetto viene usato il ruolo minimo necessario; nuove colonne Space e Ruolo.",
+  "26.12.18 007/drawing-attribute": "MaturityWatermark dei Drawing letto e scritto correttamente.",
+  "26.12.18 006/compiler": "Risolto l’errore «This Web App cannot be loaded right now» in 3DDashboard.",
+  "26.12.18 005/loading": "Il widget si carica di nuovo in 3DDashboard.",
+  "26.12.18 004/drawings": "Gestione dei Drawing oltre ai Physical Product.",
+  "26.12.18 004/promote-demote": "Promote e demote verso tutti gli stati consentiti dalla piattaforma, compreso [[OBSOLETE]].",
+  "26.12.18 004/dry-saved": "La scelta del Dry Run viene ricordata.",
+  "26.12.18 003/style": "Interfaccia allineata allo stile di 3DEXPERIENCE.",
+  "26.12.18 002/next-states": "Gli stati raggiungibili vengono letti correttamente qualunque sia il formato della risposta.",
+  "26.12.18 001/server-reason": "Quando la piattaforma rifiuta un’operazione, la riga mostra il motivo."
+ }
 }

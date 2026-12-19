@@ -1,5 +1,11 @@
 {
- "states": ["Taslak", "Çalışmada", "Donduruldu", "Yayınlandı", "Eski"],
+ "states": [
+  "Taslak",
+  "Çalışmada",
+  "Donduruldu",
+  "Yayınlandı",
+  "Eski"
+ ],
  "texts": [
   "Ayrıntısız hata",
   "Öznitelikler durum değişikliğinden sonra yazılacak.",
@@ -157,6 +163,115 @@
   "Kilitli değil",
   "{0} nesne seçildi",
   "etkin, yazma yok",
-  "devre dışı, gerçek değişiklikler"
- ]
+  "devre dışı, gerçek değişiklikler",
+  "Sürüm notları",
+  "Kullanım kılavuzu",
+  "Sürüm {0}",
+  "Yenilikler",
+  "Kılavuzda ve yeniliklerde ara",
+  "Değişiklik türü",
+  "İyileştirme",
+  "Düzeltme",
+  "Uyumsuz değişiklik",
+  "“{0}” için sonuç yok",
+  "Sonuç yok"
+ ],
+ "help": [
+  [
+   "Smart Lifecycle ne yapar",
+   "Smart Lifecycle, Physical Product ve Drawing nesnelerinin olgunluk durumunu değiştirir ve aynı işlemde MaturityWatermark, ApprovedBy ve ApprovedDate değerlerini günceller. Her yazma, nesne yeniden okunarak doğrulanır.",
+   "Kullanılan sürüm widget başlığında YY.AA.GG biçiminde, ardından günün yapı numarasıyla gösterilir (ör. 26.12.19 007)."
+  ],
+  [
+   "Nesneleri yükleme",
+   "Bir veya daha fazla Physical Product ya da Drawing nesnesini 3DSearch, Bookmark Editor veya ENOVIA Content Explorer'dan tablonun herhangi bir yerine sürükleyin.",
+   "Zaten yüklü olan, başka bir tenant'a ait olan veya desteklenmeyen türdeki nesneler yok sayılır ve bildirilir."
+  ],
+  [
+   "Hedefi seçme",
+   "{{Destinazione}} sütununda ulaşılacak durumu seçin. Liste yalnızca platformun rollerinizle izin verdiği durumları gösterir: önce promote, sonra demote.",
+   "{{Ruolo per l’operazione}} sütunu, özniteliklerin yazılacağı ve durumun değiştirileceği rolleri gösterir: widget her zaman nesnenin işbirliği alanında mümkün olan en düşük yetkili rolü kullanır. Gerekli rol sizde yoksa satır engellenir ve neden {{Esito}} sütununda yazar."
+  ],
+  [
+   "Dry Run ile deneme",
+   "Dry Run açıkken (göz düğmesi basılı) widget hiçbir şey yazmadan durumu, değerleri ve geçişi denetler ve yazacağı değerleri gösterir.",
+   "Dry Run seçimi hatırlanır. Yalnızca gerçek değişiklik yapmak istediğinizde kapatın."
+  ],
+  [
+   "Durumu değiştirme",
+   "Satırları seçin, {{Cambia stato}} düğmesine basın, nesne sayısını, platformu ve kullanılan rolleri kontrol edin, ardından {{Conferma cambio di stato}} düğmesine basın.",
+   "İşlem sürerken widget'ı kapatmayın. Her satır bağımsızdır: bir nesnedeki hata diğerlerini durdurmaz."
+  ],
+  [
+   "Neler yazılır",
+   "MaturityWatermark: Physical Product için “3D <durum>”, Drawing için “2D <durum>” (ör. “3D IN WORK”); [[RELEASED]] durumunda boş.",
+   "ApprovedBy ve ApprovedDate: nesne [[RELEASED]] durumuna geçtiğinde adınız ve geçerli tarih ile saat. [[PRIVATE]], [[IN_WORK]] veya [[FROZEN]] durumuna dönüldüğünde temizlenir, [[OBSOLETE]] durumuna geçişte ve bu durumdan çıkışta değişmez."
+  ],
+  [
+   "Sonuçların anlamı",
+   "[[DRY_RUN]]: denetim başarılı, hiçbir şey yazılmadı.",
+   "[[COMPLETED]]: öznitelikler ve durum yazıldı ve doğrulandı.",
+   "[[BLOCKED]]: işlem yürütülemez; neden sonucun yanında yazar.",
+   "[[STALE]]: nesne yüklendikten sonra değişti. {{Aggiorna}} düğmesine basıp yeniden deneyin.",
+   "[[FAILED]]: platform durum değişikliğini reddetti ve hiçbir şey değiştirilmedi.",
+   "[[ROLLED_BACK]]: durum değişikliği reddedildi ve öznitelikler önceki değerlerine döndürüldü.",
+   "[[REVIEW]] ve [[ROLLBACK_FAILED]]: sonuç belirsiz. Yeniden denemeden önce nesneyi platformda kontrol edin."
+  ],
+  [
+   "Filtreleme ve arama",
+   "{{Filtra assiemi}}, {{Filtra parti}} ve {{Filtra tavole}} yalnızca o türdeki nesneleri gösterir. {{Trova}} bir metin içeren satırları vurgular (Enter sonrakine geçer); {{Cerca}} yalnızca bu satırları gösterir.",
+   "Tabloyu dashboard'un 6WTags paneliyle de filtreleyebilirsiniz: tür, olgunluk durumu, işbirliği alanı, hedef, rol ve sonuç."
+  ],
+  [
+   "Diğer komutlar",
+   "{{Esporta log}} oturumdaki işlemleri bir JSON dosyasına kaydeder; indirme engellenirse metin kopyalanabilir. {{Svuota}} tüm satırları kaldırır. Widget menüsündeki {{Aggiorna}} nesneleri yeniden okur.",
+   "Satırları 3DPlay veya Content Explorer gibi başka widget'lara sürükleyebilirsiniz. Satır seçiliyse seçili tüm satırlar sürüklenir.",
+   "Widget özelliklerinde {{Contesto corrente}} başlangıç bağlamını belirler; satırlar yeni rollerle yeniden okunur."
+  ],
+  [
+   "Kılavuz ve yenilikler",
+   "{{Guida}} bu kılavuzu açar; {{Novità delle versioni}} her sürümün iyileştirmelerini, düzeltmelerini ve uyumsuz değişikliklerini listeler. Arama kutusu ikisini de filtreler. Tabloya dönmek için düğmeye yeniden veya Esc tuşuna basın.",
+   "Bir güncellemeden sonra widget eskisi gibi davranıyorsa dashboard'u yeniden yükleyin: platform önceki sürümü uzun süre saklar. Başlıktaki sürümü yeniliklerdeki en son sürümle karşılaştırın."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "Widget'ın adı artık Smart Lifecycle.",
+  "26.12.19 007/version": "Widget sürümü başlıkta YY.AA.GG biçiminde, ardından günün yapı numarasıyla gösterilir.",
+  "26.12.19 007/help": "3DEXPERIENCE dilinde yerleşik kullanım kılavuzu.",
+  "26.12.19 007/changelog": "Her sürümün yenilikleri, arama ve türe göre filtreyle.",
+  "26.12.19 006/languages": "3DEXPERIENCE'ın 14 dilinin tamamında arayüz, platformun durum adlarıyla.",
+  "26.12.19 006/speed-grid": "Çok sayıda nesneyle çok daha hızlı tablo, hem yüklemede hem Dry Run'da.",
+  "26.12.19 006/glyphs": "{{Blocco}} ve {{È l’ultima revisione}} sütunları yedek çizimler yerine platform simgelerini kullanır.",
+  "26.12.19 005/approval-drawing": "ApprovedBy ve ApprovedDate artık Drawing nesnelerine de yazılır.",
+  "26.12.19 004/demote-unreadable": "ApprovedBy ve ApprovedDate okunamıyorsa [[RELEASED]] veya [[OBSOLETE]] durumundan demote, bunları temizlemeden devam etmek yerine engellenir.",
+  "26.12.19 003/watermark-format": "MaturityWatermark, Physical Product için “3D <durum>”, Drawing için “2D <durum>” biçiminde; [[RELEASED]] durumunda boş.",
+  "26.12.19 003/history-removed": "Yayın geçmişi (Revision, Approver ve ApprovedDate 01..03) artık yazılmıyor.",
+  "26.12.19 003/approval": "ApprovedBy ve ApprovedDate, [[RELEASED]] durumuna geçişte yazılır ve çalışmaya dönüldüğünde temizlenir.",
+  "26.12.19 003/least-role": "Her nesne için yazılacak durum ve en düşük yetkili rol seçilir; rol yoksa satır nedeniyle birlikte engellenir.",
+  "26.12.19 002/batch-write": "Daha hızlı yürütme: yazmalar ve durum değişiklikleri birkaç çağrıda toplanır.",
+  "26.12.19 002/locked-skip": "Başka kullanıcılar tarafından kilitlenen nesneler yazmadan önce hariç tutulur.",
+  "26.12.19 001/batch-read": "Daha hızlı yükleme ve doğrulama: okumalar birkaç çağrıda toplanır.",
+  "26.12.18 014/parallel": "Birden çok satır aynı anda işlenir.",
+  "26.12.18 014/history": "Yayın geçmişi (Revision, Approver ve ApprovedDate 01..03) yayından önce güncellenir.",
+  "26.12.18 013/contexts": "Widget özelliklerinde üstlenebileceğiniz tüm bağlamlar seçilebilir.",
+  "26.12.18 012/lock-latest": "{{Blocco}} ve {{È l’ultima revisione}} sütunları Content Explorer'daki gibi dizinden okunur.",
+  "26.12.18 012/filters": "Montaj, parça ve çizim filtreleri; {{Trova}} ve {{Cerca}} komutları.",
+  "26.12.18 011/toolbar": "Content Explorer'daki gibi simgeli komut çubuğu ve açma/kapama düğmesi olarak Dry Run.",
+  "26.12.18 011/tags": "Tablo 6WTags ile filtrelenebilir.",
+  "26.12.18 010/drop-grid": "Tablonun tamamı bırakılan nesneleri kabul eder; sütunlar yeniden boyutlandırılabilir ve sıralanabilir.",
+  "26.12.18 010/thumbnail-removed": "Küçük resim sütunu kaldırıldı.",
+  "26.12.18 009/language": "Arayüz 3DEXPERIENCE dilini izler.",
+  "26.12.18 009/drag-out": "Satırlar başka widget'lara sürüklenebilir.",
+  "26.12.18 009/context-options": "Bağlam widget özelliklerinde seçilir.",
+  "26.12.18 008/role-per-object": "Her nesne gereken en düşük rolü kullanır; yeni Space ve Rol sütunları.",
+  "26.12.18 007/drawing-attribute": "Drawing nesnelerinin MaturityWatermark değeri doğru okunur ve yazılır.",
+  "26.12.18 006/compiler": "3DDashboard'daki “This Web App cannot be loaded right now” hatası düzeltildi.",
+  "26.12.18 005/loading": "Widget 3DDashboard'da yeniden yükleniyor.",
+  "26.12.18 004/drawings": "Physical Product'a ek olarak Drawing desteği.",
+  "26.12.18 004/promote-demote": "Platformun izin verdiği tüm durumlara, [[OBSOLETE]] dahil, promote ve demote.",
+  "26.12.18 004/dry-saved": "Dry Run seçimi hatırlanır.",
+  "26.12.18 003/style": "Arayüz 3DEXPERIENCE stiline uyarlandı.",
+  "26.12.18 002/next-states": "Ulaşılabilir durumlar yanıt biçimi ne olursa olsun doğru okunur.",
+  "26.12.18 001/server-reason": "Platform bir işlemi reddettiğinde satır nedenini gösterir."
+ }
 }

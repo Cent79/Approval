@@ -1,5 +1,11 @@
 {
- "states": ["Rascunho", "Em trabalho", "Congelado", "Liberado", "Obsoleto"],
+ "states": [
+  "Rascunho",
+  "Em trabalho",
+  "Congelado",
+  "Liberado",
+  "Obsoleto"
+ ],
  "texts": [
   "Erro sem detalhes",
   "Os atributos serão gravados após a mudança de estado.",
@@ -157,6 +163,115 @@
   "Não bloqueado",
   "{0} objetos selecionados",
   "ativo, nenhuma gravação",
-  "desativado, alterações reais"
- ]
+  "desativado, alterações reais",
+  "Notas da versão",
+  "Guia do usuário",
+  "Versão {0}",
+  "Novidades",
+  "Pesquisar no guia e nas novidades",
+  "Tipo de alteração",
+  "Melhoria",
+  "Correção",
+  "Alteração incompatível",
+  "Nenhum resultado para “{0}”",
+  "Nenhum resultado"
+ ],
+ "help": [
+  [
+   "O que o Smart Lifecycle faz",
+   "O Smart Lifecycle muda o estado de maturidade de Physical Products e Drawings e, na mesma operação, atualiza MaturityWatermark, ApprovedBy e ApprovedDate. Cada gravação é verificada lendo o objeto novamente.",
+   "A versão em uso aparece no título do widget, no formato AA.MM.DD seguido do número de build do dia (ex. 26.12.19 007)."
+  ],
+  [
+   "Carregar objetos",
+   "Arraste um ou mais Physical Products ou Drawings para qualquer ponto da grade, a partir do 3DSearch, Bookmark Editor ou ENOVIA Content Explorer.",
+   "Objetos já carregados, de outro tenant ou de tipos não suportados são ignorados e informados."
+  ],
+  [
+   "Escolher o destino",
+   "Na coluna {{Destinazione}}, escolha o estado a alcançar. A lista mostra apenas os estados que a plataforma permite com as suas funções: primeiro os promotes, depois os demotes.",
+   "A coluna {{Ruolo per l’operazione}} indica as funções usadas para gravar os atributos e mudar o estado: o widget sempre usa a função menos poderosa possível no espaço colaborativo do objeto. Se faltar a função necessária, a linha fica bloqueada e o motivo aparece na coluna {{Esito}}."
+  ],
+  [
+   "Testar com Dry Run",
+   "Com o Dry Run ativo (botão do olho pressionado), o widget verifica estado, valores e transição sem gravar nada e mostra os valores que gravaria.",
+   "A escolha do Dry Run é lembrada. Desative-o somente quando quiser fazer alterações reais."
+  ],
+  [
+   "Mudar o estado",
+   "Selecione as linhas, pressione {{Cambia stato}}, confira o número de objetos, a plataforma e as funções usadas e pressione {{Conferma cambio di stato}}.",
+   "Não feche o widget enquanto a operação estiver em andamento. Cada linha é independente: um erro em um objeto não interrompe os outros."
+  ],
+  [
+   "O que é gravado",
+   "MaturityWatermark: “3D <estado>” para Physical Products e “2D <estado>” para Drawings (ex. “3D IN WORK”); vazio em [[RELEASED]].",
+   "ApprovedBy e ApprovedDate: o seu nome e a data e hora atuais quando o objeto passa para [[RELEASED]]. São esvaziados ao voltar para [[PRIVATE]], [[IN_WORK]] ou [[FROZEN]] e não mudam de e para [[OBSOLETE]]."
+  ],
+  [
+   "Significado dos resultados",
+   "[[DRY_RUN]]: verificação aprovada, nada gravado.",
+   "[[COMPLETED]]: atributos e estado gravados e verificados.",
+   "[[BLOCKED]]: a operação não pode ser executada; o motivo aparece ao lado do resultado.",
+   "[[STALE]]: o objeto mudou depois de ser carregado. Pressione {{Aggiorna}} e tente novamente.",
+   "[[FAILED]]: a plataforma recusou a mudança de estado e nada foi modificado.",
+   "[[ROLLED_BACK]]: a mudança de estado foi recusada e os atributos voltaram aos valores anteriores.",
+   "[[REVIEW]] e [[ROLLBACK_FAILED]]: resultado incerto. Verifique o objeto na plataforma antes de tentar novamente."
+  ],
+  [
+   "Filtrar e pesquisar",
+   "{{Filtra assiemi}}, {{Filtra parti}} e {{Filtra tavole}} mostram apenas objetos desse tipo. {{Trova}} destaca as linhas que contêm um texto (Enter vai para a próxima); {{Cerca}} mostra apenas essas linhas.",
+   "Também é possível filtrar a grade com o painel 6WTags do dashboard: tipo, estado de maturidade, espaço colaborativo, destino, função e resultado."
+  ],
+  [
+   "Outros comandos",
+   "{{Esporta log}} salva as operações da sessão em um arquivo JSON; se o download for bloqueado, o texto pode ser copiado. {{Svuota}} remove todas as linhas. {{Aggiorna}}, no menu do widget, lê os objetos novamente.",
+   "Você pode arrastar as linhas para outros widgets, como 3DPlay ou Content Explorer. Se a linha estiver selecionada, todas as linhas selecionadas são arrastadas.",
+   "Nas propriedades do widget, {{Contesto corrente}} define o contexto de partida; as linhas são lidas novamente com as novas funções."
+  ],
+  [
+   "Guia e novidades",
+   "{{Guida}} abre este guia; {{Novità delle versioni}} lista as melhorias, correções e alterações incompatíveis de cada versão. A caixa de pesquisa filtra ambos. Pressione o botão novamente ou Esc para voltar à grade.",
+   "Se após uma atualização o widget se comportar como antes, recarregue o dashboard: a plataforma mantém a versão anterior por muito tempo. Compare a versão do título com a mais recente das novidades."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "O widget agora se chama Smart Lifecycle.",
+  "26.12.19 007/version": "A versão do widget aparece no título, no formato AA.MM.DD seguido do número de build do dia.",
+  "26.12.19 007/help": "Guia do usuário integrado, no idioma do 3DEXPERIENCE.",
+  "26.12.19 007/changelog": "Novidades de cada versão, com pesquisa e filtro por tipo.",
+  "26.12.19 006/languages": "Interface nos 14 idiomas do 3DEXPERIENCE, com os nomes de estado da plataforma.",
+  "26.12.19 006/speed-grid": "Grade muito mais rápida com muitos objetos, no carregamento e no Dry Run.",
+  "26.12.19 006/glyphs": "As colunas {{Blocco}} e {{È l’ultima revisione}} usam os ícones da plataforma em vez dos desenhos substitutos.",
+  "26.12.19 005/approval-drawing": "ApprovedBy e ApprovedDate também são gravados nos Drawings.",
+  "26.12.19 004/demote-unreadable": "Um demote a partir de [[RELEASED]] ou [[OBSOLETE]] é bloqueado se ApprovedBy e ApprovedDate não puderem ser lidos, em vez de continuar sem esvaziá-los.",
+  "26.12.19 003/watermark-format": "MaturityWatermark no formato “3D <estado>” para Physical Products e “2D <estado>” para Drawings, vazio em [[RELEASED]].",
+  "26.12.19 003/history-removed": "O histórico de liberações (Revision, Approver e ApprovedDate 01..03) não é mais gravado.",
+  "26.12.19 003/approval": "ApprovedBy e ApprovedDate gravados ao passar para [[RELEASED]] e esvaziados ao voltar ao trabalho.",
+  "26.12.19 003/least-role": "Para cada objeto são escolhidos o estado e a função menos poderosa para gravar; se a função faltar, a linha é bloqueada com o motivo.",
+  "26.12.19 002/batch-write": "Execução mais rápida: gravações e mudanças de estado agrupadas em poucas chamadas.",
+  "26.12.19 002/locked-skip": "Objetos bloqueados por outros usuários são excluídos antes da gravação.",
+  "26.12.19 001/batch-read": "Carregamento e verificação mais rápidos: leituras agrupadas em poucas chamadas.",
+  "26.12.18 014/parallel": "Várias linhas processadas ao mesmo tempo.",
+  "26.12.18 014/history": "Histórico de liberações (Revision, Approver e ApprovedDate 01..03) atualizado antes da liberação.",
+  "26.12.18 013/contexts": "Nas propriedades do widget é possível escolher todos os contextos que você pode assumir.",
+  "26.12.18 012/lock-latest": "Colunas {{Blocco}} e {{È l’ultima revisione}} lidas do índice, como no Content Explorer.",
+  "26.12.18 012/filters": "Filtros para montagens, peças e desenhos; comandos {{Trova}} e {{Cerca}}.",
+  "26.12.18 011/toolbar": "Barra de comandos com ícones e Dry Run como alternância, como no Content Explorer.",
+  "26.12.18 011/tags": "A grade pode ser filtrada com os 6WTags.",
+  "26.12.18 010/drop-grid": "Toda a grade aceita objetos soltos; colunas redimensionáveis e ordenáveis.",
+  "26.12.18 010/thumbnail-removed": "A coluna de miniaturas foi removida.",
+  "26.12.18 009/language": "A interface segue o idioma do 3DEXPERIENCE.",
+  "26.12.18 009/drag-out": "As linhas podem ser arrastadas para outros widgets.",
+  "26.12.18 009/context-options": "O contexto é escolhido nas propriedades do widget.",
+  "26.12.18 008/role-per-object": "Cada objeto usa a função mínima necessária; novas colunas Space e Função.",
+  "26.12.18 007/drawing-attribute": "MaturityWatermark dos Drawings lido e gravado corretamente.",
+  "26.12.18 006/compiler": "Corrigido o erro “This Web App cannot be loaded right now” no 3DDashboard.",
+  "26.12.18 005/loading": "O widget volta a carregar no 3DDashboard.",
+  "26.12.18 004/drawings": "Suporte a Drawings além de Physical Products.",
+  "26.12.18 004/promote-demote": "Promote e demote para todos os estados permitidos pela plataforma, incluindo [[OBSOLETE]].",
+  "26.12.18 004/dry-saved": "A escolha do Dry Run é lembrada.",
+  "26.12.18 003/style": "Interface alinhada ao estilo do 3DEXPERIENCE.",
+  "26.12.18 002/next-states": "Os estados alcançáveis são lidos corretamente qualquer que seja o formato da resposta.",
+  "26.12.18 001/server-reason": "Quando a plataforma recusa uma operação, a linha mostra o motivo."
+ }
 }
