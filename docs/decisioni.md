@@ -50,10 +50,12 @@
 | 16 | Letture in batch (getNextStates fino a 100, ricerca 6W con OR), caricamento 20 righe alla volta, verifica dalle risposte di PATCH e changeState (4 chiamate per oggetto invece di 6). Collaudata dal proprietario sul tenant: funziona ed è decisamente più veloce. |
 | 17 | Esecuzione in batch: bulkupdate per le parti, changeState multiplo, divisione a metà dei gruppi rifiutati, oggetti bloccati da altri esclusi prima di scrivere. Collaudata dal proprietario sul tenant: funziona. |
 | 18 | Nuovo scope: solo stato corrente (Contributor/Author/Leader in PRIVATE e IN_WORK, Owner o Administrator in FROZEN e RELEASED, Administrator in OBSOLETE). Watermark `3D`/`2D <stato>`, `ApprovedBy` e `ApprovedDate` sui Physical Product all’approvazione (svuotati tornando in lavorazione), tolto lo storico 01..03; scrittura nello stato che richiede il ruolo più basso, cambio di stato con il ruolo più basso offerto da getNextStates, blocco con motivo se il ruolo manca. |
+| 19 | Demote verso PRIVATE, IN_WORK o FROZEN di un Physical Product senza `ApprovedBy`/`ApprovedDate` nella lettura: in uscita da RELEASED od OBSOLETE la riga è bloccata invece di saltare lo svuotamento in silenzio. |
 
 ## Domande aperte
 
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
+- **Released → In Work (19/12/2026):** il proprietario segnala che il watermark non si aggiorna sul tenant; nel simulatore funziona. In attesa dell’esito o del log della riga.
 - **Approvazione (PR 18):** da verificare sul tenant che `ApprovedBy` e `ApprovedDate` esistano in `dseno:EnterpriseAttributes` dei Physical Product con questi nomi, che siano stringhe e che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS`. Da verificare anche se getNextStates cambia davvero secondo il ruolo.
 - **Scritture in batch** (PR 17): funzionano sul tenant (collaudo del 18/12/2026). Resta da documentare con un log reale la forma della risposta di `bulkupdate` e il comportamento con un oggetto rifiutato nel gruppo.
 - Le verifiche sul tenant ancora da fare sono elencate in fondo a `docs/tenant-3dexperience.md`.

@@ -478,8 +478,11 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     const user = api.user || "";
     let approval = kind === "drawing" ? undefined : approvalFor(before.state, target, user, approvalDate(new Date()));
     const approving = !!approval && target === "RELEASED";
+    // Physical Product senza i due attributi: si blocca l'approvazione e lo svuotamento in uscita da RELEASED
+    // od OBSOLETE (dove i valori possono esserci); dagli altri stati non c'è nulla da svuotare.
     if (approval && !before.approval) {
-      if (approving) return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
+      if (approving || before.state === "RELEASED" || before.state === "OBSOLETE")
+        return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
       approval = undefined;
     }
     if (approving && !user) return result("BLOCKED", t("Utente corrente non disponibile per ApprovedBy."));

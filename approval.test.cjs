@@ -568,7 +568,12 @@ test("promote to RELEASED writes ApprovedBy and ApprovedDate in the watermark PA
   const outcome = await missing.run();
   assert.equal(outcome.status, "BLOCKED");
   assert.match(outcome.detail, /ApprovedBy e ApprovedDate assenti/);
-  assert.deepEqual([...nouser.calls, ...missing.calls], []);
+  // Anche lo svuotamento in un demote richiede i due attributi: senza, la riga è bloccata.
+  const demote = fixture({ state: "RELEASED", watermark: "", approval: undefined });
+  demote.plan.target = "IN_WORK";
+  demote.api.nextStates = async () => ["IN_WORK"];
+  assert.equal((await demote.run()).status, "BLOCKED");
+  assert.deepEqual([...nouser.calls, ...missing.calls, ...demote.calls], []);
   // I Drawing gestiscono l'approvazione nativamente: solo il watermark.
   const drawing = fixture({ kind: "drawing", state: "FROZEN", watermark: "2D FROZEN", approval: undefined });
   assert.equal((await drawing.run()).status, "COMPLETED");
