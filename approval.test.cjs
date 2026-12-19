@@ -434,9 +434,20 @@ test("write state and role: the state where the attributes are writable with the
   assert.deepEqual([obsolete.write.role, obsolete.write.after], [O, true]);
   assert.deepEqual([accessFor(all, { ...item, state: "RELEASED" }, "OBSOLETE").write.role,
     accessFor(all, { ...item, state: "RELEASED" }, "OBSOLETE").write.after], [O, false]);
-  // Ruolo corrente Owner: a parità di ruolo si scrive prima del cambio di stato.
+  // Contesto scelto Owner: da FROZEN a IN_WORK si scrive comunque in IN_WORK con il ruolo meno potente impersonabile.
   const owner = { ...me, preferred: { ...me.preferred, role: O } };
-  assert.equal(accessFor(owner, { ...item, state: "RELEASED" }, "IN_WORK").write.after, false);
+  const down = accessFor(owner, { ...item, state: "FROZEN" }, "IN_WORK");
+  assert.deepEqual([down.write.role, down.write.after, down.move.role, down.label], [L, true, L, "Leader"]);
+  const C = "VPLMContributor", contributor = { ...owner, couples: new Set([C + ".Company.Team A", ownerContext]) };
+  const viaContributor = accessFor(contributor, { ...item, state: "FROZEN" }, "IN_WORK", { [C]: ["IN_WORK"], [O]: ["IN_WORK", "RELEASED"] });
+  assert.deepEqual([viaContributor.write.role, viaContributor.write.after, viaContributor.move.role], [C, true, C]);
+  // Solo Owner nello space: in IN_WORK scrive l'Owner, a parità prima del cambio di stato.
+  const onlyOwner = { ...owner, couples: new Set([ownerContext]) };
+  assert.deepEqual([accessFor(onlyOwner, { ...item, state: "RELEASED" }, "IN_WORK").write.role,
+    accessFor(onlyOwner, { ...item, state: "RELEASED" }, "IN_WORK").write.after], [O, false]);
+  // Reader non scrive: senza altri ruoli la riga è bloccata.
+  const reader = { ...me, couples: new Set(["VPLMViewer.Company.Team A"]) };
+  assert.match(accessFor(reader, { ...item, state: "IN_WORK" }, "FROZEN").error, /Contributor o Author o Leader/);
 });
 
 test("operation runs in the object's space: attributes with the write role, transitions with the move role", async () => {

@@ -142,6 +142,7 @@ const english = {
   "Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.": "Attributes cannot be modified in {0} or in {1}. Transition cannot be performed.",
   "Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.": "Writing the attributes in {0} requires role {1} in space {2}, which you cannot assume. Transition cannot be performed.",
   "Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.": "No role you can assume in space {0} allows the move to {1}.",
+  "Nessun ruolo che puoi assumere nello space {0}.": "No role you can assume in space {0}.",
   "Space dell’oggetto non disponibile.": "Object space not available.",
   "Ruolo {0} non assegnato nello space {1}.": "Role {0} is not assigned in space {1}.",
   "Trascina uno o più Physical Product o Drawing dalla piattaforma.": "Drag one or more Physical Products or Drawings from the platform.",
@@ -295,17 +296,19 @@ const message = error => error?.message || t("Errore senza dettagli");
 const rejected = description => Object.assign(new Error(description), { rejected: true });
 // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
 const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
-// Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE e IN_WORK,
-// con l'Owner o l'Administrator in FROZEN e RELEASED, solo con l'Administrator in OBSOLETE.
+// Ruoli 3DEXPERIENCE dal meno potente. Gli attributi si modificano con Contributor, Author o Leader (o più potenti)
+// in PRIVATE e IN_WORK, con l'Owner o l'Administrator in FROZEN e RELEASED, solo con l'Administrator in OBSOLETE.
 const ownerRole = "VPLMProjectAdministrator", adminRole = "VPLMAdmin";
+const workRoles = ["VPLMContributor", "VPLMCreator", "VPLMProjectLeader"];
 const roleLabels = { VPLMProjectAdministrator: "Owner", VPLMProjectLeader: "Leader", VPLMCreator: "Author",
   VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Administrator" };
 const roleLabel = role => roleLabels[role] || role;
-// In PRIVATE e IN_WORK basta il ruolo corrente; i ruoli più potenti servono solo se l'utente non ha quello corrente nello space.
+// Candidati dal meno potente: Contributor, Author, Leader, il ruolo corrente se diverso (es. personalizzato), Owner, Administrator.
+// Reader non scrive e non è mai candidato.
+const candidateRoles = me => [...workRoles, me.preferred.role, ownerRole, adminRole]
+  .filter((r, i, a) => r && r !== "VPLMViewer" && a.indexOf(r) === i);
 const writeRoles = (me, state) => state === "PRIVATE" || state === "IN_WORK" ? candidateRoles(me) :
   state === "FROZEN" || state === "RELEASED" ? [ownerRole, adminRole] : state === "OBSOLETE" ? [adminRole] : [];
-// Ruoli candidati dal meno potente: il ruolo corrente, poi l'Owner, poi l'Administrator.
-const candidateRoles = me => [me.preferred.role, ownerRole, adminRole].filter((r, i, a) => a.indexOf(r) === i);
 const rank = (me, role) => candidateRoles(me).indexOf(role);
 const contextOf = (role, item) => [role, item.organization, item.space].join(".");
 // Ruoli che l'utente può impersonare nello space dell'oggetto, dal meno potente.
@@ -349,7 +352,7 @@ function accessFor(me, item, target, next) {
       stateLabel(best.state), names, item.space);
   } else if (!moveRole)
     access.error = roles.length ? t("Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.", item.space, stateLabel(target))
-      : t("Ruolo {0} non assegnato nello space {1}.", roleLabel(me.preferred.role), item.space);
+      : t("Nessun ruolo che puoi assumere nello space {0}.", item.space);
   return access;
 }
 const kinds = {
