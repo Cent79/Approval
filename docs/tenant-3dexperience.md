@@ -28,7 +28,7 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 - `dseng:EngItem/bulkupdate` (POST, array di `{ id, cestamp, dseno:EnterpriseAttributes }`, fino a 50, accetta `$mask`) è usato dalla PR 17 per le scritture in gruppo. **Da verificare sul tenant:** forma della risposta (il widget accetta `member[]` o un array), se è tutto-o-niente e se un rifiuto parziale lascia scritture applicate (in quel caso i ritentativi falliscono per `cestamp` e le righe finiscono in «Da verificare», senza azioni alla cieca).
 - Non usati: `bulkfetch` (fino a 1000, ma dall’indice) e, per i Drawing, `dsdrw:Drawing/getItems`.
 - **Approvazione (PR 18):** il widget scrive `ApprovedBy` e `ApprovedDate` in `dseno:EnterpriseAttributes` dei Physical Product e, dalla PR 20, in `dsdrw:EnterpriseAttributes` dei Drawing: il 19/12/2026 il proprietario ha aggiunto i due attributi ai Drawing e alla mappatura CAD (MaturityWatermark, ApprovedBy, ApprovedDate verso il CAD). **Non ancora verificato sul tenant:** nomi, tipo stringa e accettazione del formato `GG/MM/AAAA HH:MM:SS`.
-- **Storico dei rilasci, non più gestito dalla PR 18** (verificato il 18/12/2026 sul prodotto BL002): in `dseno:EnterpriseAttributes` ci sono `Revision01..03`, `Approver01..03`, `ApprovedDate01..03`, tutti stringhe (vuote se non valorizzate). Le date tornano nel formato `12/22/2026 6:15:47 PM`. Il Drawing BL002-2 espone solo `MaturityWatermark`. **Non ancora verificato:** che il PATCH accetti la data in quel formato (il widget la scrive in UTC) e il fuso con cui il server la restituisce.
+- **Storico dei rilasci, non più gestito dalla PR 18** (verificato il 18/12/2026 sul prodotto BL002): in `dseno:EnterpriseAttributes` ci sono `Revision01..03`, `Approver01..03`, `ApprovedDate01..03`, tutti stringhe (vuote se non valorizzate). Le date tornano nel formato `12/22/2026 6:15:47 PM`. Il 18/12 il Drawing BL002-2 esponeva solo `MaturityWatermark` (il 19/12 il proprietario ha aggiunto `ApprovedBy` e `ApprovedDate` ai Drawing). **Non ancora verificato:** che il PATCH accetti la data in quel formato (il widget la scrive in UTC) e il fuso con cui il server la restituisce.
 - Get Me accetta `select=firstname&select=lastname`: il widget usa nome e cognome per `ApprovedBy` (riserva: `name`, il login).
 - La prenotazione è nella chiave **`reservedby`**, tutta minuscola, e contiene il login, non il nome. Il codice accetta anche `reservedBy`.
 - `modified` ha il formato `12/18/2026 9:18:30 PM`.
@@ -36,7 +36,7 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 ## Drawing
 
 - `GET/PATCH {space}/resources/v1/modeler/dsdrw/dsdrw:Drawing/{id}?$mask=dsmvdrw:DrawingMask.Details`.
-- **La chiave reale è `dsdrw:EnterpriseAttributes`**, mentre l’OpenAPI indica `dsdrw:DrawingEnterpriseAttributes`. Il PATCH invia `{ cestamp, "dsdrw:EnterpriseAttributes": { MaturityWatermark } }`.
+- **La chiave reale è `dsdrw:EnterpriseAttributes`**, mentre l’OpenAPI indica `dsdrw:DrawingEnterpriseAttributes`. Il PATCH invia `{ cestamp, "dsdrw:EnterpriseAttributes": { MaturityWatermark, ApprovedBy?, ApprovedDate? } }`. Dal 19/12/2026 anche i Drawing hanno `ApprovedBy` e `ApprovedDate` (estensione `XP_Drawing_Ext`), mappati verso il CAD come `MaturityWatermark`.
 - Chiavi restituite: name, title, description, id, type, modified, created, revision, state, owner, organization, collabspace, dsdrw:EnterpriseAttributes, cestamp. **Non c’è alcun campo di prenotazione**: Lock va letto dall’indice 6W.
 - getNextStates su un Drawing IN_WORK con ruolo Owner restituisce `data[]` con PRIVATE, FROZEN e RELEASED, quindi anche il demote.
 
@@ -84,9 +84,20 @@ Content Explorer legge queste colonne dall’indice, non da dseng/dsdrw. Il widg
 
 Vedi `docs/stile-content-explorer.md`. Il CSS dei glifi è `{space}/webapps/Core/wux-3ds-fonticons.css`, con il font DSFontIcon. Non è verificato che il font si carichi dentro l’iframe del widget (può darsi che un font cross-origin venga bloccato). Per questo ci sono SVG di riserva per spunta, chiave e lucchetto.
 
+## CAD integration SOLIDWORKS (ricerca del 19/12/2026, non verificata sul tenant)
+
+Contesto: le tavole SOLIDWORKS mostrano nel cartiglio watermark, approvatore e data tramite custom properties mappate sugli attributi della piattaforma. Il widget non tocca il CAD; queste note servono a capire perché in tavola un valore può non aggiornarsi.
+
+- **Mappatura attributi** (Platform Management → CAD integration, oggetto Drawing ⇄ drawing): `Description` ⇄, `MaturityWatermark` →, `Title` ←, `ApprovedBy` →, `ApprovedDate` → (la freccia indica il verso piattaforma → CAD). Per i 3D la mappatura equivalente usa gli stessi nomi.
+- **Attributi nativi `ea_`**: `ea_releasedby.i`, `ea_releaseddate.i`, `ea_releasedtask.i` (i = ordine dell’approvazione) sono calcolati dalla piattaforma all’approvazione e si leggono in tavola con `$PLMPRP:"ea_releaseddate.1"`. **Il formato di `ea_releaseddate` non è modificabile** sul Public Cloud: dà solo la data (`GG/MM/AAAA` secondo la regione del profilo, senza ora; dalla 2026x FD01 SOLIDWORKS usa il formato ISO `AAAA-MM-GG`). Le custom properties non riformattano i valori `$PLMPRP`. Per questo l’ora di approvazione viene dall’attributo `ApprovedDate` scritto dal widget (`GG/MM/AAAA HH:MM:SS`).
+- **3DPlay** non legge la tavola dal CAD: mostra la visualizzazione (UDL o PDF) generata all’ultimo salvataggio. Secondo la documentazione (What’s New 2025) aggiorna da sé gli attributi `ea_` al cambio di maturità solo se sono in una **nota singola** che contiene soltanto `$PLMPRP:"ea_…"` (non in tabelle né in testo combinato) e con uscita UDL o PDF. **Nel collaudo del proprietario del 19/12/2026 non ha funzionato:** la nota scritta a mano mostrava il testo letterale; la nota creata con *Collega a proprietà* mostrava `-` in IN_WORK e l’aggiornamento in 3DPlay dopo il rilascio non si è visto. Le proprietà non `ea_` (Maturity, Revision, watermark) possono aggiornarsi in ritardo.
+- Una tavola RELEASED non si può risalvare: le modifiche alle note vanno fatte in uno stato modificabile.
+
 ## Da verificare ancora sul tenant
 
 - Il cambio di contesto dalle opzioni (`endEdit`) che rilegge le righe.
 - Se 3DDashboard rispetta `readonly`/`disabled` sulla preferenza Piattaforma.
 - Se si caricano il font WebUX e le icone della barra di Content Explorer.
-- Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente.
+- Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente (il proprietario collauda con il widget).
+- Released → In Work: il proprietario ha segnalato il 19/12/2026 che il watermark non si aggiornava; manca l’esito o il log della riga.
+- `ApprovedBy`/`ApprovedDate`: che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS` su Physical Product e Drawing.

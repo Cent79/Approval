@@ -4,7 +4,7 @@ Questo file è il punto di ingresso per qualsiasi assistente AI (Claude Code, Co
 
 ## Cos’è il progetto
 
-Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la maturità di Physical Product e Drawing e scrive l’attributo `MaturityWatermark` in modo verificato. È un unico file `index.html`, caricato come **Additional App** (Platform Management → Members → Additional Apps → Widget → Internal Storage). Non c’è backend. Il proprietario è Davide (GitHub `Cent79`) e comunica in italiano.
+Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la maturità di Physical Product e Drawing e scrive in modo verificato gli attributi dello stato corrente: `MaturityWatermark` (`3D <stato>`/`2D <stato>`, vuoto in RELEASED), `ApprovedBy` e `ApprovedDate` (all’approvazione, svuotati tornando in lavorazione), scegliendo lo stato e il ruolo meno potente con cui scriverli. Lo storico delle revisioni non è gestito. È un unico file `index.html`, caricato come **Additional App** (Platform Management → Members → Additional Apps → Widget → Internal Storage). Non c’è backend. Il proprietario è Davide (GitHub `Cent79`) e comunica in italiano.
 
 ## Regole che non si possono violare
 
