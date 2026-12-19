@@ -1,5 +1,11 @@
 {
- "states": ["草稿", "工作中", "凍結", "已發佈", "廢止"],
+ "states": [
+  "草稿",
+  "工作中",
+  "凍結",
+  "已發佈",
+  "廢止"
+ ],
  "texts": [
   "無詳細資訊的錯誤",
   "屬性將在狀態變更後寫入。",
@@ -157,6 +163,115 @@
   "未鎖定",
   "已選取 {0} 個物件",
   "開啟，不寫入",
-  "關閉，實際變更"
- ]
+  "關閉，實際變更",
+  "版本說明",
+  "使用者指南",
+  "版本 {0}",
+  "新功能",
+  "搜尋指南和新功能",
+  "變更類型",
+  "改善",
+  "修正",
+  "不相容的變更",
+  "找不到「{0}」的結果",
+  "沒有結果"
+ ],
+ "help": [
+  [
+   "Smart Lifecycle 的用途",
+   "Smart Lifecycle 變更 Physical Product 和 Drawing 的成熟度狀態，並在同一作業中更新 MaturityWatermark、ApprovedBy 和 ApprovedDate。每次寫入都會重新讀取物件加以驗證。",
+   "目前使用的版本顯示在小工具標題中，格式為 YY.MM.DD 加上當天的建置編號（例如 26.12.19 007）。"
+  ],
+  [
+   "載入物件",
+   "從 3DSearch、Bookmark Editor 或 ENOVIA Content Explorer 將一或多個 Physical Product 或 Drawing 拖曳到表格中的任何位置。",
+   "已載入的物件、其他租用戶的物件以及不支援類型的物件會被略過並提示。"
+  ],
+  [
+   "選擇目標",
+   "在 {{Destinazione}} 欄中選擇要到達的狀態。清單只顯示平台依您的角色允許的狀態：先是 promote，再是 demote。",
+   "{{Ruolo per l’operazione}} 欄顯示用來寫入屬性與變更狀態的角色：小工具一律在物件的協同空間中使用權限盡可能低的角色。如果您缺少所需角色，該列會被封鎖，原因顯示在 {{Esito}} 欄中。"
+  ],
+  [
+   "使用 Dry Run 試行",
+   "開啟 Dry Run（眼睛按鈕為按下狀態）時，小工具只檢查狀態、值和轉換，不寫入任何內容，並顯示將寫入的值。",
+   "Dry Run 的選擇會被記住。只有在要實際變更時才關閉它。"
+  ],
+  [
+   "變更狀態",
+   "選取列，按 {{Cambia stato}}，檢查物件數量、平台和使用的角色，然後按 {{Conferma cambio di stato}}。",
+   "作業進行中請勿關閉小工具。每一列彼此獨立：一個物件出錯不會中斷其他物件。"
+  ],
+  [
+   "寫入的內容",
+   "MaturityWatermark：Physical Product 為「3D <狀態>」，Drawing 為「2D <狀態>」（例如「3D IN WORK」）；在 [[RELEASED]] 狀態下為空。",
+   "ApprovedBy 和 ApprovedDate：物件進入 [[RELEASED]] 時寫入您的姓名以及目前的日期和時間。返回 [[PRIVATE]]、[[IN_WORK]] 或 [[FROZEN]] 時清空，進入和離開 [[OBSOLETE]] 時維持不變。"
+  ],
+  [
+   "結果的意義",
+   "[[DRY_RUN]]：檢查通過，未寫入任何內容。",
+   "[[COMPLETED]]：屬性和狀態已寫入並驗證。",
+   "[[BLOCKED]]：無法執行作業；原因顯示在結果旁邊。",
+   "[[STALE]]：物件在載入後已變更。請按 {{Aggiorna}} 後重試。",
+   "[[FAILED]]：平台拒絕了狀態變更，未修改任何內容。",
+   "[[ROLLED_BACK]]：狀態變更遭拒，屬性已還原為先前的值。",
+   "[[REVIEW]] 和 [[ROLLBACK_FAILED]]：結果不確定。重試前請在平台中檢查該物件。"
+  ],
+  [
+   "篩選和搜尋",
+   "{{Filtra assiemi}}、{{Filtra parti}} 和 {{Filtra tavole}} 只顯示該類型的物件。{{Trova}} 醒目提示包含某段文字的列（按 Enter 前往下一列）；{{Cerca}} 只顯示這些列。",
+   "也可以使用儀表板的 6WTags 面板篩選表格：類型、成熟度狀態、協同空間、目標、角色和結果。"
+  ],
+  [
+   "其他命令",
+   "{{Esporta log}} 將此工作階段的作業儲存為 JSON 檔案；如果下載被封鎖，可以複製文字。{{Svuota}} 移除所有列。小工具選單中的 {{Aggiorna}} 會重新讀取物件。",
+   "可以將列拖曳到其他小工具，例如 3DPlay 或 Content Explorer。如果拖曳的列已選取，則會拖曳所有選取的列。",
+   "在小工具屬性中，{{Contesto corrente}} 設定起始內容；各列會以新角色重新讀取。"
+  ],
+  [
+   "指南和新功能",
+   "{{Guida}} 開啟本指南；{{Novità delle versioni}} 列出每個版本的改善、修正和不相容的變更。搜尋方塊會同時篩選兩者。再按一次該按鈕或按 Esc 即可返回表格。",
+   "如果更新後小工具的行為與先前相同，請重新載入儀表板：平台會長時間保留舊版本。請將標題中的版本與新功能中的最新版本比較。"
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "小工具現在名為 Smart Lifecycle。",
+  "26.12.19 007/version": "小工具版本顯示在標題中，格式為 YY.MM.DD 加上當天的建置編號。",
+  "26.12.19 007/help": "內建使用者指南，採用 3DEXPERIENCE 的語言。",
+  "26.12.19 007/changelog": "每個版本的新功能清單，可搜尋並依類型篩選。",
+  "26.12.19 006/languages": "介面支援 3DEXPERIENCE 的全部 14 種語言，狀態名稱與平台一致。",
+  "26.12.19 006/speed-grid": "物件很多時表格速度大幅提升，載入和 Dry Run 皆然。",
+  "26.12.19 006/glyphs": "{{Blocco}} 和 {{È l’ultima revisione}} 欄使用平台圖示，而非替代圖形。",
+  "26.12.19 005/approval-drawing": "ApprovedBy 和 ApprovedDate 也會寫入 Drawing。",
+  "26.12.19 004/demote-unreadable": "若無法讀取 ApprovedBy 和 ApprovedDate，從 [[RELEASED]] 或 [[OBSOLETE]] 的 demote 會被封鎖，而不是在未清空的情況下繼續。",
+  "26.12.19 003/watermark-format": "MaturityWatermark 格式：Physical Product 為「3D <狀態>」，Drawing 為「2D <狀態>」，在 [[RELEASED]] 狀態下為空。",
+  "26.12.19 003/history-removed": "不再寫入發佈歷程（Revision、Approver 和 ApprovedDate 01..03）。",
+  "26.12.19 003/approval": "進入 [[RELEASED]] 時寫入 ApprovedBy 和 ApprovedDate，返回工作狀態時清空。",
+  "26.12.19 003/least-role": "為每個物件選擇寫入的狀態和權限最低的角色；若缺少角色，該列會被封鎖並說明原因。",
+  "26.12.19 002/batch-write": "執行更快：寫入和狀態變更合併為少量呼叫。",
+  "26.12.19 002/locked-skip": "被其他使用者鎖定的物件會在寫入前排除。",
+  "26.12.19 001/batch-read": "載入和驗證更快：讀取合併為少量呼叫。",
+  "26.12.18 014/parallel": "多列同時處理。",
+  "26.12.18 014/history": "在發佈前更新發佈歷程（Revision、Approver 和 ApprovedDate 01..03）。",
+  "26.12.18 013/contexts": "在小工具屬性中可以選擇您能模擬的所有內容。",
+  "26.12.18 012/lock-latest": "{{Blocco}} 和 {{È l’ultima revisione}} 欄與 Content Explorer 一樣從索引讀取。",
+  "26.12.18 012/filters": "組合件、零件和圖面篩選；{{Trova}} 和 {{Cerca}} 命令。",
+  "26.12.18 011/toolbar": "與 Content Explorer 相同的圖示工具列，Dry Run 改為切換開關。",
+  "26.12.18 011/tags": "可以使用 6WTags 篩選表格。",
+  "26.12.18 010/drop-grid": "整個表格都能放置物件；欄位可調整寬度並可排序。",
+  "26.12.18 010/thumbnail-removed": "已移除縮圖欄。",
+  "26.12.18 009/language": "介面跟隨 3DEXPERIENCE 的語言。",
+  "26.12.18 009/drag-out": "可以將列拖曳到其他小工具。",
+  "26.12.18 009/context-options": "內容在小工具屬性中選擇。",
+  "26.12.18 008/role-per-object": "每個物件使用所需的最低角色；新增 Space 和角色欄。",
+  "26.12.18 007/drawing-attribute": "正確讀取和寫入 Drawing 的 MaturityWatermark。",
+  "26.12.18 006/compiler": "修正 3DDashboard 中的「This Web App cannot be loaded right now」錯誤。",
+  "26.12.18 005/loading": "小工具可再次在 3DDashboard 中載入。",
+  "26.12.18 004/drawings": "除 Physical Product 外也支援 Drawing。",
+  "26.12.18 004/promote-demote": "可 promote 和 demote 至平台允許的所有狀態，包括 [[OBSOLETE]]。",
+  "26.12.18 004/dry-saved": "會記住 Dry Run 的選擇。",
+  "26.12.18 003/style": "介面與 3DEXPERIENCE 風格一致。",
+  "26.12.18 002/next-states": "無論回應格式為何，都能正確讀取可到達的狀態。",
+  "26.12.18 001/server-reason": "當平台拒絕作業時，該列會顯示原因。"
+ }
 }

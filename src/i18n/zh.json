@@ -1,5 +1,11 @@
 {
- "states": ["草稿", "工作中", "冻结", "已发布", "作废"],
+ "states": [
+  "草稿",
+  "工作中",
+  "冻结",
+  "已发布",
+  "作废"
+ ],
  "texts": [
   "无详细信息的错误",
   "属性将在状态更改后写入。",
@@ -157,6 +163,115 @@
   "未锁定",
   "已选择 {0} 个对象",
   "开启，不写入",
-  "关闭，实际更改"
- ]
+  "关闭，实际更改",
+  "版本说明",
+  "用户指南",
+  "版本 {0}",
+  "新功能",
+  "搜索指南和新功能",
+  "更改类型",
+  "改进",
+  "修复",
+  "不兼容的更改",
+  "未找到“{0}”的结果",
+  "无结果"
+ ],
+ "help": [
+  [
+   "Smart Lifecycle 的作用",
+   "Smart Lifecycle 更改 Physical Product 和 Drawing 的成熟度状态，并在同一操作中更新 MaturityWatermark、ApprovedBy 和 ApprovedDate。每次写入都会重新读取对象进行验证。",
+   "当前使用的版本显示在小组件标题中，格式为 YY.MM.DD 加当天的构建编号（例如 26.12.19 007）。"
+  ],
+  [
+   "加载对象",
+   "从 3DSearch、Bookmark Editor 或 ENOVIA Content Explorer 将一个或多个 Physical Product 或 Drawing 拖到表格中的任意位置。",
+   "已加载的对象、其他租户的对象以及不受支持类型的对象会被忽略并提示。"
+  ],
+  [
+   "选择目标",
+   "在 {{Destinazione}} 列中选择要达到的状态。列表只显示平台根据您的角色允许的状态：先是 promote，然后是 demote。",
+   "{{Ruolo per l’operazione}} 列显示用于写入属性和更改状态的角色：小组件始终在对象的协作空间中使用权限尽可能低的角色。如果您缺少所需角色，该行会被阻止，原因显示在 {{Esito}} 列中。"
+  ],
+  [
+   "使用 Dry Run 试运行",
+   "开启 Dry Run（眼睛按钮处于按下状态）时，小组件只检查状态、值和转换，不写入任何内容，并显示将要写入的值。",
+   "Dry Run 的选择会被记住。只有在需要实际更改时才将其关闭。"
+  ],
+  [
+   "更改状态",
+   "选择行，按 {{Cambia stato}}，检查对象数量、平台和所用角色，然后按 {{Conferma cambio di stato}}。",
+   "操作进行中请勿关闭小组件。每一行相互独立：一个对象出错不会影响其他对象。"
+  ],
+  [
+   "写入的内容",
+   "MaturityWatermark：Physical Product 为“3D <状态>”，Drawing 为“2D <状态>”（例如“3D IN WORK”）；在 [[RELEASED]] 状态下为空。",
+   "ApprovedBy 和 ApprovedDate：对象进入 [[RELEASED]] 时写入您的姓名以及当前日期和时间。返回 [[PRIVATE]]、[[IN_WORK]] 或 [[FROZEN]] 时清空，进入和离开 [[OBSOLETE]] 时保持不变。"
+  ],
+  [
+   "结果的含义",
+   "[[DRY_RUN]]：检查通过，未写入任何内容。",
+   "[[COMPLETED]]：属性和状态已写入并验证。",
+   "[[BLOCKED]]：无法执行操作；原因显示在结果旁边。",
+   "[[STALE]]：对象在加载后已更改。请按 {{Aggiorna}} 后重试。",
+   "[[FAILED]]：平台拒绝了状态更改，未修改任何内容。",
+   "[[ROLLED_BACK]]：状态更改被拒绝，属性已恢复为之前的值。",
+   "[[REVIEW]] 和 [[ROLLBACK_FAILED]]：结果不确定。重试之前请在平台中检查该对象。"
+  ],
+  [
+   "过滤和搜索",
+   "{{Filtra assiemi}}、{{Filtra parti}} 和 {{Filtra tavole}} 只显示该类型的对象。{{Trova}} 突出显示包含某段文本的行（按 Enter 转到下一行）；{{Cerca}} 只显示这些行。",
+   "也可以使用仪表板的 6WTags 面板过滤表格：类型、成熟度状态、协作空间、目标、角色和结果。"
+  ],
+  [
+   "其他命令",
+   "{{Esporta log}} 将本次会话的操作保存为 JSON 文件；如果下载被阻止，可以复制文本。{{Svuota}} 删除所有行。小组件菜单中的 {{Aggiorna}} 重新读取对象。",
+   "可以将行拖到其他小组件，例如 3DPlay 或 Content Explorer。如果拖动的行已选中，则会拖动所有选中的行。",
+   "在小组件属性中，{{Contesto corrente}} 设置初始上下文；各行会使用新角色重新读取。"
+  ],
+  [
+   "指南和新功能",
+   "{{Guida}} 打开本指南；{{Novità delle versioni}} 列出每个版本的改进、修复和不兼容的更改。搜索框同时过滤两者。再次按该按钮或按 Esc 返回表格。",
+   "如果更新后小组件的行为与之前相同，请重新加载仪表板：平台会长时间保留旧版本。请将标题中的版本与新功能中的最新版本进行比较。"
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "小组件现在名为 Smart Lifecycle。",
+  "26.12.19 007/version": "小组件版本显示在标题中，格式为 YY.MM.DD 加当天的构建编号。",
+  "26.12.19 007/help": "内置用户指南，使用 3DEXPERIENCE 的语言。",
+  "26.12.19 007/changelog": "每个版本的新功能列表，支持搜索和按类型过滤。",
+  "26.12.19 006/languages": "界面支持 3DEXPERIENCE 的全部 14 种语言，状态名称与平台一致。",
+  "26.12.19 006/speed-grid": "对象较多时表格速度大幅提升，加载和 Dry Run 均是如此。",
+  "26.12.19 006/glyphs": "{{Blocco}} 和 {{È l’ultima revisione}} 列使用平台图标，而不是替代图形。",
+  "26.12.19 005/approval-drawing": "ApprovedBy 和 ApprovedDate 也会写入 Drawing。",
+  "26.12.19 004/demote-unreadable": "如果无法读取 ApprovedBy 和 ApprovedDate，从 [[RELEASED]] 或 [[OBSOLETE]] 的 demote 会被阻止，而不是在未清空的情况下继续。",
+  "26.12.19 003/watermark-format": "MaturityWatermark 格式：Physical Product 为“3D <状态>”，Drawing 为“2D <状态>”，在 [[RELEASED]] 状态下为空。",
+  "26.12.19 003/history-removed": "不再写入发布历史（Revision、Approver 和 ApprovedDate 01..03）。",
+  "26.12.19 003/approval": "进入 [[RELEASED]] 时写入 ApprovedBy 和 ApprovedDate，返回工作状态时清空。",
+  "26.12.19 003/least-role": "为每个对象选择写入的状态和权限最低的角色；如果缺少角色，该行会被阻止并说明原因。",
+  "26.12.19 002/batch-write": "执行更快：写入和状态更改合并为少量调用。",
+  "26.12.19 002/locked-skip": "被其他用户锁定的对象会在写入前被排除。",
+  "26.12.19 001/batch-read": "加载和验证更快：读取合并为少量调用。",
+  "26.12.18 014/parallel": "多行同时处理。",
+  "26.12.18 014/history": "在发布前更新发布历史（Revision、Approver 和 ApprovedDate 01..03）。",
+  "26.12.18 013/contexts": "在小组件属性中可以选择您能够模拟的所有上下文。",
+  "26.12.18 012/lock-latest": "{{Blocco}} 和 {{È l’ultima revisione}} 列与 Content Explorer 一样从索引读取。",
+  "26.12.18 012/filters": "装配、零件和图纸过滤器；{{Trova}} 和 {{Cerca}} 命令。",
+  "26.12.18 011/toolbar": "与 Content Explorer 相同的图标工具栏，Dry Run 改为开关。",
+  "26.12.18 011/tags": "可以使用 6WTags 过滤表格。",
+  "26.12.18 010/drop-grid": "整个表格都可以放置对象；列可调整宽度并可排序。",
+  "26.12.18 010/thumbnail-removed": "已删除缩略图列。",
+  "26.12.18 009/language": "界面跟随 3DEXPERIENCE 的语言。",
+  "26.12.18 009/drag-out": "可以将行拖到其他小组件。",
+  "26.12.18 009/context-options": "上下文在小组件属性中选择。",
+  "26.12.18 008/role-per-object": "每个对象使用所需的最低角色；新增 Space 和角色列。",
+  "26.12.18 007/drawing-attribute": "正确读取和写入 Drawing 的 MaturityWatermark。",
+  "26.12.18 006/compiler": "修复了 3DDashboard 中的“This Web App cannot be loaded right now”错误。",
+  "26.12.18 005/loading": "小组件可以再次在 3DDashboard 中加载。",
+  "26.12.18 004/drawings": "除 Physical Product 外还支持 Drawing。",
+  "26.12.18 004/promote-demote": "可以 promote 和 demote 到平台允许的所有状态，包括 [[OBSOLETE]]。",
+  "26.12.18 004/dry-saved": "会记住 Dry Run 的选择。",
+  "26.12.18 003/style": "界面与 3DEXPERIENCE 风格保持一致。",
+  "26.12.18 002/next-states": "无论响应格式如何，都能正确读取可达状态。",
+  "26.12.18 001/server-reason": "当平台拒绝操作时，行中会显示原因。"
+ }
 }

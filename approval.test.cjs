@@ -787,3 +787,27 @@ test("objects locked by another user are blocked before any write", async () => 
   api.info = async () => ({ reserved: true, reservedBy: "Davide Centomo" });
   assert.equal((await preview(api, id)).lockedBy, "");
 });
+
+test("version AA.MM.GG BUILD in the document title, equal to the latest changelog entry", () => {
+  const { release } = mod.exports;
+  const changelog = JSON.parse(fs.readFileSync(path.join(__dirname, "src", "changelog.json"), "utf8"));
+  assert.match(release.version, /^\d\d\.\d\d\.\d\d \d{3}$/);
+  assert.equal(release.version, changelog[0].version);
+  assert.equal(html.match(/<title>([^<]*)<\/title>/)[1], "Smart Lifecycle " + release.version);
+  assert.deepEqual(release.changelog.map(e => e.version), changelog.map(e => e.version));
+});
+
+test("guide and release notes in every language, with state and command names of that language", () => {
+  const { release, guide, setLanguage, t, stateLabel } = mod.exports;
+  const ids = release.changelog.flatMap(e => e.items.map(x => x.id));
+  for (const lang of ["it", "en", "fr", "de", "es", "ja", "ko", "pt", "ru", "zh", "zh-TW", "cs", "pl", "tr"]) {
+    setLanguage(lang);
+    const { help, changes } = guide();
+    assert.equal(help.length, 10, lang);
+    for (const id of ids) assert.ok(changes[id], lang + " " + id);
+    assert.ok(help.flat().some(text => text.includes("[[RELEASED]]")), lang);
+    assert.notEqual(stateLabel("RELEASED"), "RELEASED", lang);
+    if (lang !== "it") assert.notEqual(t("Guida"), "Guida", lang);
+  }
+  setLanguage("it");
+});

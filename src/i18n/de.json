@@ -1,5 +1,11 @@
 {
- "states": ["Entwurf", "In Arbeit", "Eingefroren", "Freigegeben", "Veraltet"],
+ "states": [
+  "Entwurf",
+  "In Arbeit",
+  "Eingefroren",
+  "Freigegeben",
+  "Veraltet"
+ ],
  "texts": [
   "Fehler ohne Details",
   "Die Attribute werden nach der Statusänderung geschrieben.",
@@ -157,6 +163,115 @@
   "Nicht gesperrt",
   "{0} Objekte ausgewählt",
   "aktiv, keine Schreibvorgänge",
-  "deaktiviert, echte Änderungen"
- ]
+  "deaktiviert, echte Änderungen",
+  "Versionshinweise",
+  "Benutzerhandbuch",
+  "Version {0}",
+  "Neuigkeiten",
+  "Im Handbuch und in den Neuigkeiten suchen",
+  "Art der Änderung",
+  "Verbesserung",
+  "Korrektur",
+  "Inkompatible Änderung",
+  "Keine Ergebnisse für „{0}“",
+  "Keine Ergebnisse"
+ ],
+ "help": [
+  [
+   "Was Smart Lifecycle tut",
+   "Smart Lifecycle ändert den Reifegrad von Physical Products und Drawings und aktualisiert im selben Vorgang MaturityWatermark, ApprovedBy und ApprovedDate. Jeder Schreibvorgang wird durch erneutes Lesen des Objekts geprüft.",
+   "Die verwendete Version steht im Widget-Titel, im Format JJ.MM.TT gefolgt von der Build-Nummer des Tages (z. B. 26.12.19 007)."
+  ],
+  [
+   "Objekte laden",
+   "Ziehen Sie ein oder mehrere Physical Products oder Drawings aus 3DSearch, Bookmark Editor oder ENOVIA Content Explorer an eine beliebige Stelle des Rasters.",
+   "Bereits geladene Objekte, Objekte eines anderen Tenants oder nicht unterstützter Typen werden ignoriert und gemeldet."
+  ],
+  [
+   "Ziel wählen",
+   "Wählen Sie in der Spalte {{Destinazione}} den Zielstatus. Die Liste zeigt nur die Status, die die Plattform mit Ihren Rollen erlaubt: zuerst Promotes, dann Demotes.",
+   "Die Spalte {{Ruolo per l’operazione}} zeigt die Rollen, mit denen die Attribute geschrieben und der Status geändert wird: Das Widget verwendet immer die schwächste mögliche Rolle im kollaborativen Bereich des Objekts. Fehlt Ihnen die nötige Rolle, ist die Zeile blockiert und der Grund steht in der Spalte {{Esito}}."
+  ],
+  [
+   "Mit Dry Run testen",
+   "Bei aktivem Dry Run (Augen-Schaltfläche gedrückt) prüft das Widget Status, Werte und Übergang, ohne etwas zu schreiben, und zeigt die Werte, die es schreiben würde.",
+   "Die Dry-Run-Einstellung wird gespeichert. Schalten Sie Dry Run nur aus, wenn Sie echte Änderungen ausführen möchten."
+  ],
+  [
+   "Status ändern",
+   "Wählen Sie die Zeilen aus, drücken Sie {{Cambia stato}}, prüfen Sie Anzahl der Objekte, Plattform und verwendete Rollen und drücken Sie dann {{Conferma cambio di stato}}.",
+   "Schließen Sie das Widget nicht, solange der Vorgang läuft. Jede Zeile ist unabhängig: Ein Fehler bei einem Objekt hält die anderen nicht an."
+  ],
+  [
+   "Was geschrieben wird",
+   "MaturityWatermark: „3D <Status>“ für Physical Products und „2D <Status>“ für Drawings (z. B. „3D IN WORK“); leer in [[RELEASED]].",
+   "ApprovedBy und ApprovedDate: Ihr Name sowie aktuelles Datum und Uhrzeit, wenn das Objekt nach [[RELEASED]] wechselt. Beim Zurücksetzen auf [[PRIVATE]], [[IN_WORK]] oder [[FROZEN]] werden sie geleert; nach und von [[OBSOLETE]] bleiben sie unverändert."
+  ],
+  [
+   "Bedeutung der Ergebnisse",
+   "[[DRY_RUN]]: Prüfung bestanden, nichts geschrieben.",
+   "[[COMPLETED]]: Attribute und Status geschrieben und geprüft.",
+   "[[BLOCKED]]: Vorgang nicht ausführbar; der Grund steht neben dem Ergebnis.",
+   "[[STALE]]: Das Objekt wurde nach dem Laden geändert. Drücken Sie {{Aggiorna}} und versuchen Sie es erneut.",
+   "[[FAILED]]: Die Plattform hat die Statusänderung abgelehnt, nichts wurde geändert.",
+   "[[ROLLED_BACK]]: Die Statusänderung wurde abgelehnt und die Attribute wurden auf die vorherigen Werte zurückgesetzt.",
+   "[[REVIEW]] und [[ROLLBACK_FAILED]]: Ergebnis unsicher. Prüfen Sie das Objekt in der Plattform, bevor Sie es erneut versuchen."
+  ],
+  [
+   "Filtern und suchen",
+   "{{Filtra assiemi}}, {{Filtra parti}} und {{Filtra tavole}} zeigen nur Objekte dieses Typs. {{Trova}} hebt Zeilen mit einem Text hervor (Eingabe springt zur nächsten); {{Cerca}} zeigt nur diese Zeilen.",
+   "Sie können das Raster auch mit dem 6WTags-Bereich des Dashboards filtern: Typ, Reifegrad, kollaborativer Bereich, Ziel, Rolle und Ergebnis."
+  ],
+  [
+   "Weitere Befehle",
+   "{{Esporta log}} speichert die Vorgänge der Sitzung in einer JSON-Datei; ist der Download blockiert, kann der Text kopiert werden. {{Svuota}} entfernt alle Zeilen. {{Aggiorna}} im Widget-Menü liest die Objekte neu.",
+   "Sie können Zeilen auf andere Widgets ziehen, z. B. 3DPlay oder Content Explorer. Ist die Zeile ausgewählt, werden alle ausgewählten Zeilen gezogen.",
+   "In den Widget-Eigenschaften legt {{Contesto corrente}} den Ausgangskontext fest; die Zeilen werden mit den neuen Rollen neu gelesen."
+  ],
+  [
+   "Handbuch und Neuigkeiten",
+   "{{Guida}} öffnet dieses Handbuch; {{Novità delle versioni}} listet Verbesserungen, Korrekturen und inkompatible Änderungen jeder Version. Das Suchfeld filtert beides. Drücken Sie die Schaltfläche erneut oder Esc, um zum Raster zurückzukehren.",
+   "Verhält sich das Widget nach einem Update wie zuvor, laden Sie das Dashboard neu: Die Plattform behält die vorherige Version lange im Cache. Vergleichen Sie die Version im Titel mit der neuesten in den Neuigkeiten."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "Das Widget heißt jetzt Smart Lifecycle.",
+  "26.12.19 007/version": "Die Widget-Version steht im Titel, im Format JJ.MM.TT gefolgt von der Build-Nummer des Tages.",
+  "26.12.19 007/help": "Integriertes Benutzerhandbuch in der Sprache von 3DEXPERIENCE.",
+  "26.12.19 007/changelog": "Neuigkeiten jeder Version, durchsuchbar und nach Art filterbar.",
+  "26.12.19 006/languages": "Oberfläche in allen 14 Sprachen von 3DEXPERIENCE, mit den Statusnamen der Plattform.",
+  "26.12.19 006/speed-grid": "Viel schnelleres Raster mit vielen Objekten, beim Laden und im Dry Run.",
+  "26.12.19 006/glyphs": "Die Spalten {{Blocco}} und {{È l’ultima revisione}} verwenden die Symbole der Plattform statt der Ersatzgrafiken.",
+  "26.12.19 005/approval-drawing": "ApprovedBy und ApprovedDate werden auch in Drawings geschrieben.",
+  "26.12.19 004/demote-unreadable": "Ein Demote aus [[RELEASED]] oder [[OBSOLETE]] wird blockiert, wenn ApprovedBy und ApprovedDate nicht lesbar sind, statt ohne Leeren fortzufahren.",
+  "26.12.19 003/watermark-format": "MaturityWatermark im Format „3D <Status>“ für Physical Products und „2D <Status>“ für Drawings, leer in [[RELEASED]].",
+  "26.12.19 003/history-removed": "Die Freigabehistorie (Revision, Approver und ApprovedDate 01..03) wird nicht mehr geschrieben.",
+  "26.12.19 003/approval": "ApprovedBy und ApprovedDate werden beim Wechsel nach [[RELEASED]] geschrieben und bei der Rückkehr in die Bearbeitung geleert.",
+  "26.12.19 003/least-role": "Für jedes Objekt werden der Status und die schwächste Rolle zum Schreiben gewählt; fehlt die Rolle, wird die Zeile mit Begründung blockiert.",
+  "26.12.19 002/batch-write": "Schnellere Ausführung: Schreibvorgänge und Statusänderungen in wenigen Aufrufen gebündelt.",
+  "26.12.19 002/locked-skip": "Von anderen Benutzern gesperrte Objekte werden vor dem Schreiben ausgeschlossen.",
+  "26.12.19 001/batch-read": "Schnelleres Laden und Prüfen: Lesevorgänge in wenigen Aufrufen gebündelt.",
+  "26.12.18 014/parallel": "Mehrere Zeilen werden gleichzeitig verarbeitet.",
+  "26.12.18 014/history": "Freigabehistorie (Revision, Approver und ApprovedDate 01..03) vor der Freigabe aktualisiert.",
+  "26.12.18 013/contexts": "In den Widget-Eigenschaften können alle Kontexte gewählt werden, die Sie annehmen können.",
+  "26.12.18 012/lock-latest": "Spalten {{Blocco}} und {{È l’ultima revisione}} aus dem Index gelesen, wie in Content Explorer.",
+  "26.12.18 012/filters": "Filter für Baugruppen, Teile und Zeichnungen; Befehle {{Trova}} und {{Cerca}}.",
+  "26.12.18 011/toolbar": "Symbolleiste und Dry Run als Schalter, wie in Content Explorer.",
+  "26.12.18 011/tags": "Das Raster kann mit 6WTags gefiltert werden.",
+  "26.12.18 010/drop-grid": "Das gesamte Raster nimmt abgelegte Objekte an; Spalten in Breite und Sortierung anpassbar.",
+  "26.12.18 010/thumbnail-removed": "Die Spalte mit Miniaturansichten wurde entfernt.",
+  "26.12.18 009/language": "Die Oberfläche folgt der Sprache von 3DEXPERIENCE.",
+  "26.12.18 009/drag-out": "Zeilen können auf andere Widgets gezogen werden.",
+  "26.12.18 009/context-options": "Der Kontext wird in den Widget-Eigenschaften gewählt.",
+  "26.12.18 008/role-per-object": "Jedes Objekt verwendet die minimal nötige Rolle; neue Spalten Space und Rolle.",
+  "26.12.18 007/drawing-attribute": "MaturityWatermark von Drawings wird korrekt gelesen und geschrieben.",
+  "26.12.18 006/compiler": "Fehler „This Web App cannot be loaded right now“ in 3DDashboard behoben.",
+  "26.12.18 005/loading": "Das Widget lädt wieder in 3DDashboard.",
+  "26.12.18 004/drawings": "Unterstützung von Drawings zusätzlich zu Physical Products.",
+  "26.12.18 004/promote-demote": "Promote und Demote in alle von der Plattform erlaubten Status, einschließlich [[OBSOLETE]].",
+  "26.12.18 004/dry-saved": "Die Dry-Run-Einstellung wird gespeichert.",
+  "26.12.18 003/style": "Oberfläche an den Stil von 3DEXPERIENCE angepasst.",
+  "26.12.18 002/next-states": "Erreichbare Status werden unabhängig vom Antwortformat korrekt gelesen.",
+  "26.12.18 001/server-reason": "Lehnt die Plattform einen Vorgang ab, zeigt die Zeile den Grund."
+ }
 }

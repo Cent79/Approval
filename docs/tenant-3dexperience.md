@@ -95,6 +95,26 @@ Contesto: le tavole SOLIDWORKS mostrano nel cartiglio watermark, approvatore e d
 - Una tavola RELEASED non si può risalvare: le modifiche alle note vanno fatte in uno stato modificabile.
 - **Probabile bug della piattaforma (osservato dal proprietario il 19/12/2026):** se in tavola c’è una nota collegata a una custom property che a sua volta punta con `$PLMPRP` a un attributo custom, 3DPlay smette di visualizzare **tutte** le note collegate a `$PLMPRP`, sia gli attributi custom sia quelli standard (es. lo stato). **Workaround:** usare solo note collegate direttamente agli attributi (`$PLMPRP:"…"` nella nota), senza passare da custom properties.
 
+## Miniature (thumbnail) di Content Explorer (verifica del 19/12/2026, sola lettura)
+
+Analisi chiesta dal proprietario il 19/12/2026. Il widget non mostra miniature (PR 10); queste note servono se un giorno si vorrà una colonna come quella di CE.
+
+- **CE non costruisce l’URL: lo riceve dalla ricerca federata 6W.** La colonna `ThumbnailColumn` di CE (modulo `DS/FolderEditor`) chiede alla ricerca anche il file `thumbnail`. Con `select_file: ["thumbnail_2d"]` ogni risultato contiene l’attributo `preview_url`; con `select_file: ["icon"]` (quello che il widget chiede oggi) arriva solo `type_icon_url`; senza `select_file` nessuno dei due. Stessa ricerca, stesso corpo: non serve SecurityContext.
+- **Struttura di `preview_url`:**
+
+  `https://<tenant>-eu1-dos.3dexperience.3ds.com/dos/webservices/file/ldvspace2dt/<id>/downloadurl?signature=…&expiration=…&keyID=…&signVersion=1&clusterid=…&redirect=true&tenant=<TENANT>`
+
+  - host **DOS** (Distributed Object Storage) del tenant: quello di 3DSpace con `-space.` → `-dos.`;
+  - `ldvspace2dt`: l’archivio delle miniature 2D di 3DSpace;
+  - `<id>`: per i Drawing è il physicalid del Drawing (BL002, `2486AD8790B307006B26841A000014F3`); per il Physical Product BL002 (VPMReference `…F9E40000370F`) è un **altro id** (`…F9E400003717`), cioè l’oggetto che porta la miniatura (probabilmente la rappresentazione). Non si ricava dal physicalid: va letto dalla ricerca;
+  - `signature`, `keyID`, `signVersion=1`: firma del server, che rende l’URL utilizzabile senza header di autenticazione;
+  - `expiration`: scadenza in millisecondi epoch, **circa 2 ore** dopo la ricerca (verificato: +7201 s);
+  - `redirect=true`: la richiesta risponde con un redirect al file (con `fetch` si vede un `opaqueredirect`);
+  - `clusterid`, `tenant`.
+- L’URL funziona come `src` di un `<img>`: immagine **144×108** (circa 1,4 s la prima volta, 40 ms dopo). Non si può costruire a mano né riusare dopo la scadenza: va chiesto di nuovo alla ricerca.
+- L’icona di tipo resta `type_icon_url` = `{space}/snresources/images/icons/small/I_<tipo>.png` (es. `I_VPMNavDrawing.png`, `I_3DPart.png`); la versione grande è `…/icons/large/I_<tipo>108x144.png`.
+- **Costo per il widget:** aggiungere `"thumbnail_2d"` a `select_file` nella ricerca 6W che `searchInfo` fa già in batch; rinnovare gli URL se il widget resta aperto più di 2 ore.
+
 ## Da verificare ancora sul tenant
 
 - Il cambio di contesto dalle opzioni (`endEdit`) che rilegge le righe.
@@ -102,4 +122,5 @@ Contesto: le tavole SOLIDWORKS mostrano nel cartiglio watermark, approvatore e d
 - Se si caricano il font WebUX e le icone della barra di Content Explorer.
 - Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente (il proprietario collauda con il widget).
 - Released → In Work: il proprietario ha segnalato il 19/12/2026 che il watermark non si aggiornava; manca l’esito o il log della riga.
+- Che 3DDashboard mostri il titolo `Smart Lifecycle <versione>` impostato con `widget.setTitle` e che il glifo `wux-ui-3ds-help` e l’icona `I_CommonIcon_Clock_22.png` compaiano nella barra (PR 25).
 - `ApprovedBy`/`ApprovedDate`: che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS` su Physical Product e Drawing.

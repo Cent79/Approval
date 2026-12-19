@@ -20,7 +20,7 @@ Il proprietario vuole che il widget sia **identico a Content Explorer (CE)**: st
 Selezione · Title (Titolo) 155 · Revision (Revisione) 73 · Is Latest Revision (È l’ultima revisione) 100 · Lock (Blocco) 58 · Maturity State (Stato di maturità) 100 · Modification Date (Data di modifica) 100 · Collaborative Space (Spazio collaborativo) 105. Seguono le colonne del widget: Ruolo per l’operazione 150, Destinazione, Watermark, Esito.
 
 - Le colonne si possono ridimensionare (la maniglia è sul bordo destro dell’intestazione, `right:0`) e ordinare con un clic.
-- Niente colonna miniatura: CE usa URL firmati temporanei del servizio DOS, senza un’API pubblica.
+- Niente colonna miniatura (scelta della PR 10). Come CE potrebbe ottenerla è descritto in `docs/tenant-3dexperience.md` → "Miniature".
 - La colonna Titolo mostra l’icona del tipo da `type_icon_url` dell’indice 6W. In alternativa usa `{space}/snresources/images/icons/small/I_VPMNavProduct.png`, `I_3DPart.png` o `I_VPMNavDrawing.png`.
 
 ## Badge di maturità
@@ -50,6 +50,8 @@ Altezza 20px, rientro `1px 3px`, raggio 4px, 12px peso normale, testo bianco.
 | Svuota | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_DeleteRecoverable_22.png` |
 | Trova (evidenzia, Invio per la successiva) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Find_22.png` |
 | Cerca (filtra le righe) | `…/IPClassifyUXUtil/assets/icons/22/I_CommonIcon_Search_22.png` |
+| Novità delle versioni (PR 25) | `{space}/webapps/ContentExplorer/assets/icons/22/I_CommonIcon_Clock_22.png` (icona Recent di CE) |
+| Guida (PR 25) | glifo WebUX `wux-ui-3ds-help` (CE non ha un’icona Guida a 22px: `I_CommonIcon_Help_22.png` non esiste; esiste `I_CommonIcon_Information_22.png`) |
 | Filtro assiemi / parti / tavole | `{space}/webapps/ContentExplorer/assets/icons/22/I_ProductFilter_22.png`, `I_PartFilter_22.png`, `I_DrawingFilter_22.png` |
 
 - Dry Run è un interruttore a forma di occhio: premuto significa nessuna scrittura.

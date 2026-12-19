@@ -1,5 +1,11 @@
 {
- "states": ["Wersja robocza", "Przetwarzanie", "Zamrożony", "Zwolniono", "Nieaktualne"],
+ "states": [
+  "Wersja robocza",
+  "Przetwarzanie",
+  "Zamrożony",
+  "Zwolniono",
+  "Nieaktualne"
+ ],
  "texts": [
   "Błąd bez szczegółów",
   "Atrybuty zostaną zapisane po zmianie stanu.",
@@ -157,6 +163,115 @@
   "Niezablokowane",
   "Zaznaczono obiekty: {0}",
   "włączony, bez zapisu",
-  "wyłączony, rzeczywiste zmiany"
- ]
+  "wyłączony, rzeczywiste zmiany",
+  "Informacje o wersjach",
+  "Podręcznik użytkownika",
+  "Wersja {0}",
+  "Nowości",
+  "Szukaj w podręczniku i nowościach",
+  "Rodzaj zmiany",
+  "Ulepszenie",
+  "Poprawka",
+  "Zmiana niezgodna",
+  "Brak wyników dla „{0}”",
+  "Brak wyników"
+ ],
+ "help": [
+  [
+   "Co robi Smart Lifecycle",
+   "Smart Lifecycle zmienia stan dojrzałości obiektów Physical Product i Drawing, a w tej samej operacji aktualizuje MaturityWatermark, ApprovedBy i ApprovedDate. Każdy zapis jest weryfikowany przez ponowny odczyt obiektu.",
+   "Używana wersja jest w tytule widżetu, w formacie RR.MM.DD z numerem kolejnej kompilacji danego dnia (np. 26.12.19 007)."
+  ],
+  [
+   "Wczytywanie obiektów",
+   "Przeciągnij jeden lub więcej obiektów Physical Product lub Drawing w dowolne miejsce tabeli z 3DSearch, Bookmark Editor lub ENOVIA Content Explorer.",
+   "Obiekty już wczytane, z innego tenanta lub nieobsługiwanych typów są pomijane i zgłaszane."
+  ],
+  [
+   "Wybór celu",
+   "W kolumnie {{Destinazione}} wybierz stan docelowy. Lista zawiera tylko stany dozwolone przez platformę dla Twoich ról: najpierw promote, potem demote.",
+   "Kolumna {{Ruolo per l’operazione}} pokazuje role, z którymi zostaną zapisane atrybuty i zmieniony stan: widżet zawsze używa najsłabszej możliwej roli w przestrzeni współpracy obiektu. Jeśli brakuje Ci potrzebnej roli, wiersz jest zablokowany, a powód widać w kolumnie {{Esito}}."
+  ],
+  [
+   "Próba z Dry Run",
+   "Przy włączonym Dry Run (wciśnięty przycisk oka) widżet sprawdza stan, wartości i przejście bez zapisywania i pokazuje wartości, które by zapisał.",
+   "Wybór Dry Run jest zapamiętywany. Wyłącz go tylko wtedy, gdy chcesz wprowadzić rzeczywiste zmiany."
+  ],
+  [
+   "Zmiana stanu",
+   "Zaznacz wiersze, naciśnij {{Cambia stato}}, sprawdź liczbę obiektów, platformę i użyte role, a następnie naciśnij {{Conferma cambio di stato}}.",
+   "Nie zamykaj widżetu w trakcie operacji. Każdy wiersz jest niezależny: błąd jednego obiektu nie zatrzymuje pozostałych."
+  ],
+  [
+   "Co jest zapisywane",
+   "MaturityWatermark: „3D <stan>” dla Physical Product i „2D <stan>” dla Drawing (np. „3D IN WORK”); puste w stanie [[RELEASED]].",
+   "ApprovedBy i ApprovedDate: Twoje imię i nazwisko oraz bieżąca data i godzina, gdy obiekt przechodzi do stanu [[RELEASED]]. Są czyszczone przy powrocie do [[PRIVATE]], [[IN_WORK]] lub [[FROZEN]] i nie zmieniają się przy przejściu do i z [[OBSOLETE]]."
+  ],
+  [
+   "Znaczenie wyników",
+   "[[DRY_RUN]]: kontrola zakończona powodzeniem, nic nie zapisano.",
+   "[[COMPLETED]]: atrybuty i stan zapisane i zweryfikowane.",
+   "[[BLOCKED]]: operacji nie można wykonać; powód jest obok wyniku.",
+   "[[STALE]]: obiekt zmienił się po wczytaniu. Naciśnij {{Aggiorna}} i spróbuj ponownie.",
+   "[[FAILED]]: platforma odrzuciła zmianę stanu i nic nie zostało zmienione.",
+   "[[ROLLED_BACK]]: zmiana stanu została odrzucona, a atrybuty wróciły do poprzednich wartości.",
+   "[[REVIEW]] i [[ROLLBACK_FAILED]]: wynik niepewny. Przed ponowną próbą sprawdź obiekt w platformie."
+  ],
+  [
+   "Filtrowanie i wyszukiwanie",
+   "{{Filtra assiemi}}, {{Filtra parti}} i {{Filtra tavole}} pokazują tylko obiekty danego typu. {{Trova}} wyróżnia wiersze zawierające tekst (Enter przechodzi do następnego); {{Cerca}} pokazuje tylko te wiersze.",
+   "Tabelę można też filtrować panelem 6WTags dashboardu: typ, stan dojrzałości, przestrzeń współpracy, cel, rola i wynik."
+  ],
+  [
+   "Inne polecenia",
+   "{{Esporta log}} zapisuje operacje sesji w pliku JSON; jeśli pobieranie jest zablokowane, tekst można skopiować. {{Svuota}} usuwa wszystkie wiersze. {{Aggiorna}} w menu widżetu ponownie odczytuje obiekty.",
+   "Wiersze można przeciągać do innych widżetów, np. 3DPlay lub Content Explorer. Jeśli wiersz jest zaznaczony, przeciągane są wszystkie zaznaczone wiersze.",
+   "We właściwościach widżetu {{Contesto corrente}} ustawia kontekst początkowy; wiersze są odczytywane ponownie z nowymi rolami."
+  ],
+  [
+   "Podręcznik i nowości",
+   "{{Guida}} otwiera ten podręcznik; {{Novità delle versioni}} wymienia ulepszenia, poprawki i zmiany niezgodne każdej wersji. Pole wyszukiwania filtruje oba. Naciśnij ponownie przycisk lub Esc, aby wrócić do tabeli.",
+   "Jeśli po aktualizacji widżet działa jak wcześniej, odśwież dashboard: platforma długo przechowuje poprzednią wersję. Porównaj wersję w tytule z najnowszą w nowościach."
+  ]
+ ],
+ "changes": {
+  "26.12.19 007/name": "Widżet nazywa się teraz Smart Lifecycle.",
+  "26.12.19 007/version": "Wersja widżetu jest w tytule, w formacie RR.MM.DD z numerem kolejnej kompilacji danego dnia.",
+  "26.12.19 007/help": "Wbudowany podręcznik użytkownika w języku 3DEXPERIENCE.",
+  "26.12.19 007/changelog": "Nowości każdej wersji z wyszukiwaniem i filtrem według rodzaju.",
+  "26.12.19 006/languages": "Interfejs we wszystkich 14 językach 3DEXPERIENCE, z nazwami stanów platformy.",
+  "26.12.19 006/speed-grid": "Znacznie szybsza tabela przy wielu obiektach, przy wczytywaniu i w Dry Run.",
+  "26.12.19 006/glyphs": "Kolumny {{Blocco}} i {{È l’ultima revisione}} używają ikon platformy zamiast rysunków zastępczych.",
+  "26.12.19 005/approval-drawing": "ApprovedBy i ApprovedDate są zapisywane także w obiektach Drawing.",
+  "26.12.19 004/demote-unreadable": "Demote ze stanu [[RELEASED]] lub [[OBSOLETE]] jest blokowany, gdy nie można odczytać ApprovedBy i ApprovedDate, zamiast kontynuować bez ich wyczyszczenia.",
+  "26.12.19 003/watermark-format": "MaturityWatermark w formacie „3D <stan>” dla Physical Product i „2D <stan>” dla Drawing, puste w stanie [[RELEASED]].",
+  "26.12.19 003/history-removed": "Historia zwolnień (Revision, Approver i ApprovedDate 01..03) nie jest już zapisywana.",
+  "26.12.19 003/approval": "ApprovedBy i ApprovedDate zapisywane przy przejściu do [[RELEASED]] i czyszczone przy powrocie do pracy.",
+  "26.12.19 003/least-role": "Dla każdego obiektu wybierany jest stan i najsłabsza rola do zapisu; jeśli roli brakuje, wiersz jest blokowany z podaniem powodu.",
+  "26.12.19 002/batch-write": "Szybsze wykonanie: zapisy i zmiany stanu zgrupowane w kilku wywołaniach.",
+  "26.12.19 002/locked-skip": "Obiekty zablokowane przez innych użytkowników są wykluczane przed zapisem.",
+  "26.12.19 001/batch-read": "Szybsze wczytywanie i weryfikacja: odczyty zgrupowane w kilku wywołaniach.",
+  "26.12.18 014/parallel": "Kilka wierszy przetwarzanych jednocześnie.",
+  "26.12.18 014/history": "Historia zwolnień (Revision, Approver i ApprovedDate 01..03) aktualizowana przed zwolnieniem.",
+  "26.12.18 013/contexts": "We właściwościach widżetu można wybrać wszystkie konteksty, które możesz przyjąć.",
+  "26.12.18 012/lock-latest": "Kolumny {{Blocco}} i {{È l’ultima revisione}} odczytywane z indeksu, jak w Content Explorer.",
+  "26.12.18 012/filters": "Filtry złożeń, części i rysunków; polecenia {{Trova}} i {{Cerca}}.",
+  "26.12.18 011/toolbar": "Pasek poleceń z ikonami i Dry Run jako przełącznik, jak w Content Explorer.",
+  "26.12.18 011/tags": "Tabelę można filtrować za pomocą 6WTags.",
+  "26.12.18 010/drop-grid": "Cała tabela przyjmuje upuszczane obiekty; kolumny o zmiennej szerokości i z sortowaniem.",
+  "26.12.18 010/thumbnail-removed": "Usunięto kolumnę miniatur.",
+  "26.12.18 009/language": "Interfejs używa języka 3DEXPERIENCE.",
+  "26.12.18 009/drag-out": "Wiersze można przeciągać do innych widżetów.",
+  "26.12.18 009/context-options": "Kontekst wybiera się we właściwościach widżetu.",
+  "26.12.18 008/role-per-object": "Każdy obiekt używa minimalnej wymaganej roli; nowe kolumny Space i Rola.",
+  "26.12.18 007/drawing-attribute": "MaturityWatermark obiektów Drawing odczytywany i zapisywany poprawnie.",
+  "26.12.18 006/compiler": "Naprawiono błąd „This Web App cannot be loaded right now” w 3DDashboard.",
+  "26.12.18 005/loading": "Widżet znów wczytuje się w 3DDashboard.",
+  "26.12.18 004/drawings": "Obsługa obiektów Drawing oprócz Physical Product.",
+  "26.12.18 004/promote-demote": "Promote i demote do wszystkich stanów dozwolonych przez platformę, w tym [[OBSOLETE]].",
+  "26.12.18 004/dry-saved": "Wybór Dry Run jest zapamiętywany.",
+  "26.12.18 003/style": "Interfejs dopasowany do stylu 3DEXPERIENCE.",
+  "26.12.18 002/next-states": "Osiągalne stany są odczytywane poprawnie niezależnie od formatu odpowiedzi.",
+  "26.12.18 001/server-reason": "Gdy platforma odrzuci operację, wiersz pokazuje powód."
+ }
 }

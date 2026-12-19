@@ -2,8 +2,8 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:widget="http://www.netvibes.com/ns/" lang="en">
 <head>
-<title>Approval · Maturity Watermark</title>
-<meta name="description" content="Promote dei Physical Product con verifica di MaturityWatermark" />
+<title>Smart Lifecycle @VERSION@</title>
+<meta name="description" content="Smart Lifecycle: cambio di maturità di Physical Product e Drawing con MaturityWatermark, ApprovedBy e ApprovedDate verificati" />
 <meta name="author" content="Nuovamacut" />
 <meta name="apiVersion" content="1.3" />
 <meta name="autoRefresh" content="0" />
@@ -116,6 +116,28 @@ html,body { height:100%;margin:0 }
 .mw footer { margin-top:auto;border-top:1px solid var(--ds-outline-dark);background:var(--ds-header);min-height:28px;color:var(--ds-gray);font-size:11px }
 .mw .demo { color:var(--ds-text);background:var(--ds-yellow);border-radius:4px;font:11px/18px Arial,sans-serif;padding:0 6px }
 .mw .value { white-space:pre-wrap }
+/* Guida e novità: pannello al posto della griglia, testo 12px come Content Explorer. */
+.mw .bar .tool .wux3ds { font-size:20px;width:22px;height:22px;line-height:22px }
+.mw .docs { flex:1 1 auto;min-height:200px;display:flex;flex-direction:column;border-top:1px solid var(--ds-outline-dark) }
+.mw .docs .head { display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline-dark) }
+.mw .docs .head strong { font:14px/20px Arial,sans-serif;color:var(--ds-text) }
+.mw .docs .tabs { display:flex;gap:2px;margin-left:8px }
+.mw .docs .tabs button { border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;height:28px;padding:0 8px }
+.mw .docs .tabs button[aria-selected="true"] { border-bottom-color:var(--ds-blue);color:var(--ds-blue) }
+.mw .docs .find { width:220px;height:24px;border:1px solid #b4b6ba;padding:0 6px;font:12px Arial,sans-serif;color:#3d3d3d;margin-left:auto }
+.mw .docs .filters { display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px;border-bottom:1px solid var(--ds-outline) }
+.mw .docs .filters button { height:24px;padding:0 8px;border-radius:12px }
+.mw .docs .filters button[aria-pressed="true"] { background:var(--ds-outline-dark);border-color:var(--ds-gray) }
+.mw .docs .body { overflow:auto;flex:1 1 auto;min-height:0;padding:4px 12px 12px }
+.mw .docs h3 { font:bold 13px/18px Arial,sans-serif;margin:12px 0 4px;color:var(--ds-text) }
+.mw .docs h3 .hint { font-weight:normal;margin-left:8px }
+.mw .docs p { margin:0 0 6px }
+.mw .docs ul { margin:0;padding:0;list-style:none }
+.mw .docs li { display:flex;gap:8px;align-items:baseline;padding:3px 0 }
+.mw .docs mark { background:#ffe58f;color:inherit;padding:0 }
+.mw .docs .kind { flex-shrink:0;min-width:92px;text-align:center;height:18px;padding:0 6px;border-radius:4px;font:11px/18px Arial,sans-serif;color:white;background:var(--ds-blue) }
+.mw .docs .kind.fix { background:#018308 }
+.mw .docs .kind.breaking { background:var(--ds-error) }
 @media(max-width:610px) {
 }
 @media(min-width:1200px) {
@@ -133,7 +155,11 @@ html,body { height:100%;margin:0 }
 // Nomi degli stati come in 3DEXPERIENCE.
 const i18n = /*I18N*/{};
 const stateOrder = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
-let texts = {}, stateNames = {};
+let texts = {}, stateNames = {}, help = [], changes = {};
+// Versione (AA.MM.GG BUILD) e novità di ogni versione: build.cjs le prende da src/changelog.json.
+// { version, changelog: [{ version, date, items: [{ id, type: enhancement|fix|breaking }] }] }, dalla più recente.
+const release = /*RELEASE*/{};
+const appName = "Smart Lifecycle";
 const languages = ["it", "en", "fr", "de", "es", "ja", "ko", "pt", "ru", "zh", "zh-TW", "cs", "pl", "tr"];
 let language = "it";
 // Accetta "it", "it-IT", "de_DE", "zh_TW", "zh-Hant"...; il portoghese (brasiliano) è "pt", il cinese
@@ -147,6 +173,7 @@ function setLanguage(value) {
   if (data) {
     if (language !== "it") i18n.keys.forEach((key, i) => { texts[key] = data.texts[i]; });
     stateOrder.forEach((state, i) => { stateNames[state] = data.states[i]; });
+    help = data.help || []; changes = data.changes || {};
   }
   return language;
 }
@@ -957,7 +984,10 @@ function mount(host, platform) {
     dry: ["eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
     check: ["check", "M5 12.5l4.5 4.5L19 7"],
     key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M15.5 7.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z"],
-    unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"]
+    unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"],
+    help: ["help", "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5 M12 17v.5"],
+    changes: ["clock", "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z M12 7v5l3.5 2"],
+    close: ["close", "M6 6l12 12 M18 6 6 18"]
   };
   const icon = (name, size = 16) => '<span class="ico fonticon fonticon-' + icons[name][0] +
     '" aria-hidden="true" style="font-size:' + size + 'px"><svg width="' + size + '" height="' + size +
@@ -998,6 +1028,9 @@ function mount(host, platform) {
       <button class="tool find" aria-pressed="false" title="${t("Trova")}" aria-label="${t("Trova")}">${icon("find", 22)}</button>
       <span class="sep"></span>
       <button class="tool search" aria-pressed="false" title="${t("Cerca")}" aria-label="${t("Cerca")}">${icon("search", 22)}</button>
+      <span class="sep"></span>
+      <button class="tool changes" aria-pressed="false" title="${t("Novità delle versioni")}" aria-label="${t("Novità delle versioni")}">${icon("changes", 22)}</button>
+      <button class="tool help" aria-pressed="false" title="${t("Guida")}" aria-label="${t("Guida")}">${glyph("help", "help", 22)}</button>
     </div>
     <div class="log" hidden="hidden">
       <strong>${t("Log JSON")}</strong> · ${t("Se il download è bloccato, seleziona e copia il testo.")}
@@ -1014,6 +1047,18 @@ function mount(host, platform) {
         <span class="hint">${t("3DSearch, Bookmark Editor o ENOVIA Content Explorer")}</span></div>
       </div><div class="overlay" aria-hidden="true"><b>+</b>${t("Aggiungi")}</div>
     </div>
+    <div class="docs" hidden="hidden">
+      <div class="head"><strong>${appName}</strong><span class="hint">${t("Versione {0}", release.version)}</span>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="help" aria-selected="false">${t("Guida")}</button>
+          <button role="tab" data-tab="changes" aria-selected="false">${t("Novità")}</button>
+        </div>
+        <input class="find" type="search" placeholder="${t("Cerca nella guida e nelle novità")}" aria-label="${t("Cerca nella guida e nelle novità")}" />
+        <button class="icon close" title="${t("Chiudi")}" aria-label="${t("Chiudi")}">${icon("close", 16)}</button>
+      </div>
+      <div class="filters" role="group" aria-label="${t("Tipo di modifica")}"></div>
+      <div class="body" role="tabpanel"></div>
+    </div>
     <footer role="status"><span class="summary"></span><span class="right hint"></span></footer>`;
   host.appendChild(app);
   resolveIcons(app);
@@ -1026,7 +1071,8 @@ function mount(host, platform) {
   const grid = find(".grid"), refresh = find(".refresh"), clear = find(".clear");
   const confirm = find(".confirm"), alert = find(".alert"), tbody = find("tbody");
   const rows = [], events = [];
-  const baseTitle = !local && typeof platform.uwa.getTitle === "function" && platform.uwa.getTitle() || "Maturity Watermark";
+  // Titolo del widget: nome e versione (es. "Smart Lifecycle 26.12.19 007"), come il <title> generato da build.cjs.
+  const baseTitle = appName + " " + release.version;
   // Piattaforma e contesto correnti: mostrati nelle opzioni del widget, non nel corpo.
   let services = [], api, busy = false, confirming = false, platformId = "", contextId = "", iconBase = "";
   // Scelta del Dry Run conservata tra le sessioni: preferenza del widget via setValue (senza dichiarazione XML,
@@ -1285,6 +1331,8 @@ function mount(host, platform) {
     for (const b of app.querySelectorAll(".tool.type")) b.setAttribute("aria-pressed", types.has(b.dataset.type) ? "true" : "false");
     find(".tool.find").setAttribute("aria-pressed", queryMode === "find" ? "true" : "false");
     find(".tool.search").setAttribute("aria-pressed", queryMode === "search" ? "true" : "false");
+    find(".tool.help").setAttribute("aria-pressed", docsTab === "help" ? "true" : "false");
+    find(".tool.changes").setAttribute("aria-pressed", docsTab === "changes" ? "true" : "false");
     refresh.disabled = locked;
     dryButton.disabled = locked;
     run.disabled = locked || !count;
@@ -1303,8 +1351,11 @@ function mount(host, platform) {
     });
     // Come Content Explorer, il numero di oggetti selezionati è nel titolo del widget.
     const title = baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : "");
-    if (!local && typeof platform.uwa.setTitle === "function" && title !== lastTitle)
-      try { lastTitle = title; platform.uwa.setTitle(title); } catch (e) { /* titolo invariato */ }
+    if (title !== lastTitle) {
+      lastTitle = title;
+      if (local) document.title = title;
+      else if (typeof platform.uwa.setTitle === "function") try { platform.uwa.setTitle(title); } catch (e) { /* titolo invariato */ }
+    }
     confirm.hidden = !confirming;
     const roles = new Map();
     for (const r of chosen) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
@@ -1460,7 +1511,8 @@ function mount(host, platform) {
     const images = { ".run": common + "I_Lifecycle22.png", ".export": common + "I_CommonIcon_Export_22.png",
       ".clear": common + "I_CommonIcon_DeleteRecoverable_22.png", '.type[data-type="product"]': explorer + "I_ProductFilter_22.png",
       '.type[data-type="part"]': explorer + "I_PartFilter_22.png", '.type[data-type="drawing"]': explorer + "I_DrawingFilter_22.png",
-      ".find": common + "I_CommonIcon_Find_22.png", ".search": common + "I_CommonIcon_Search_22.png" };
+      ".find": common + "I_CommonIcon_Find_22.png", ".search": common + "I_CommonIcon_Search_22.png",
+      ".changes": explorer + "I_CommonIcon_Clock_22.png" };
     for (const selector in images) {
       const button = find(".tool" + selector), img = document.createElement("img"), previous = button.innerHTML;
       img.alt = "";
@@ -1558,7 +1610,7 @@ function mount(host, platform) {
     find(".log").hidden = false;
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    link.download = "approval-" + Date.now() + ".json";
+    link.download = "smart-lifecycle-" + Date.now() + ".json";
     app.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   };
@@ -1588,6 +1640,111 @@ function mount(host, platform) {
     found = (found + 1) % hits.length;
     hits[found].scrollIntoView({ block: "nearest" });
   };
+  // Guida e novità: un pannello al posto della griglia, con ricerca (senza maiuscole né accenti) e filtro per tipo.
+  const docs = find(".docs"), docsBody = find(".docs .body"), docsFind = find(".docs .find"), docsFilters = find(".docs .filters");
+  const changeKinds = { enhancement: "Miglioramento", fix: "Correzione", breaking: "Modifica incompatibile" };
+  const docKinds = new Set();
+  let docsTab = "";
+  for (const kind in changeKinds) {
+    const b = element("button", t(changeKinds[kind]));
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      if (docKinds.has(kind)) docKinds.delete(kind); else docKinds.add(kind);
+      b.setAttribute("aria-pressed", docKinds.has(kind) ? "true" : "false");
+      drawDocs();
+    };
+    docsFilters.append(b);
+  }
+  // Nella guida [[STATO]] diventa il nome dello stato e [[ESITO]] l'etichetta dell'esito, nella lingua corrente.
+  // {{testo}} diventa il testo dell'interfaccia nella lingua corrente (nomi di comandi e colonne).
+  const expand = text => text.replace(/\[\[(\w+)\]\]/g, (all, key) => statuses[key] ? t(statuses[key][0]) : stateLabel(key))
+    .replace(/\{\{([^{}]+)\}\}/g, (all, key) => t(key));
+  // Minuscole e lettere latine senza accenti, un carattere per carattere: le posizioni restano quelle del testo.
+  function fold(text) {
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charAt(i), low = c.toLowerCase(), d = low.length === 1 && low.normalize ? low.normalize("NFD") : low;
+      out += low.length !== 1 ? c : d.length > 1 && /^[\u0300-\u036f]+$/.test(d.slice(1)) ? d.charAt(0) : low;
+    }
+    return out;
+  }
+  // Testo con le parole cercate evidenziate.
+  function marked(text, terms) {
+    const node = document.createDocumentFragment(), folded = fold(text);
+    let at = 0;
+    for (;;) {
+      let hit = -1, size = 0;
+      for (const term of terms) {
+        const i = folded.indexOf(term, at);
+        if (i >= 0 && (hit < 0 || i < hit)) { hit = i; size = term.length; }
+      }
+      if (hit < 0) break;
+      node.append(text.slice(at, hit), element("mark", text.slice(hit, hit + size)));
+      at = hit + size;
+    }
+    node.append(text.slice(at));
+    return node;
+  }
+  function releaseDate(iso) {
+    try {
+      return new Intl.DateTimeFormat(language === "pt" ? "pt-BR" : language, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+        .format(new Date(iso + "T00:00:00Z"));
+    } catch (e) { return iso; }
+  }
+  function drawDocs() {
+    for (const tab of docs.querySelectorAll(".tabs button")) tab.setAttribute("aria-selected", tab.dataset.tab === docsTab ? "true" : "false");
+    docsFilters.hidden = docsTab !== "changes";
+    const terms = fold(docsFind.value.trim()).split(/\s+/).filter(Boolean);
+    const matches = text => { const folded = fold(text); return terms.every(term => folded.includes(term)); };
+    const body = document.createDocumentFragment();
+    let shown = 0;
+    if (docsTab === "help") {
+      for (const section of help) {
+        const [title, ...paragraphs] = section.map(expand);
+        if (!matches(title + "\n" + paragraphs.join("\n"))) continue;
+        const heading = element("h3", "");
+        heading.append(marked(title, terms));
+        body.append(heading);
+        for (const text of paragraphs) { const p = element("p", ""); p.append(marked(text, terms)); body.append(p); }
+        shown++;
+      }
+    } else if (docsTab === "changes") {
+      for (const entry of release.changelog) {
+        const date = releaseDate(entry.date);
+        const items = entry.items.filter(item => (!docKinds.size || docKinds.has(item.type)) &&
+          matches([entry.version, date, t(changeKinds[item.type]), expand(changes[item.id] || "")].join("\n")));
+        if (!items.length) continue;
+        const heading = element("h3", ""), list = element("ul", "");
+        heading.append(marked(t("Versione {0}", entry.version), terms), element("span", date, "hint"));
+        for (const item of items) {
+          const li = element("li", ""), text = element("span", "");
+          text.append(marked(expand(changes[item.id] || ""), terms));
+          li.append(element("span", t(changeKinds[item.type]), "kind " + item.type), text);
+          list.append(li);
+        }
+        body.append(heading, list);
+        shown++;
+      }
+    }
+    if (!shown) body.append(element("div", docsFind.value.trim() ? t("Nessun risultato per «{0}»", docsFind.value.trim()) : t("Nessun risultato"), "empty"));
+    docsBody.replaceChildren(body);
+  }
+  // Lo stesso comando riapre la griglia; l'altro cambia scheda.
+  function openDocs(tab) {
+    docsTab = docsTab === tab ? "" : tab;
+    docs.hidden = !docsTab;
+    grid.hidden = !!docsTab;
+    docsBody.scrollTop = 0;
+    drawDocs();
+    if (docsTab) docsFind.focus();
+    render();
+  }
+  find(".tool.help").onclick = () => openDocs("help");
+  find(".tool.changes").onclick = () => openDocs("changes");
+  for (const tab of docs.querySelectorAll(".tabs button")) tab.onclick = () => { if (tab.dataset.tab !== docsTab) openDocs(tab.dataset.tab); };
+  find(".docs .close").onclick = () => openDocs(docsTab);
+  docsFind.oninput = drawDocs;
+  docs.addEventListener("keydown", event => { if (event.key === "Escape") openDocs(docsTab); });
   if (local) {
     find(".demo").hidden = false;
     refresh.title = t("Riavvia demo");
@@ -1641,7 +1798,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
     watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
-    approvalFor, approvalDate };
+    approvalFor, approvalDate, release, guide: () => ({ help, changes }) };
 }
 }());
 //]]>
