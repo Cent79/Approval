@@ -999,8 +999,8 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   var direction = function direction(from, to) {
     return states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
   };
-  // Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE, IN_WORK e FROZEN,
-  // solo con l'Owner in RELEASED e mai in OBSOLETE.
+  // Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE e IN_WORK,
+  // solo con l'Owner in FROZEN e RELEASED e mai in OBSOLETE.
   var ownerRole = "VPLMProjectAdministrator";
   var roleLabels = {
     VPLMProjectAdministrator: "Owner",
@@ -1014,7 +1014,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     return roleLabels[role] || role;
   };
   var writeRole = function writeRole(me, state) {
-    return workStates.includes(state) ? me.preferred.role : state === "RELEASED" ? ownerRole : undefined;
+    return state === "PRIVATE" || state === "IN_WORK" ? me.preferred.role : state === "FROZEN" || state === "RELEASED" ? ownerRole : undefined;
   };
   // Ruoli candidati dal più basso: il ruolo corrente, poi l'Owner.
   var candidateRoles = function candidateRoles(me) {

@@ -14,7 +14,7 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 - Get Me: `GET {space}/resources/modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces`. Restituisce `preferredcredentials.{role,organization,collabspace}.name` e `collabspaces[].couples[].{role,organization}.name`.
 - Il Security Context è `ruolo.organizzazione.space`, nell’header `SecurityContext` (codificato UTF-8). Il token CSRF si ottiene con `GET /resources/v1/application/CSRF` e va nell’header `ENO_CSRF_TOKEN`.
 - **Regola dei ruoli** (richiesta del proprietario del 19/12/2026, PR 18, che sostituisce quella delle PR 8 e 13):
-  - gli attributi si modificano con il ruolo corrente (il contesto scelto nelle opzioni) in PRIVATE, IN_WORK e FROZEN, solo con l’Owner (`VPLMProjectAdministrator`) in RELEASED, mai in OBSOLETE. È un’ipotesi del widget, non letta dal tenant;
+  - gli attributi si modificano con il ruolo corrente (il contesto scelto nelle opzioni) in PRIVATE e IN_WORK, solo con l’Owner (`VPLMProjectAdministrator`) in FROZEN e RELEASED, mai in OBSOLETE. Tabella data dal proprietario il 19/12/2026, non letta dal tenant;
   - per ogni transizione si scrive nello stato (partenza o destinazione) che richiede il ruolo più basso, a parità nella partenza;
   - il cambio di stato usa il ruolo più basso, tra corrente e Owner, con cui getNextStates offre la destinazione;
   - i ruoli si applicano nello space dell’oggetto. Se l’utente non ha il ruolo necessario in quello space, la riga è bloccata con il motivo.

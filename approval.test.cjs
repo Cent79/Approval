@@ -394,10 +394,12 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
 test("write state and role: the state where the attributes are writable with the lowest role, source state on a tie", () => {
   const item = { state: "IN_WORK", space: "Team A", organization: "Company" };
   const L = "VPLMProjectLeader", O = "VPLMProjectAdministrator";
+  // Ruolo corrente in PRIVATE e IN_WORK, Owner in FROZEN e RELEASED, nessuna scrittura in OBSOLETE.
   for (const [state, target, writeRole, after] of [["PRIVATE", "IN_WORK", L, false], ["IN_WORK", "FROZEN", L, false],
-    ["FROZEN", "RELEASED", L, false], ["IN_WORK", "RELEASED", L, false], ["FROZEN", "IN_WORK", L, false],
-    ["RELEASED", "OBSOLETE", O, false], ["RELEASED", "FROZEN", L, true], ["RELEASED", "IN_WORK", L, true],
-    ["OBSOLETE", "RELEASED", O, true], ["OBSOLETE", "FROZEN", L, true]]) {
+    ["FROZEN", "RELEASED", O, false], ["IN_WORK", "RELEASED", L, false], ["FROZEN", "IN_WORK", L, true],
+    ["IN_WORK", "PRIVATE", L, false], ["RELEASED", "OBSOLETE", O, false], ["RELEASED", "FROZEN", O, false],
+    ["RELEASED", "IN_WORK", L, true], ["OBSOLETE", "RELEASED", O, true], ["OBSOLETE", "FROZEN", O, true],
+    ["OBSOLETE", "IN_WORK", L, true]]) {
     const access = accessFor(me, { ...item, state }, target);
     const name = state + "→" + target;
     assert.equal(access.write.role, writeRole, name);
@@ -408,19 +410,20 @@ test("write state and role: the state where the attributes are writable with the
     assert.equal(access.error, undefined, name);
   }
   // Cambio di stato: il ruolo più basso con cui getNextStates offre la destinazione.
-  const both = accessFor(me, { ...item, state: "RELEASED" }, "FROZEN", { [L]: [], [O]: ["FROZEN"] });
+  const both = accessFor(me, { ...item, state: "RELEASED" }, "IN_WORK", { [L]: [], [O]: ["IN_WORK"] });
   assert.deepEqual([both.write.role, both.write.after, both.move.role, both.label], [L, true, O, "Leader + Owner"]);
-  assert.match(accessFor(me, { ...item, state: "RELEASED" }, "FROZEN", { [L]: [], [O]: [] }).error, /Nessun ruolo.*Team A/);
+  assert.match(accessFor(me, { ...item, state: "RELEASED" }, "IN_WORK", { [L]: [], [O]: [] }).error, /Nessun ruolo.*Team A/);
   // Owner assente nello space dell'oggetto: uscita da RELEASED verso OBSOLETE bloccata con il motivo.
   const noOwner = { ...me, couples: new Set([leaderContext, "VPLMProjectLeader.Company.Other"]) };
   assert.match(accessFor(noOwner, { ...item, state: "RELEASED" }, "OBSOLETE").error, /serve il ruolo Owner nello space Team A/);
-  // Senza Owner il demote da RELEASED resta possibile: gli attributi si scrivono in FROZEN con il Leader.
-  const leaderOnly = accessFor(noOwner, { ...item, state: "RELEASED" }, "FROZEN", { [L]: ["FROZEN"] });
+  // Senza Owner: FROZEN → RELEASED bloccato; il demote da RELEASED a IN_WORK resta possibile, scritto in IN_WORK con il Leader.
+  assert.match(accessFor(noOwner, { ...item, state: "FROZEN" }, "RELEASED").error, /in Congelato serve il ruolo Owner/);
+  const leaderOnly = accessFor(noOwner, { ...item, state: "RELEASED" }, "IN_WORK", { [L]: ["IN_WORK"] });
   assert.deepEqual([leaderOnly.write.role, leaderOnly.write.after, leaderOnly.move.role, leaderOnly.error], [L, true, L, undefined]);
-  assert.match(accessFor(me, { ...item, space: "Other" }, "FROZEN").error, /Leader.*Other/);
+  assert.match(accessFor(me, { ...item, space: "Other" }, "PRIVATE").error, /Leader.*Other/);
   // Ruolo corrente Owner: a parità di ruolo si scrive prima del cambio di stato.
   const owner = { ...me, preferred: { ...me.preferred, role: O } };
-  assert.equal(accessFor(owner, { ...item, state: "RELEASED" }, "FROZEN").write.after, false);
+  assert.equal(accessFor(owner, { ...item, state: "RELEASED" }, "IN_WORK").write.after, false);
 });
 
 test("operation runs in the object's space: attributes with the write role, transitions with the move role", async () => {
@@ -551,17 +554,26 @@ test("promote to RELEASED writes ApprovedBy and ApprovedDate in the watermark PA
 test("demote from RELEASED clears the approval after the state change, with the write role of the target state", async () => {
   const fx = fixture({ state: "RELEASED", watermark: "", space: "Team A", organization: "Company",
     approval: { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" } });
-  fx.plan.target = "FROZEN";
-  fx.plan.access = accessFor(me, fx.plan, "FROZEN");
-  fx.api.nextStates = async () => ["FROZEN", "OBSOLETE"];
+  fx.plan.target = "IN_WORK";
+  fx.plan.access = accessFor(me, fx.plan, "IN_WORK");
+  fx.api.nextStates = async () => ["IN_WORK", "OBSOLETE"];
   const contexts = [];
   const write = fx.api.write, promote = fx.api.promote;
   fx.api.write = (...args) => { contexts.push(["PATCH", args[3]]); return write(...args); };
   fx.api.promote = (...args) => { contexts.push(["POST", args[2]]); fx.item.stamp = "5"; return promote(...args); };
   assert.equal((await fx.run()).status, "COMPLETED");
-  assert.deepEqual(fx.calls, [["POST", "FROZEN"], ["PATCH", "3D FROZEN", "5"]]);
+  assert.deepEqual(fx.calls, [["POST", "IN_WORK"], ["PATCH", "3D IN WORK", "5"]]);
   assert.deepEqual(fx.extras, [{ ApprovedBy: "", ApprovedDate: "" }]);
   assert.deepEqual(contexts, [["POST", leaderContext], ["PATCH", leaderContext]]);
+  // RELEASED → FROZEN: Owner in entrambi gli stati, si scrive prima del cambio (svuotando l'approvazione).
+  const frozen = fixture({ state: "RELEASED", watermark: "", space: "Team A", organization: "Company",
+    approval: { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" } });
+  frozen.plan.target = "FROZEN";
+  frozen.plan.access = accessFor(me, frozen.plan, "FROZEN");
+  frozen.api.nextStates = async () => ["FROZEN"];
+  assert.equal((await frozen.run()).status, "COMPLETED");
+  assert.deepEqual(frozen.calls, [["PATCH", "3D FROZEN", "1"], ["POST", "FROZEN"]]);
+  assert.equal(frozen.plan.access.write.context, ownerContext);
   // Verso OBSOLETE l'approvazione resta: solo il watermark, scritto in RELEASED con l'Owner.
   const obsolete = fixture({ state: "RELEASED", watermark: "", space: "Team A", organization: "Company",
     approval: { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" } });

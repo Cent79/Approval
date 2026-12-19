@@ -295,13 +295,14 @@ const message = error => error?.message || t("Errore senza dettagli");
 const rejected = description => Object.assign(new Error(description), { rejected: true });
 // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
 const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
-// Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE, IN_WORK e FROZEN,
-// solo con l'Owner in RELEASED e mai in OBSOLETE.
+// Ruoli 3DEXPERIENCE. Gli attributi si modificano con il ruolo corrente in PRIVATE e IN_WORK,
+// solo con l'Owner in FROZEN e RELEASED e mai in OBSOLETE.
 const ownerRole = "VPLMProjectAdministrator";
 const roleLabels = { VPLMProjectAdministrator: "Owner", VPLMProjectLeader: "Leader", VPLMCreator: "Author",
   VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Admin" };
 const roleLabel = role => roleLabels[role] || role;
-const writeRole = (me, state) => workStates.includes(state) ? me.preferred.role : state === "RELEASED" ? ownerRole : undefined;
+const writeRole = (me, state) => state === "PRIVATE" || state === "IN_WORK" ? me.preferred.role :
+  state === "FROZEN" || state === "RELEASED" ? ownerRole : undefined;
 // Ruoli candidati dal più basso: il ruolo corrente, poi l'Owner.
 const candidateRoles = me => [me.preferred.role, ownerRole].filter((r, i, a) => a.indexOf(r) === i);
 const rank = (me, role) => candidateRoles(me).indexOf(role);
