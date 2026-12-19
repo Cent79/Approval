@@ -73,7 +73,7 @@
 
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
 - **Released → In Work (19/12/2026):** il proprietario segnala che il watermark non si aggiorna sul tenant; nel simulatore funziona. In attesa dell’esito o del log della riga (Esporta log) dopo aver caricato l’ultima versione.
-- **Da guardare nel dashboard dopo le PR 28 e 29:** che la colonna Miniatura mostri le stesse immagini di CE, che le icone di CE compaiano nel menu delle colonne e che le colonne fissate restino ferme scorrendo in orizzontale. Nella demo locale funziona tutto.
+- **Da guardare nel dashboard dopo la PR 29** (le miniature della PR 28 funzionano, confermato dal proprietario il 19/12/2026): che le icone di CE compaiano nel menu delle colonne e che le colonne fissate restino ferme scorrendo in orizzontale. Nella demo locale funziona tutto.
 - **Miniature scadute:** gli URL di `preview_url` valgono circa 2 ore e il widget non li rinnova da solo (si rinnovano con Aggiorna). Da decidere se rinnovarli in automatico.
 - **Approvazione (PR 18 e 20):** da verificare sul tenant che `ApprovedBy` e `ApprovedDate` siano stringhe in `dseno:EnterpriseAttributes` (Physical Product) e `dsdrw:EnterpriseAttributes` (Drawing) e che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS`. Da verificare anche se getNextStates cambia davvero secondo il ruolo.
 - **Scritture in batch** (PR 17): funzionano sul tenant (collaudo del 18/12/2026). Resta da documentare con un log reale la forma della risposta di `bulkupdate` e il comportamento con un oggetto rifiutato nel gruppo.

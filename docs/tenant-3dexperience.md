@@ -128,6 +128,7 @@ Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la 
 ## Verificato nel dashboard il 19/12/2026 (osservazione, sola lettura)
 
 - Il titolo `Smart Lifecycle <versione>` di `widget.setTitle` compare nel dashboard (visto con 26.12.19 009 e 010), così come le icone di CE nella barra, il glifo della Guida e l’orologio delle Novità.
+- Colonna Miniatura (PR 28): il proprietario conferma che le miniature compaiono correttamente nel widget.
 
 ## Da verificare ancora sul tenant
 
@@ -136,5 +137,4 @@ Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la 
 - Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente (il proprietario collauda con il widget).
 - Released → In Work: il proprietario ha segnalato il 19/12/2026 che il watermark non si aggiornava; manca l’esito o il log della riga.
 - `ApprovedBy`/`ApprovedDate`: che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS` su Physical Product e Drawing.
-- Che la colonna Miniatura mostri nel widget le stesse immagini di Content Explorer (PR 28).
 - Che le icone del menu delle colonne (`IPClassifyUXUtil/assets/icons/22/`) si carichino nel widget e che `position:sticky` funzioni nel dashboard (PR 29).
