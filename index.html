@@ -649,13 +649,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
             var move = direction(before.state, target);
             // Stato in cui si scrivono gli attributi: scelto da accessFor; senza access, dopo il cambio solo da OBSOLETE.
-            // Approvazione (Physical Product): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
+            // Approvazione (Physical Product e Drawing): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
             // Physical Product senza i due attributi: si blocca l'approvazione e lo svuotamento in uscita da RELEASED
             // od OBSOLETE (dove i valori possono esserci); dagli altri stati non c'è nulla da svuotare.
             // Valori già uguali: nulla da scrivere per l'approvazione.
             var afterChange = access !== null && access !== void 0 && access.write ? access.write.after : before.state === "OBSOLETE";
             var user = api.user || "";
-            var approval = kind === "drawing" ? undefined : approvalFor(before.state, target, user, approvalDate(new Date()));
+            var approval = approvalFor(before.state, target, user, approvalDate(new Date()));
             var approving = !!approval && target === "RELEASED";
             if (approval && !before.approval) {
               if (approving || before.state === "RELEASED" || before.state === "OBSOLETE") return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
@@ -952,7 +952,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var watermarkFor = function watermarkFor(target, kind) {
     return target === "RELEASED" ? "" : (kind === "drawing" ? "2D " : "3D ") + target.replace(/_/g, " ");
   };
-  // Approvazione dei Physical Product (i Drawing la gestiscono nativamente): ApprovedBy e ApprovedDate.
+  // Approvazione di Physical Product e Drawing: ApprovedBy e ApprovedDate.
   var approvalKeys = ["ApprovedBy", "ApprovedDate"];
   var workStates = ["PRIVATE", "IN_WORK", "FROZEN"];
   // Data dell'approvazione nell'ora locale del browser: GG/MM/AAAA HH:MM:SS.
@@ -1532,9 +1532,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
       var state = technical(m.state);
       if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
-      // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (i Physical Product; i Drawing la gestiscono nativamente).
+      // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (dseno: o dsdrw:EnterpriseAttributes).
       var ea = m[model.attributes] || {};
-      var approval = kind === "product" && approvalKeys.every(function (k) {
+      var approval = approvalKeys.every(function (k) {
         return typeof ea[k] === "string";
       }) ? {
         ApprovedBy: ea.ApprovedBy,
@@ -1795,10 +1795,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         organization: "Azienda",
         reservedBy: "",
         modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString(),
-        approval: kind === "product" ? {
+        approval: {
           ApprovedBy: approved ? "Utente Demo" : "",
           ApprovedDate: approved ? "04/11/2026 15:20:00" : ""
-        } : undefined
+        }
       }];
     }));
     var ids = _toConsumableArray(data.keys());

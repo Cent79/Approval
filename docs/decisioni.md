@@ -19,7 +19,7 @@
 | Watermark | `3D <stato>` per i Physical Product, `2D <stato>` per i Drawing (es. `3D IN WORK`); RELEASED scrive `""` | Richiesta del proprietario (PR 18). |
 | Ordine delle scritture | PATCH poi changeState quando si scrive nello stato di partenza; changeState poi PATCH quando si scrive nella destinazione (quando la destinazione richiede un ruolo meno potente) | In OBSOLETE l’attributo non è modificabile (PR 4); regola del ruolo più basso (PR 18). |
 | Ripristino | Solo dopo un rifiuto HTTP esplicito e con dati identici; mai dopo timeout, 5xx o dubbi | Sicurezza dei dati. |
-| Approvazione | Solo stato corrente: `ApprovedBy` (nome e cognome) e `ApprovedDate` (`GG/MM/AAAA HH:MM:SS`, ora locale) nei Physical Product a ogni promote verso RELEASED, nello stesso PATCH del watermark; svuotati tornando a PRIVATE/IN_WORK/FROZEN; invariati verso OBSOLETE e da OBSOLETE. I Drawing li gestiscono nativamente. Lo storico 01..03 della PR 15 non è più gestito | Cambio di scope del proprietario del 19/12/2026 (PR 18). |
+| Approvazione | Solo stato corrente: `ApprovedBy` (nome e cognome) e `ApprovedDate` (`GG/MM/AAAA HH:MM:SS`, ora locale) nei Physical Product e nei Drawing a ogni promote verso RELEASED, nello stesso PATCH del watermark; svuotati tornando a PRIVATE/IN_WORK/FROZEN; invariati verso OBSOLETE e da OBSOLETE. Lo storico 01..03 della PR 15 non è più gestito | Cambio di scope del proprietario del 19/12/2026 (PR 18). |
 | Velocità | Fino a 6 righe in parallelo, letture indipendenti in parallelo | Richiesta del proprietario (PR 15). |
 | Batch | Letture in batch (PR 16); scritture in gruppo per contesto (bulkupdate) e per contesto + destinazione (changeState), divisione a metà se rifiutate, ripristino per oggetto, esclusione preventiva degli oggetti bloccati da altri (PR 17) | Richiesta del proprietario: minimizzare le chiamate. |
 | Dry Run | Interruttore ricordato con `widget.setValue("dryRun")` | PR 4, PR 11. |
@@ -51,6 +51,7 @@
 | 17 | Esecuzione in batch: bulkupdate per le parti, changeState multiplo, divisione a metà dei gruppi rifiutati, oggetti bloccati da altri esclusi prima di scrivere. Collaudata dal proprietario sul tenant: funziona. |
 | 18 | Nuovo scope: solo stato corrente (Contributor/Author/Leader in PRIVATE e IN_WORK, Owner o Administrator in FROZEN e RELEASED, Administrator in OBSOLETE). Watermark `3D`/`2D <stato>`, `ApprovedBy` e `ApprovedDate` sui Physical Product all’approvazione (svuotati tornando in lavorazione), tolto lo storico 01..03; scrittura nello stato che richiede il ruolo più basso, cambio di stato con il ruolo più basso offerto da getNextStates, blocco con motivo se il ruolo manca. |
 | 19 | Demote verso PRIVATE, IN_WORK o FROZEN di un Physical Product senza `ApprovedBy`/`ApprovedDate` nella lettura: in uscita da RELEASED od OBSOLETE la riga è bloccata invece di saltare lo svuotamento in silenzio. |
+| 20 | `ApprovedBy` e `ApprovedDate` anche sui Drawing (`dsdrw:EnterpriseAttributes`), con le stesse regole dei Physical Product: il proprietario ha aggiunto gli attributi ai Drawing il 19/12/2026. |
 
 ## Domande aperte
 

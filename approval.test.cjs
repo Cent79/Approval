@@ -364,7 +364,7 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
   assert.equal(refs[0].error, "");
   const calls = [];
   const drawing = { id, title: "Tavola", type: "Drawing", state: "Released", revision: "A", cestamp: "7",
-    "dsdrw:EnterpriseAttributes": { MaturityWatermark: "" } };
+    "dsdrw:EnterpriseAttributes": { MaturityWatermark: "", ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" } };
   const waf = { authenticatedRequest(url, options) {
     calls.push({ url, method: options.method, body: options.data && JSON.parse(options.data) });
     if (url.includes("application/CSRF")) return options.onComplete({ csrf: { value: "t" } });
@@ -377,6 +377,7 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
   const read = await hinted.read(id);
   assert.equal(read.kind, "drawing");
   assert.equal(read.state, "RELEASED");
+  assert.deepEqual(read.approval, { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" });
   assert.equal(new URL(calls[0].url).pathname, "/enovia/resources/v1/modeler/dsdrw/dsdrw:Drawing/" + id);
   assert.equal(new URL(calls[0].url).searchParams.get("$mask"), "dsmvdrw:DrawingMask.Details");
   const patched = await hinted.write(id, "OBSOLETE", "7");
@@ -384,6 +385,8 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
   assert.equal(patched.item.stamp, "8");
   assert.equal(new URL(calls.at(-1).url).searchParams.get("$mask"), "dsmvdrw:DrawingMask.Details");
   assert.deepEqual(calls.at(-1).body, { cestamp: "7", "dsdrw:EnterpriseAttributes": { MaturityWatermark: "OBSOLETE" } });
+  await hinted.write(id, "2D IN WORK", "8", undefined, { ApprovedBy: "", ApprovedDate: "" });
+  assert.deepEqual(calls.at(-1).body, { cestamp: "8", "dsdrw:EnterpriseAttributes": { ApprovedBy: "", ApprovedDate: "", MaturityWatermark: "2D IN WORK" } });
 
   calls.length = 0;
   const unknown = cloud(waf, service, me);
@@ -574,10 +577,13 @@ test("promote to RELEASED writes ApprovedBy and ApprovedDate in the watermark PA
   demote.api.nextStates = async () => ["IN_WORK"];
   assert.equal((await demote.run()).status, "BLOCKED");
   assert.deepEqual([...nouser.calls, ...missing.calls, ...demote.calls], []);
-  // I Drawing gestiscono l'approvazione nativamente: solo il watermark.
-  const drawing = fixture({ kind: "drawing", state: "FROZEN", watermark: "2D FROZEN", approval: undefined });
+  // Drawing: stesse regole dei Physical Product.
+  const drawing = fixture({ kind: "drawing", state: "FROZEN", watermark: "2D FROZEN" });
   assert.equal((await drawing.run()).status, "COMPLETED");
-  assert.deepEqual(drawing.extras, [undefined]);
+  assert.deepEqual(drawing.calls, [["PATCH", "", "1"], ["POST", "RELEASED"]]);
+  assert.equal(drawing.extras[0].ApprovedBy, "Davide Centomo");
+  const noAttributes = fixture({ kind: "drawing", state: "FROZEN", watermark: "2D FROZEN", approval: undefined });
+  assert.equal((await noAttributes.run()).status, "BLOCKED");
 });
 
 test("demote from RELEASED clears the approval after the state change, with the write role of the target state", async () => {
