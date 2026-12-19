@@ -219,7 +219,7 @@
   ],
   [
    "Filtrar e pesquisar",
-   "{{Filtra assiemi}}, {{Filtra parti}} e {{Filtra tavole}} mostram apenas objetos desse tipo. {{Trova}} destaca as linhas que contêm um texto (Enter vai para a próxima); {{Cerca}} mostra apenas essas linhas.",
+   "{{Filtra assiemi}}, {{Filtra parti}} e {{Filtra tavole}} mostram apenas objetos desse tipo. {{Trova}} destaca as linhas que contêm um texto (Enter seleciona todas; outro Enter desmarca a seleção); {{Cerca}} mostra apenas essas linhas.",
    "Também é possível filtrar a grade com o painel 6WTags do dashboard: tipo, estado de maturidade, espaço colaborativo, destino, função e resultado."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "A escolha do Dry Run é lembrada.",
   "26.12.18 003/style": "Interface alinhada ao estilo do 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Os estados alcançáveis são lidos corretamente qualquer que seja o formato da resposta.",
-  "26.12.18 001/server-reason": "Quando a plataforma recusa uma operação, a linha mostra o motivo."
+  "26.12.18 001/server-reason": "Quando a plataforma recusa uma operação, a linha mostra o motivo.",
+  "26.12.19 008/find-select": "Em Localizar, Enter seleciona todas as linhas destacadas e um segundo Enter desmarca a seleção."
  }
 }

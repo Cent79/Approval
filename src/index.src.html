@@ -1255,7 +1255,7 @@ function mount(host, platform) {
   let filter = null, tagger = null, lastTags = "";
   // Filtri della barra come Content Explorer: assiemi, parti, tavole (a interruttore) e Cerca sul testo delle righe.
   const types = new Set();
-  let query = "", queryMode = "", found = -1;
+  let query = "", queryMode = "";
   const category = r => (r.plan?.kind || r.kind) === "drawing" ? "drawing" : r.plan?.part ? "part" : "product";
   const rowText = r => [r.plan?.title || r.title, r.plan?.revision, r.plan?.space, r.plan && stateLabel(r.plan.state),
     r.plan?.target && stateLabel(r.plan.target), r.plan?.watermark, r.plan?.access?.label, t(statuses[r.status][0]), r.id]
@@ -1624,21 +1624,25 @@ function mount(host, platform) {
     queryBox.hidden = !queryMode;
     queryBox.placeholder = t(queryMode === "find" ? "Trova" : "Cerca");
     if (!queryMode) { query = ""; queryBox.value = ""; } else queryBox.focus();
-    found = -1;
     render();
   }
   find(".tool.find").onclick = () => openQuery("find");
   find(".tool.search").onclick = () => openQuery("search");
-  queryBox.oninput = () => { query = queryBox.value.trim(); found = -1; render(); };
-  // Trova: Invio porta alla riga corrispondente successiva.
+  queryBox.oninput = () => { query = queryBox.value.trim(); render(); };
+  // Trova: Invio seleziona le righe evidenziate selezionabili; se lo sono già tutte, le deseleziona.
+  // Le altre righe restano come sono.
   queryBox.onkeydown = event => {
     if (event.key === "Escape") return openQuery(queryMode);
     if (event.key !== "Enter" || queryMode !== "find") return;
-    flush();
-    const hits = [...tbody.querySelectorAll("tr.found")];
+    event.preventDefault();
+    if (busy || confirming) return;
+    const hits = rows.filter(r => eligible(r) && matches(r));
     if (!hits.length) return;
-    found = (found + 1) % hits.length;
-    hits[found].scrollIntoView({ block: "nearest" });
+    const select = !hits.every(r => r.selected);
+    for (const r of hits) r.selected = select;
+    draw();
+    const first = tbody.querySelector("tr.found");
+    if (first) first.scrollIntoView({ block: "nearest" });
   };
   // Guida e novità: un pannello al posto della griglia, con ricerca (senza maiuscole né accenti) e filtro per tipo.
   const docs = find(".docs"), docsBody = find(".docs .body"), docsFind = find(".docs .find"), docsFilters = find(".docs .filters");

@@ -219,7 +219,7 @@
   ],
   [
    "Filtrar y buscar",
-   "{{Filtra assiemi}}, {{Filtra parti}} y {{Filtra tavole}} muestran solo los objetos de ese tipo. {{Trova}} resalta las filas que contienen un texto (Intro pasa a la siguiente); {{Cerca}} muestra solo esas filas.",
+   "{{Filtra assiemi}}, {{Filtra parti}} y {{Filtra tavole}} muestran solo los objetos de ese tipo. {{Trova}} resalta las filas que contienen un texto (Intro las selecciona todas; otro Intro las deselecciona); {{Cerca}} muestra solo esas filas.",
    "También puede filtrar la tabla con el panel 6WTags del dashboard: tipo, estado de madurez, espacio colaborativo, destino, rol y resultado."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "La elección de Dry Run se recuerda.",
   "26.12.18 003/style": "Interfaz alineada con el estilo de 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Los estados alcanzables se leen correctamente sea cual sea el formato de la respuesta.",
-  "26.12.18 001/server-reason": "Cuando la plataforma rechaza una operación, la fila muestra el motivo."
+  "26.12.18 001/server-reason": "Cuando la plataforma rechaza una operación, la fila muestra el motivo.",
+  "26.12.19 008/find-select": "En Buscar en la tabla, Intro selecciona todas las filas resaltadas y un segundo Intro las deselecciona."
  }
 }

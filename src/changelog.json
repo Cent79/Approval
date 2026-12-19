@@ -1,4 +1,5 @@
 [
+ {"version":"26.12.19 008","date":"2026-12-19","pr":26,"items":[{"id":"find-select","type":"enhancement"}]},
  {"version":"26.12.19 007","date":"2026-12-19","pr":25,"items":[{"id":"name","type":"enhancement"},{"id":"version","type":"enhancement"},{"id":"help","type":"enhancement"},{"id":"changelog","type":"enhancement"}]},
  {"version":"26.12.19 006","date":"2026-12-19","pr":24,"items":[{"id":"languages","type":"enhancement"},{"id":"speed-grid","type":"enhancement"},{"id":"glyphs","type":"fix"}]},
  {"version":"26.12.19 005","date":"2026-12-19","pr":20,"items":[{"id":"approval-drawing","type":"enhancement"}]},

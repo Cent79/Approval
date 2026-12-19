@@ -219,7 +219,7 @@
   ],
   [
    "Filtering and searching",
-   "{{Filtra assiemi}}, {{Filtra parti}} and {{Filtra tavole}} show only objects of that type. {{Trova}} highlights the rows containing a text (Enter moves to the next one); {{Cerca}} shows only those rows.",
+   "{{Filtra assiemi}}, {{Filtra parti}} and {{Filtra tavole}} show only objects of that type. {{Trova}} highlights the rows containing a text (Enter selects them all; Enter again deselects them); {{Cerca}} shows only those rows.",
    "You can also filter the grid with the dashboard’s 6WTags panel: type, maturity state, collaborative space, target, role and outcome."
   ],
   [
@@ -272,6 +272,7 @@
   "26.12.18 004/dry-saved": "The Dry Run choice is remembered.",
   "26.12.18 003/style": "Interface aligned with the 3DEXPERIENCE style.",
   "26.12.18 002/next-states": "Reachable states are read correctly whatever the response format.",
-  "26.12.18 001/server-reason": "When the platform refuses an operation, the row shows the reason."
+  "26.12.18 001/server-reason": "When the platform refuses an operation, the row shows the reason.",
+  "26.12.19 008/find-select": "In Find, Enter selects all highlighted rows and a second Enter deselects them."
  }
 }
