@@ -3,7 +3,7 @@
 ## Sviluppo
 
 1. Lavora su un branch, mai su `main`.
-2. Modifica `src/index.src.html`. Per ogni stringa visibile usa `t("testo italiano")` e aggiungi la traduzione in `english`.
+2. Modifica `src/index.src.html`. Per ogni stringa visibile usa `t("testo italiano")`: aggiungi il testo in fondo a `texts` di `src/i18n/it.json` e la traduzione nella stessa posizione in **ogni** altro file di `src/i18n/` (la build si ferma se un file ha un numero di testi diverso o segnaposto `{0}` diversi). I nomi degli stati non si traducono a mano: vanno copiati da `lifecycle/maturity/getStatesAttributes` (vedi `docs/tenant-3dexperience.md`).
 3. Esegui `npm install` (solo la prima volta, nell’ambiente dell’agente, mai sul PC del proprietario), poi `npm run build`. Se la build fallisce con un errore acorn (`Unexpected token (riga:colonna)`), quella posizione nello script generato non è ES3.
 4. Esegui `npm test`. Se un test fallisce, rilancia solo quello finché non è risolto.
 5. Esegui il **controllo con il vero Rhino 1.7R3**, cioè `npm run rhino` (richiede Java e Node.js; scarica il jar da Maven Central in `.rhino/`). Il risultato atteso è `errors=0`. La CI esegue lo stesso controllo.

@@ -4,7 +4,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 ## Strati dello script (in ordine nel file)
 
-1. **Lingua.** `english` è un dizionario con chiave la stringa italiana. `setLanguage(value)` sceglie `it` se il valore inizia con "it", altrimenti `en`. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`. Ogni nuova stringa visibile va scritta in italiano dentro `t()` e aggiunta a `english`. `stateLabels` dà le etichette degli stati (Bozza/Draft, In lavorazione/In Work, Congelato/Frozen, Rilasciato/Released, Obsoleto/Obsolete).
+1. **Lingua.** Tutte le lingue di 3DEXPERIENCE: `it, en, fr, de, es, ja, ko, pt` (portoghese brasiliano), `ru, zh` (cinese semplificato), `zh-TW` (tradizionale), `cs, pl, tr`. Le traduzioni stanno in `src/i18n/<lingua>.json` (`states`: 5 nomi nell’ordine PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE; `texts`: stesso ordine di `it.json`, che contiene le chiavi italiane). `build.cjs` controlla numero di voci e segnaposto e sostituisce `/*I18N*/{}` con `{ keys, langs }`. `setLanguage(value)` normalizza il codice (`it-IT`, `de_DE`, `pt-BR` → `pt`, `zh_TW`/`zh-Hant` → `zh-TW`, altre → `en`) e prepara le tabelle della lingua. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`; `stateLabel(stato)` dà il nome dello stato.
 2. **Regole di dominio.**
    - `states` = `PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE`. `normalize` accetta `IN_WORK`, `In Work`, `dslc:MaturityStateInWork`.
    - `watermarkFor(target, kind)`: `3D <stato>` per i Physical Product, `2D <stato>` per i Drawing (trattino basso → spazio), `""` in `RELEASED`.

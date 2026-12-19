@@ -127,135 +127,33 @@ html,body { height:100%;margin:0 }
 (function () {
 "use strict";
 
-// Lingua dell'interfaccia: segue quella impostata in 3DEXPERIENCE (widget.lang).
-// Testi in italiano nel codice, traduzione inglese qui; le altre lingue usano l'inglese.
-const english = {
-  "Errore senza dettagli": "Error without details",
-  "Gli attributi saranno scritti dopo il cambio di stato.": "The attributes will be written after the state change.",
-  "Approvazione scritta.": "Approval written.",
-  "Approvazione: ApprovedBy = {0}, ApprovedDate = {1}.": "Approval: ApprovedBy = {0}, ApprovedDate = {1}.",
-  "ApprovedBy e ApprovedDate saranno svuotati.": "ApprovedBy and ApprovedDate will be cleared.",
-  "Utente corrente non disponibile per ApprovedBy.": "Current user not available for ApprovedBy.",
-  "Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita.": "ApprovedBy and ApprovedDate attributes missing on the object. Transition not performed.",
-  "Attributi scritti in {0} con {1}": "Attributes written in {0} with {1}", "o": "or",
-  "cambio di stato con {0}": "state change with {0}",
-  "Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.": "Attributes cannot be modified in {0} or in {1}. Transition cannot be performed.",
-  "Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.": "Writing the attributes in {0} requires role {1} in space {2}, which you cannot assume. Transition cannot be performed.",
-  "Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.": "No role you can assume in space {0} allows the move to {1}.",
-  "Nessun ruolo che puoi assumere nello space {0}.": "No role you can assume in space {0}.",
-  "Space dell’oggetto non disponibile.": "Object space not available.",
-  "Ruolo {0} non assegnato nello space {1}.": "Role {0} is not assigned in space {1}.",
-  "Trascina uno o più Physical Product o Drawing dalla piattaforma.": "Drag one or more Physical Products or Drawings from the platform.",
-  "Physical ID mancante o non valido.": "Physical ID missing or not valid.",
-  "Oggetto di un altro tenant.": "Object from another tenant.",
-  "Servizio diverso da 3DSpace.": "Service other than 3DSpace.",
-  "Tipo non supportato. Trascina il riferimento di un Physical Product o un Drawing.": "Type not supported. Drag a Physical Product reference or a Drawing.",
-  "Dati modificati. Aggiorna la tabella.": "Data changed. Refresh the table.",
-  "Transizione non consentita o non più disponibile.": "Transition not allowed or no longer available.",
-  "Transizione disponibile": "Transition available",
-  "ruolo": "role",
-  "I permessi di scrittura saranno verificati dal server durante l’esecuzione.": "Write permissions will be checked by the server during execution.",
-  "Watermark invariato. Cambio di stato non eseguito.": "Watermark unchanged. State change not performed.",
-  "Aggiornamento non verificabile.": "Update could not be verified.",
-  "Cambio di stato sospeso. Controlla l’oggetto.": "State change suspended. Check the object.",
-  "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
-  "Stato e watermark verificati.": "State and watermark verified.",
-  "Oggetto bloccato da {0}.": "Object locked by {0}.",
-  "Risposta priva dell’oggetto richiesto.": "Response without the requested object.",
-  "Risposta bulkupdate non riconosciuta.": "Unrecognized bulkupdate response.",
-  "Stato finale inatteso.": "Unexpected final state.",
-  "Esito incerto o dati cambiati. Nessun ripristino.": "Uncertain outcome or data changed. No rollback.",
-  "Esito incerto o dati cambiati.": "Uncertain outcome or data changed.",
-  "Watermark già corretto, nessuna modifica.": "Watermark already correct, no change.",
-  "Valore originale ripristinato e verificato.": "Original value restored and verified.",
-  "Ripristino rifiutato.": "Rollback refused.",
-  "Ripristino non confermato. Verifica stato e attributo prima di intervenire.": "Rollback not confirmed. Check state and attribute before acting.",
-  "Verifica manuale necessaria.": "Manual check required.",
-  "Nessuna modifica.": "No change.",
-  "Watermark cambiato durante il cambio di stato. Aggiornamento sospeso.": "Watermark changed during the state change. Update suspended.",
-  "Stato verificato. Watermark già corretto.": "State verified. Watermark already correct.",
-  "Stato cambiato, poi watermark scritto e verificato.": "State changed, then watermark written and verified.",
-  "Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.": "State already changed to {0}, watermark not confirmed. Update the attribute manually.",
-  "Controllo iniziale": "Initial check",
-  "Verifica destinazione": "Target check",
-  "Aggiornamento watermark": "Watermark update",
-  "Verifica watermark": "Watermark check",
-  "Cambio di stato": "State change",
-  "Verifica cambio di stato": "State change check",
-  "Ripristino": "Rollback",
-  "Verifica ripristino": "Rollback check",
-  "3DSpace non disponibile tramite Compass.": "3DSpace not available through Compass.",
-  "Piattaforma corrente non disponibile tramite Compass.": "Current platform not available through Compass.",
-  "Il server rifiuta il valore perché l’attributo è definito come univoco e un altro oggetto ha già lo stesso valore. Rimuovere il vincolo di unicità dall’attributo nel modello dati.": "The server refuses the value because the attribute is defined as unique and another object already has the same value. Remove the uniqueness constraint from the attribute in the data model.",
-  "URL 3DSpace Cloud non valida.": "3DSpace Cloud URL not valid.",
-  "Token CSRF assente.": "CSRF token missing.",
-  "oltre il tempo massimo.": "timed out.",
-  "Sessione 3DPassport non valida.": "3DPassport session not valid.",
-  "nessuna risposta": "no response",
-  "risposta mancante o con errore applicativo.": "missing response or application error.",
-  "Credenziali preferite non impostate. Sceglile in 3DEXPERIENCE (menu profilo → Preferenze).": "Preferred credentials not set. Choose them in 3DEXPERIENCE (profile menu → Preferences).",
-  "Nessun ruolo disponibile per l’utente.": "No role available for the user.",
-  "Credenziali dell’utente non disponibili.": "User credentials not available.",
-  "Physical ID non valido.": "Physical ID not valid.",
-  "Risposta priva di ID corrispondente o cestamp.": "Response without matching ID or cestamp.",
-  "Il riferimento non è un Physical Product (VPMReference).": "The reference is not a Physical Product (VPMReference).",
-  "Attributo {0} assente o non testuale. Controlla nome DB e permessi.": "Attribute {0} missing or not text. Check the DB name and permissions.",
-  "Maturity state non supportato. Verifica la policy dell’oggetto.": "Maturity state not supported. Check the object policy.",
-  "Risposta getNextStates non riconosciuta. Verifica results[].id e nextStates sul tenant.": "getNextStates response not recognized. Check results[].id and nextStates on the tenant.",
-  "Moduli 3DEXPERIENCE non disponibili. Verifica la configurazione come Additional App attendibile.": "3DEXPERIENCE modules not available. Check the configuration as a trusted Additional App.",
-  // Interfaccia
-  "Pronto": "Ready", "In corso…": "Running…", "Dry Run riuscito": "Dry Run passed", "Completato": "Completed",
-  "Dati superati": "Outdated data", "Bloccato": "Blocked", "Cambio stato rifiutato": "State change refused",
-  "Ripristinato": "Rolled back", "Da verificare": "To be checked", "Ripristino fallito": "Rollback failed",
-  "Esporta log": "Export log", "Aggiorna": "Refresh", "Svuota": "Clear", "Riavvia demo": "Restart demo",
-  "Log JSON": "JSON log", "Se il download è bloccato, seleziona e copia il testo.": "If the download is blocked, select and copy the text.",
-  "Seleziona tutto": "Select all", "Chiudi": "Close", "Annulla": "Cancel", "Conferma cambio di stato": "Confirm state change",
-  "Trascina qui Physical Product o Drawing": "Drop Physical Products or Drawings here",
-  "3DSearch, Bookmark Editor o ENOVIA Content Explorer": "3DSearch, Bookmark Editor or ENOVIA Content Explorer",
-  "DEMO LOCALE": "LOCAL DEMO",
-  "Seleziona tutti gli oggetti disponibili": "Select all available objects",
-  "Oggetti e MaturityWatermark": "Objects and MaturityWatermark",
-  "Aggiungi": "Add", "Titolo": "Title", "Revisione": "Revision", "Space": "Space",
-  "Ruolo per l’operazione": "Role for the operation", "Stato di maturità": "Maturity State", "Destinazione": "Target",
-  "Watermark": "Watermark", "Esito": "Outcome", "Nessun oggetto caricato": "No objects loaded",
-  "Esegui Dry Run": "Run Dry Run", "Simula cambio di stato": "Simulate state change", "Cambia stato": "Change state",
-  "{0} selezionati su {1}": "{0} of {1} selected",
-  "Cambiare lo stato di {0} oggetti su {1}?": "Change the state of {0} objects on {1}?",
-  "Ruoli usati": "Roles used",
-  "Dry Run · Nessuna scrittura": "Dry Run · No writes", "Solo simulazione": "Simulation only",
-  "Modifiche reali · Conferma richiesta": "Real changes · Confirmation required",
-  "Seleziona {0}": "Select {0}", "Destinazione {0}": "Target {0}", "«vuoto»": "«empty»",
-  "Ultima lettura": "Last read", "Operazione in corso… Non chiudere il widget.": "Operation running… Do not close the widget.",
-  "Pronto per il caricamento": "Ready to load", "Lettura delle credenziali…": "Reading credentials…",
-  "Nessuno stato di destinazione disponibile.": "No target state available.",
-  "Oggetti già presenti ignorati · {0}": "Objects already listed ignored · {0}",
-  "Credenziali non ancora disponibili. Attendi o premi Aggiorna.": "Credentials not available yet. Wait or press Refresh.",
-  "Completa l’operazione corrente, poi ripeti il trascinamento.": "Finish the current operation, then drop again.",
-  "Righe da verificare conservate. Controlla in 3DSpace prima di ricaricarle.": "Rows to be checked were kept. Check them in 3DSpace before reloading.",
-  "Ci sono esiti da verificare. Svuotare la tabella conservando il log?": "Some outcomes need checking. Clear the table and keep the log?",
-  "Verifica gli esiti segnalati in 3DSpace. Esporta il log prima di chiudere.": "Check the reported outcomes in 3DSpace. Export the log before closing.",
-  "Trascina le righe su altri widget": "Drag rows to other widgets",
-  "Piattaforma": "Platform", "Contesto corrente": "Current context", "Piattaforma corrente": "Current platform",
-  "Credenziali in lettura…": "Reading credentials…",
-  "URL 3DSearch non valida.": "3DSearch URL not valid.", "3DSearch non disponibile.": "3DSearch not available.",
-  "3DSearch oltre il tempo massimo.": "3DSearch timed out.",
-  "Filtra assiemi": "Filter assemblies", "Filtra parti": "Filter parts", "Filtra tavole": "Filter drawings",
-  "Trova": "Find", "Cerca": "Search",
-  "Ruolo": "Role", "Filtro 6WTags: {0} di {1}": "6WTags filter: {0} of {1}",
-  "È l’ultima revisione": "Is Latest Revision", "Blocco": "Lock", "Data di modifica": "Modification Date",
-  "Spazio collaborativo": "Collaborative Space",
-  "Ultima revisione": "Latest revision", "Bloccato da {0}": "Locked by {0}", "Non bloccato": "Not locked",
-  "{0} oggetti selezionati": "{0} objects selected",
-  "attivo, nessuna scrittura": "on, no writes", "disattivato, modifiche reali": "off, real changes"
-};
+// Lingua dell'interfaccia: segue quella impostata in 3DEXPERIENCE (widget.lang), con tutte le lingue
+// della piattaforma. Testi in italiano nel codice; le traduzioni sono in src/i18n/<lingua>.json e build.cjs
+// le inserisce qui al posto del segnaposto: { keys: testi italiani, langs: { lingua: { states: [5], texts: [come keys] } } }.
+// Nomi degli stati come in 3DEXPERIENCE.
+const i18n = /*I18N*/{};
+const stateOrder = ["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"];
+let texts = {}, stateNames = {};
+const languages = ["it", "en", "fr", "de", "es", "ja", "ko", "pt", "ru", "zh", "zh-TW", "cs", "pl", "tr"];
 let language = "it";
+// Accetta "it", "it-IT", "de_DE", "zh_TW", "zh-Hant"...; il portoghese (brasiliano) è "pt", il cinese
+// semplificato "zh", il tradizionale "zh-TW". Le lingue non supportate usano l'inglese.
 function setLanguage(value) {
-  language = /^it/i.test(String(value || "")) ? "it" : "en";
+  const code = String(value || "").trim().replace(/_/g, "-").toLowerCase(), base = code.split("-")[0];
+  language = base === "zh" ? (/^zh-(tw|hk|mo|hant)/.test(code) ? "zh-TW" : "zh") :
+    languages.includes(base) ? base : "en";
+  const data = i18n.langs && i18n.langs[language];
+  texts = {}; stateNames = {};
+  if (data) {
+    if (language !== "it") i18n.keys.forEach((key, i) => { texts[key] = data.texts[i]; });
+    stateOrder.forEach((state, i) => { stateNames[state] = data.states[i]; });
+  }
   return language;
 }
+setLanguage("it");
 // t("Testo {0}", valore): testo nella lingua corrente con i segnaposto sostituiti.
 function t(text, ...values) {
-  const base = language === "en" && english[text] || text;
+  const base = texts[text] || text;
   return base.replace(/\{(\d)\}/g, (all, i) => String(values[Number(i)]));
 }
 
@@ -979,12 +877,9 @@ function demo() {
   };
 }
 
-// Etichette degli stati di maturità come in 3DEXPERIENCE. Il valore tecnico resta nel tooltip e nei dati.
-const stateLabels = {
-  it: { PRIVATE: "Bozza", IN_WORK: "In lavorazione", FROZEN: "Congelato", RELEASED: "Rilasciato", OBSOLETE: "Obsoleto" },
-  en: { PRIVATE: "Draft", IN_WORK: "In Work", FROZEN: "Frozen", RELEASED: "Released", OBSOLETE: "Obsolete" }
-};
-const stateLabel = state => stateLabels[language][state] || state;
+// Etichette degli stati di maturità come in 3DEXPERIENCE (servizio lifecycle/maturity/getStatesAttributes,
+// stateUserName, letto sul tenant in tutte le lingue). Il valore tecnico resta nel tooltip e nei dati.
+const stateLabel = state => stateNames[state] || state;
 
 const statuses = {
   READY: ["Pronto", "info"], BUSY: ["In corso…", "info"], DRY_RUN: ["Dry Run riuscito", "info"],

@@ -490,11 +490,11 @@ test("index.html script contains no syntax rejected by Rhino 1.7R3", () => {
     assert.doesNotMatch(code, pattern, name);
 });
 
-test("language follows 3DEXPERIENCE: Italian, English, others fall back to English", async () => {
+test("language follows 3DEXPERIENCE: all platform languages, state names as on the tenant, others fall back to English", async () => {
   const { setLanguage, t, stateLabel } = mod.exports;
   try {
     assert.equal(setLanguage("it-IT"), "it");
-    assert.equal(stateLabel("IN_WORK"), "In lavorazione");
+    assert.equal(stateLabel("IN_WORK"), "In corso");
     assert.equal(t("Ruolo {0} non assegnato nello space {1}.", "Owner", "Design"), "Ruolo Owner non assegnato nello space Design.");
     assert.equal(setLanguage("en"), "en");
     assert.equal(stateLabel("IN_WORK"), "In Work");
@@ -503,7 +503,28 @@ test("language follows 3DEXPERIENCE: Italian, English, others fall back to Engli
       "OBSOLETE").error, /in Released requires role Owner or Administrator in space Team A/);
     const dry = await execute(demo(), { id: "x", target: "FROZEN", access: { error: t("Approvazione scritta.") } });
     assert.equal(dry.detail, "Approval written.");
-    assert.equal(setLanguage("fr"), "en");
+    // Nomi degli stati letti sul tenant (lifecycle/maturity/getStatesAttributes, stateUserName) il 19/12/2026.
+    const expected = {
+      en: ["Draft", "In Work", "Frozen", "Released", "Obsolete"], it: ["Bozza", "In corso", "Congelato", "Rilasciato", "Obsoleto"],
+      fr: ["Brouillon", "En traitement", "Figé", "Distribué", "Obsolète"], de: ["Entwurf", "In Arbeit", "Eingefroren", "Freigegeben", "Veraltet"],
+      es: ["Borrador", "En curso", "Congelado", "Emitido", "Obsoleto"], ja: ["ドラフト", "作業中", "凍結", "リリース済み", "廃版"],
+      ko: ["초안", "작업 중", "동결됨", "릴리즈됨", "폐기"], pt: ["Rascunho", "Em trabalho", "Congelado", "Liberado", "Obsoleto"],
+      ru: ["Создать", "В работе", "Заморожено", "Выпущено", "Устарело"], zh: ["草稿", "工作中", "冻结", "已发布", "作废"],
+      cs: ["Koncept", "Probíhá práce", "Zmrazeno", "Uvolněno", "Neaktuální"], "zh-TW": ["草稿", "工作中", "凍結", "已發佈", "廢止"],
+      pl: ["Wersja robocza", "Przetwarzanie", "Zamrożony", "Zwolniono", "Nieaktualne"], tr: ["Taslak", "Çalışmada", "Donduruldu", "Yayınlandı", "Eski"]
+    };
+    for (const [code, names] of Object.entries(expected)) {
+      assert.equal(setLanguage(code), code);
+      assert.deepEqual(["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"].map(stateLabel), names, code);
+      if (code !== "it") assert.notEqual(t("Cambia stato"), "Cambia stato", code);
+    }
+    assert.equal(setLanguage("de_DE"), "de");
+    assert.equal(t("Ruolo {0} non assegnato nello space {1}.", "Owner", "Design"), "Rolle Owner im Bereich Design nicht zugewiesen.");
+    assert.equal(setLanguage("pt-BR"), "pt");
+    assert.equal(setLanguage("zh_CN"), "zh");
+    assert.equal(setLanguage("zh-Hant"), "zh-TW");
+    assert.equal(setLanguage("zh_TW"), "zh-TW");
+    assert.equal(setLanguage("nl"), "en");
   } finally { setLanguage("it"); }
 });
 

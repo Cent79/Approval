@@ -30,7 +30,7 @@ Altezza 20px, rientro `1px 3px`, raggio 4px, 12px peso normale, testo bianco.
 | Stato | Etichetta en / it | Colore |
 | --- | --- | --- |
 | PRIVATE | Draft / Bozza | `#9b2c98` |
-| IN_WORK | In Work / In lavorazione | `#007da3` |
+| IN_WORK | In Work / In corso | `#007da3` |
 | FROZEN | Frozen / Congelato | `#757575` |
 | RELEASED | Released / Rilasciato | `#018308` |
 | OBSOLETE | Obsolete / Obsoleto | sfondo bianco, testo nero |
