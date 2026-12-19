@@ -1249,22 +1249,27 @@ function mount(host, platform) {
     headRow.append(th);
   }
   applyWidths();
-  function ordered() {
+  // Collator e formato data creati una volta: localeCompare e Intl.DateTimeFormat per riga costano molto.
+  let collator, dateFormat;
+  try { collator = new Intl.Collator(language, { numeric: true, sensitivity: "base" }); } catch (e) { collator = undefined; }
+  try { dateFormat = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }); } catch (e) { dateFormat = undefined; }
+  function ordered(list) {
     const column = columns.find(c => c.key === sorting.key);
-    if (!column) return rows.slice();
+    if (!column) return list;
     const sign = sorting.up ? 1 : -1;
-    return rows.map((r, i) => ({ r, i, v: column.sort(r) })).sort((a, b) => {
+    return list.map((r, i) => ({ r, i, v: column.sort(r) })).sort((a, b) => {
       const order = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v :
-        String(a.v).localeCompare(String(b.v), language, { numeric: true, sensitivity: "base" });
+        collator ? collator.compare(String(a.v), String(b.v)) : String(a.v).localeCompare(String(b.v));
       return order * sign || a.i - b.i;
     }).map(x => x.r);
   }
   setDry(savedDry());
   function notify(text = "") { alert.textContent = text; alert.hidden = !text; }
+  const logBox = find(".log"), exportButton = find(".export");
   function record(data) {
-    find(".log").hidden = true;
+    logBox.hidden = true;
     events.push({ time: new Date().toISOString(), tenant: platformId, context: contextId, ...data });
-    find(".export").disabled = false;
+    exportButton.disabled = false;
   }
   function element(tag, text, css = "") {
     const child = document.createElement(tag);
@@ -1276,8 +1281,8 @@ function mount(host, platform) {
   function dateText(iso) {
     const date = new Date(iso);
     if (isNaN(date.getTime())) return iso;
-    try { return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(date); }
-    catch (e) { return date.toLocaleString(); }
+    try { if (dateFormat) return dateFormat.format(date); } catch (e) { /* formato locale */ }
+    return date.toLocaleString();
   }
   function valueText(value) {
     return element("span", value === "" ? t("«vuoto»") : value ?? "—", value === "" ? "hint" : "value");
@@ -1286,10 +1291,10 @@ function mount(host, platform) {
   const typeFiles = { product: "I_VPMNavProduct", drawing: "I_VPMNavDrawing" };
   function picture(kind, plan) {
     const name = kind === "drawing" ? "drawing" : "product";
+    // Il glifo si risolve quando è nel documento (draw() o onerror).
     const fallback = () => {
       const span = document.createElement("span");
       span.innerHTML = icon(name, 20);
-      resolveIcons(span);
       return span.firstChild;
     };
     if (!iconBase) return fallback();
@@ -1297,7 +1302,12 @@ function mount(host, platform) {
     img.alt = "";
     // Icona di tipo dell'indice 6W (es. I_3DPart per le parti), altrimenti quella del tipo.
     img.src = plan?.typeIcon || iconBase + "small/" + (plan?.part ? "I_3DPart" : typeFiles[name]) + ".png";
-    img.onerror = () => { if (img.parentNode) img.parentNode.replaceChild(fallback(), img); };
+    img.onerror = () => {
+      const parent = img.parentNode;
+      if (!parent) return;
+      parent.replaceChild(fallback(), img);
+      resolveIcons(parent);
+    };
     return img;
   }
   // Filtro 6WTags: le righe escluse non sono mostrate, selezionabili né eseguite.
@@ -1338,9 +1348,10 @@ function mount(host, platform) {
   }
   const needsReview = r => ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
   // Trascinamento verso altri widget: la riga, oppure tutte le righe selezionate se la riga è selezionata.
-  function draggable(tr, r) {
-    const list = (r.selected && eligible(r) ? selected() : [r]).map(x => ({ id: x.id, kind: x.plan.kind, title: x.plan.title }));
-    const content = JSON.stringify(dragContent(list, { platformId, contextId, widgetId: local ? "" : platform.uwa.id }));
+  // content: payload 3DXContent già serializzato (uno solo, condiviso, per tutte le righe selezionate).
+  const dragText = list => JSON.stringify(dragContent(list.map(x => ({ id: x.id, kind: x.plan.kind, title: x.plan.title })),
+    { platformId, contextId, widgetId: local ? "" : platform.uwa.id }));
+  function draggable(tr, content) {
     tr.title = t("Trascina le righe su altri widget");
     if (!local && platform.dnd && typeof platform.dnd.draggable === "function") {
       platform.dnd.draggable(tr, { data: content });
@@ -1353,8 +1364,23 @@ function mount(host, platform) {
     };
   }
 
+  // render() chiede un ridisegno; più richieste ravvicinate (es. le righe di un batch che finiscono insieme)
+  // producono un solo ridisegno al frame successivo. Il timer copre gli iframe nascosti, dove il frame non arriva.
+  let pending = false, lastTitle = null;
   function render() {
-    const locked = busy || confirming, count = selected().length;
+    if (pending) return;
+    pending = true;
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(flush);
+    setTimeout(flush, 100);
+  }
+  function flush() {
+    if (!pending) return;
+    pending = false;
+    draw();
+  }
+  function draw() {
+    pending = false;
+    const locked = busy || confirming, chosen = selected(), count = chosen.length;
     const available = rows.filter(eligible).length;
     const totals = new Map();
     all.disabled = locked || !available;
@@ -1373,7 +1399,7 @@ function mount(host, platform) {
     const dryLabel = "Dry Run · " + t(isDry() ? "attivo, nessuna scrittura" : "disattivato, modifiche reali");
     dryButton.title = dryLabel;
     dryButton.setAttribute("aria-label", dryLabel);
-    find(".export").disabled = !events.length;
+    exportButton.disabled = !events.length;
     find(".empty").hidden = !!rows.length;
     columns.forEach((c, i) => {
       const arrow = headRow.children[i].querySelector(".arrow");
@@ -1381,18 +1407,20 @@ function mount(host, platform) {
       if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? (sorting.up ? "ascending" : "descending") : "none");
     });
     // Come Content Explorer, il numero di oggetti selezionati è nel titolo del widget.
-    if (!local && typeof platform.uwa.setTitle === "function")
-      try { platform.uwa.setTitle(baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : "")); } catch (e) { /* titolo invariato */ }
+    const title = baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : "");
+    if (!local && typeof platform.uwa.setTitle === "function" && title !== lastTitle)
+      try { lastTitle = title; platform.uwa.setTitle(title); } catch (e) { /* titolo invariato */ }
     confirm.hidden = !confirming;
     const roles = new Map();
-    for (const r of selected()) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
+    for (const r of chosen) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
     find(".confirm strong").textContent = t("Cambiare lo stato di {0} oggetti su {1}?", count, platformId) +
       (roles.size ? " " + t("Ruoli usati") + ": " + [...roles].map(([role, n]) => role + " " + n).join(", ") : "");
     find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" :
       local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
-    tbody.replaceChildren();
-    const shown = rows.filter(visible);
-    for (const r of ordered().filter(visible)) {
+    // Righe costruite fuori dal documento e inserite in un colpo solo.
+    const shown = rows.filter(visible), body = document.createDocumentFragment();
+    let groupContent;
+    for (const r of ordered(shown)) {
       const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
       const cb = document.createElement("input");
       cb.type = "checkbox";
@@ -1472,11 +1500,17 @@ function mount(host, platform) {
       const note = notes.filter(Boolean).join(" · ");
       if (note) { outcome.append(element("span", note, "detail")); outcome.title = t(label) + "\n" + note; }
       for (const c of columns) tr.append(cells[c.key] || document.createElement("td"));
-      resolveIcons(tr);
-      if (p && !locked) draggable(tr, r);
-      tbody.append(tr);
+      if (p && !locked) {
+        if (r.selected && active) groupContent = groupContent || dragText(chosen);
+        draggable(tr, r.selected && active ? groupContent : dragText([r]));
+      }
+      body.append(tr);
       totals.set(t(label), 1 + (totals.get(t(label)) || 0));
     }
+    tbody.replaceChildren(body);
+    // Glifi risolti con le righe già nel documento: fuori dal documento il contenuto ::before risulta vuoto
+    // e il widget userebbe sempre gli SVG di riserva.
+    resolveIcons(tbody);
     find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") :
       (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") +
       ([...totals].map(([label, n]) => label + " " + n).join(" · ") ||
@@ -1614,7 +1648,7 @@ function mount(host, platform) {
   }
   run.onclick = () => {
     if (isDry() || local) return perform();
-    confirming = true; render(); find(".cancel").focus();
+    confirming = true; draw(); find(".cancel").focus();
   };
   find(".cancel").onclick = () => { confirming = false; render(); };
   find(".accept").onclick = () => { if (confirming) perform(); };
@@ -1653,6 +1687,7 @@ function mount(host, platform) {
   queryBox.onkeydown = event => {
     if (event.key === "Escape") return openQuery(queryMode);
     if (event.key !== "Enter" || queryMode !== "find") return;
+    flush();
     const hits = [...tbody.querySelectorAll("tr.found")];
     if (!hits.length) return;
     found = (found + 1) % hits.length;

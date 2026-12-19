@@ -22,6 +22,7 @@
 | Ripristino | Solo dopo un rifiuto HTTP esplicito e con dati identici; mai dopo timeout, 5xx o dubbi | Sicurezza dei dati. |
 | Approvazione | Solo stato corrente: `ApprovedBy` (nome e cognome) e `ApprovedDate` (`GG/MM/AAAA HH:MM:SS`, ora locale) nei Physical Product e nei Drawing a ogni promote verso RELEASED, nello stesso PATCH del watermark; svuotati tornando a PRIVATE/IN_WORK/FROZEN; invariati verso OBSOLETE e da OBSOLETE. Lo storico 01..03 della PR 15 non è più gestito | Cambio di scope del proprietario del 19/12/2026 (PR 18). |
 | Velocità | Fino a 6 righe in parallelo, letture indipendenti in parallelo | Richiesta del proprietario (PR 15). |
+| Letture per oggetto | La GET con maschera Details resta una per oggetto; `dseng:EngItem/bulkfetch` non si usa | Secondo l’OpenAPI legge l’indice 6W (dati non ancora indicizzati assenti o vecchi) e restituisce gli attributi enterprise con nomi `ds6wg:`: non vale come controllo di cestamp e watermark prima e dopo la scrittura (PR 24). |
 | Batch | Letture in batch (PR 16); scritture in gruppo per contesto (bulkupdate) e per contesto + destinazione (changeState), divisione a metà se rifiutate, ripristino per oggetto, esclusione preventiva degli oggetti bloccati da altri (PR 17) | Richiesta del proprietario: minimizzare le chiamate. |
 | Dry Run | Interruttore ricordato con `widget.setValue("dryRun")` | PR 4, PR 11. |
 | Lingua | `widget.lang`: italiano se `it`, inglese altrimenti | PR 9. |
@@ -54,6 +55,7 @@
 | 19 | Demote verso PRIVATE, IN_WORK o FROZEN di un Physical Product senza `ApprovedBy`/`ApprovedDate` nella lettura: in uscita da RELEASED od OBSOLETE la riga è bloccata invece di saltare lo svuotamento in silenzio. |
 | 20 | `ApprovedBy` e `ApprovedDate` anche sui Drawing (`dsdrw:EnterpriseAttributes`), con le stesse regole dei Physical Product: il proprietario ha aggiunto gli attributi ai Drawing il 19/12/2026. |
 | 21 | Documentazione: CAD integration SOLIDWORKS (mappatura, `ea_releaseddate` non formattabile, 3DPlay e note singole), stato delle verifiche dopo le PR 18–20. |
+| 24 | Prestazioni dell’interfaccia: ridisegni raggruppati per frame, righe inserite in un colpo solo, payload di trascinamento e formattatori calcolati una volta (488 righe: caricamento da 25,8 s a 0,5 s, Dry Run da 46,6 s a 0,4 s). Corretto il controllo dei glifi WebUX della griglia, che finiva sempre sugli SVG di riserva. Nessun cambio alle chiamate REST. |
 | 22 | Documentazione: 3DPlay non mostra più le note `$PLMPRP` se una nota passa da una custom property collegata a un attributo custom (probabile bug); workaround: note collegate direttamente agli attributi. |
 
 ## Domande aperte

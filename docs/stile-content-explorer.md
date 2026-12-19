@@ -39,7 +39,7 @@ Altezza 20px, rientro `1px 3px`, raggio 4px, 12px peso normale, testo bianco.
 
 - Glifi WebUX (font DSFontIcon) da `{space}/webapps/Core/wux-3ds-fonticons.css`: `wux-ui-3ds-check` (spunta) e `wux-ui-3ds-key` (oggetto bloccato) in verde `#57b847`, `wux-ui-3ds-lock-open` (libero) in grigio `#b4b6ba`, in un riquadro da 22px.
 - Il tooltip di Lock mostra chi ha bloccato l’oggetto.
-- Se il font non si carica, compaiono gli SVG di riserva (tratto marcato, PR 13).
+- Se il font non si carica, compaiono gli SVG di riserva (tratto marcato, PR 13). Fino alla PR 24 la griglia mostrava sempre gli SVG, anche con il font caricato: il controllo del glifo avveniva su righe non ancora nel documento.
 
 ## Barra comandi (in alto a destra, icone 22px di CE)
 

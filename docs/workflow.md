@@ -38,4 +38,5 @@
 | *Fail to create a predicate with invalid arg* nei 6WTags | Predicato 6W non accettato: usa una categoria personalizzata `ds6w:who/<etichetta>`. |
 | Lock vuoto sui Drawing | dsdrw non ha la prenotazione: serve l’indice 6W. |
 | HTTP 400 *Unique constraint violated* | `MaturityWatermark` è definito come univoco sul tenant. |
-| Icone spunta, chiave o lucchetto sottili | Il font WebUX non si è caricato e compaiono gli SVG di riserva. |
+| Icone spunta, chiave o lucchetto sottili | Il font WebUX non si è caricato e compaiono gli SVG di riserva. Fino alla PR 24 succedeva sempre, perché il controllo del glifo avveniva fuori dal documento. |
+| Tabella lenta con molte righe | Un ridisegno sincrono in un ciclo: usa `render()` (raggruppato per frame), non `draw()`. |

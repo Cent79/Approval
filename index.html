@@ -2532,23 +2532,38 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       if (_loop2()) continue;
     }
     applyWidths();
-    function ordered() {
+    // Collator e formato data creati una volta: localeCompare e Intl.DateTimeFormat per riga costano molto.
+    var collator, dateFormat;
+    try {
+      collator = new Intl.Collator(language, {
+        numeric: true,
+        sensitivity: "base"
+      });
+    } catch (e) {
+      collator = undefined;
+    }
+    try {
+      dateFormat = new Intl.DateTimeFormat(language, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    } catch (e) {
+      dateFormat = undefined;
+    }
+    function ordered(list) {
       var column = columns.find(function (c) {
         return c.key === sorting.key;
       });
-      if (!column) return rows.slice();
+      if (!column) return list;
       var sign = sorting.up ? 1 : -1;
-      return rows.map(function (r, i) {
+      return list.map(function (r, i) {
         return {
           r: r,
           i: i,
           v: column.sort(r)
         };
       }).sort(function (a, b) {
-        var order = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v : String(a.v).localeCompare(String(b.v), language, {
-          numeric: true,
-          sensitivity: "base"
-        });
+        var order = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v : collator ? collator.compare(String(a.v), String(b.v)) : String(a.v).localeCompare(String(b.v));
         return order * sign || a.i - b.i;
       }).map(function (x) {
         return x.r;
@@ -2560,14 +2575,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       alert.textContent = text;
       alert.hidden = !text;
     }
+    var logBox = find(".log"),
+      exportButton = find(".export");
     function record(data) {
-      find(".log").hidden = true;
+      logBox.hidden = true;
       events.push(_objectSpread({
         time: new Date().toISOString(),
         tenant: platformId,
         context: contextId
       }, data));
-      find(".export").disabled = false;
+      exportButton.disabled = false;
     }
     function element(tag, text) {
       var css = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : "";
@@ -2581,13 +2598,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       var date = new Date(iso);
       if (isNaN(date.getTime())) return iso;
       try {
-        return new Intl.DateTimeFormat(language, {
-          dateStyle: "medium",
-          timeStyle: "short"
-        }).format(date);
-      } catch (e) {
-        return date.toLocaleString();
-      }
+        if (dateFormat) return dateFormat.format(date);
+      } catch (e) {/* formato locale */}
+      return date.toLocaleString();
     }
     function valueText(value) {
       return element("span", value === "" ? t("«vuoto»") : value !== null && value !== void 0 ? value : "—", value === "" ? "hint" : "value");
@@ -2599,10 +2612,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     };
     function picture(kind, plan) {
       var name = kind === "drawing" ? "drawing" : "product";
+      // Il glifo si risolve quando è nel documento (draw() o onerror).
       var fallback = function fallback() {
         var span = document.createElement("span");
         span.innerHTML = icon(name, 20);
-        resolveIcons(span);
         return span.firstChild;
       };
       if (!iconBase) return fallback();
@@ -2611,7 +2624,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       // Icona di tipo dell'indice 6W (es. I_3DPart per le parti), altrimenti quella del tipo.
       img.src = (plan === null || plan === void 0 ? void 0 : plan.typeIcon) || iconBase + "small/" + (plan !== null && plan !== void 0 && plan.part ? "I_3DPart" : typeFiles[name]) + ".png";
       img.onerror = function () {
-        if (img.parentNode) img.parentNode.replaceChild(fallback(), img);
+        var parent = img.parentNode;
+        if (!parent) return;
+        parent.replaceChild(fallback(), img);
+        resolveIcons(parent);
       };
       return img;
     }
@@ -2683,19 +2699,21 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       return ["REVIEW", "ROLLBACK_FAILED"].includes(r.status);
     };
     // Trascinamento verso altri widget: la riga, oppure tutte le righe selezionate se la riga è selezionata.
-    function draggable(tr, r) {
-      var list = (r.selected && eligible(r) ? selected() : [r]).map(function (x) {
+    // content: payload 3DXContent già serializzato (uno solo, condiviso, per tutte le righe selezionate).
+    var dragText = function dragText(list) {
+      return JSON.stringify(dragContent(list.map(function (x) {
         return {
           id: x.id,
           kind: x.plan.kind,
           title: x.plan.title
         };
-      });
-      var content = JSON.stringify(dragContent(list, {
+      }), {
         platformId: platformId,
         contextId: contextId,
         widgetId: local ? "" : platform.uwa.id
       }));
+    };
+    function draggable(tr, content) {
       tr.title = t("Trascina le righe su altri widget");
       if (!local && platform.dnd && typeof platform.dnd.draggable === "function") {
         platform.dnd.draggable(tr, {
@@ -2709,9 +2727,27 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         event.dataTransfer.effectAllowed = "copy";
       };
     }
+
+    // render() chiede un ridisegno; più richieste ravvicinate (es. le righe di un batch che finiscono insieme)
+    // producono un solo ridisegno al frame successivo. Il timer copre gli iframe nascosti, dove il frame non arriva.
+    var pending = false,
+      lastTitle = null;
     function render() {
+      if (pending) return;
+      pending = true;
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(flush);
+      setTimeout(flush, 100);
+    }
+    function flush() {
+      if (!pending) return;
+      pending = false;
+      draw();
+    }
+    function draw() {
+      pending = false;
       var locked = busy || confirming,
-        count = selected().length;
+        chosen = selected(),
+        count = chosen.length;
       var available = rows.filter(eligible).length;
       var totals = new Map();
       all.disabled = locked || !available;
@@ -2741,7 +2777,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       var dryLabel = "Dry Run · " + t(isDry() ? "attivo, nessuna scrittura" : "disattivato, modifiche reali");
       dryButton.title = dryLabel;
       dryButton.setAttribute("aria-label", dryLabel);
-      find(".export").disabled = !events.length;
+      exportButton.disabled = !events.length;
       find(".empty").hidden = !!rows.length;
       columns.forEach(function (c, i) {
         var arrow = headRow.children[i].querySelector(".arrow");
@@ -2749,12 +2785,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? sorting.up ? "ascending" : "descending" : "none");
       });
       // Come Content Explorer, il numero di oggetti selezionati è nel titolo del widget.
-      if (!local && typeof platform.uwa.setTitle === "function") try {
-        platform.uwa.setTitle(baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : ""));
+      var title = baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : "");
+      if (!local && typeof platform.uwa.setTitle === "function" && title !== lastTitle) try {
+        lastTitle = title;
+        platform.uwa.setTitle(title);
       } catch (e) {/* titolo invariato */}
       confirm.hidden = !confirming;
       var roles = new Map();
-      var _iterator9 = _createForOfIteratorHelper(selected()),
+      var _iterator9 = _createForOfIteratorHelper(chosen),
         _step9;
       try {
         for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
@@ -2773,9 +2811,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         return role + " " + n;
       }).join(", ") : "");
       find("footer .hint").textContent = t(isDry() ? "Dry Run · Nessuna scrittura" : local ? "Solo simulazione" : "Modifiche reali · Conferma richiesta");
-      tbody.replaceChildren();
-      var shown = rows.filter(visible);
-      var _iterator0 = _createForOfIteratorHelper(ordered().filter(visible)),
+      // Righe costruite fuori dal documento e inserite in un colpo solo.
+      var shown = rows.filter(visible),
+        body = document.createDocumentFragment();
+      var groupContent;
+      var _iterator0 = _createForOfIteratorHelper(ordered(shown)),
         _step0;
       try {
         var _loop3 = function _loop3() {
@@ -2910,9 +2950,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           } finally {
             _iterator10.f();
           }
-          resolveIcons(tr);
-          if (p && !locked) draggable(tr, r);
-          tbody.append(tr);
+          if (p && !locked) {
+            if (r.selected && active) groupContent = groupContent || dragText(chosen);
+            draggable(tr, r.selected && active ? groupContent : dragText([r]));
+          }
+          body.append(tr);
           totals.set(t(label), 1 + (totals.get(t(label)) || 0));
         };
         for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
@@ -2923,6 +2965,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       } finally {
         _iterator0.f();
       }
+      tbody.replaceChildren(body);
+      // Glifi risolti con le righe già nel documento: fuori dal documento il contenuto ::before risulta vuoto
+      // e il widget userebbe sempre gli SVG di riserva.
+      resolveIcons(tbody);
       find(".summary").textContent = busy ? t("Operazione in corso… Non chiudere il widget.") : (filter ? t("Filtro 6WTags: {0} di {1}", shown.length, rows.length) + (totals.size ? " · " : "") : "") + (_toConsumableArray(totals).map(function (_ref7) {
         var _ref8 = _slicedToArray(_ref7, 2),
           label = _ref8[0],
@@ -3054,7 +3100,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     run.onclick = function () {
       if (isDry() || local) return perform();
       confirming = true;
-      render();
+      draw();
       find(".cancel").focus();
     };
     find(".cancel").onclick = function () {
@@ -3135,6 +3181,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     queryBox.onkeydown = function (event) {
       if (event.key === "Escape") return openQuery(queryMode);
       if (event.key !== "Enter" || queryMode !== "find") return;
+      flush();
       var hits = _toConsumableArray(tbody.querySelectorAll("tr.found"));
       if (!hits.length) return;
       found = (found + 1) % hits.length;
