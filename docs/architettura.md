@@ -4,7 +4,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 ## Strati dello script (in ordine nel file)
 
-1. **Lingua.** `english` è un dizionario con chiave la stringa italiana. `setLanguage(value)` sceglie `it` se il valore inizia con "it", altrimenti `en`. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`. Ogni nuova stringa visibile va scritta in italiano dentro `t()` e aggiunta a `english`. `stateLabels` dà le etichette degli stati (Bozza/Draft, In lavorazione/In Work, Congelato/Frozen, Rilasciato/Released, Obsoleto/Obsolete).
+1. **Lingua.** Tutte le lingue di 3DEXPERIENCE: `it, en, fr, de, es, ja, ko, pt` (portoghese brasiliano), `ru, zh` (cinese semplificato), `zh-TW` (tradizionale), `cs, pl, tr`. Le traduzioni stanno in `src/i18n/<lingua>.json` (`states`: 5 nomi nell’ordine PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE; `texts`: stesso ordine di `it.json`, che contiene le chiavi italiane). `build.cjs` controlla numero di voci e segnaposto e sostituisce `/*I18N*/{}` con `{ keys, langs }`. `setLanguage(value)` normalizza il codice (`it-IT`, `de_DE`, `pt-BR` → `pt`, `zh_TW`/`zh-Hant` → `zh-TW`, altre → `en`) e prepara le tabelle della lingua. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`; `stateLabel(stato)` dà il nome dello stato.
 2. **Regole di dominio.**
    - `states` = `PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE`. `normalize` accetta `IN_WORK`, `In Work`, `dslc:MaturityStateInWork`.
    - `watermarkFor(target, kind)`: `3D <stato>` per i Physical Product, `2D <stato>` per i Drawing (trattino basso → spazio), `""` in `RELEASED`.
@@ -34,6 +34,10 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
    - `toItem(id, kind, m)` trasforma una risposta (GET o PATCH) nell’oggetto del widget. `write` restituisce `{ stamp, item }` e `promote` lo stato raggiunto secondo la risposta; `execute` li usa come verifica (`written`) e rilegge solo se mancano o in caso di errore.
    - `transport` condivide una sola promessa CSRF tra le chiamate parallele. `preview` ed `execute` lanciano lettura e transizioni insieme.
 8. **UI: `mount(host, platform)`.** Costruisce la barra comandi, la griglia (colonne in `columns`, celle in una mappa `cells` aggiunte in ordine di colonna), l’ordinamento, il ridimensionamento, Trova/Cerca, i filtri di tipo, il proxy 6WTags, il drag & drop e le preferenze.
+   - `render()` non disegna subito: chiede un ridisegno e le richieste ravvicinate diventano un solo `draw()` al frame successivo (`requestAnimationFrame`, con un timer da 100 ms per gli iframe nascosti). `flush()` esegue subito un ridisegno in sospeso. Chiama `draw()` direttamente solo dove il codice legge il DOM subito dopo (es. il focus su Annulla nella conferma).
+   - `draw()` costruisce le righe in un `DocumentFragment` e le inserisce in un colpo solo; il payload di trascinamento delle righe selezionate è serializzato una volta per ridisegno (`dragText`) e condiviso; ordinamento e date usano un `Intl.Collator` e un `Intl.DateTimeFormat` creati una volta; il titolo del widget si aggiorna solo se cambia.
+   - `resolveIcons(tbody)` gira dopo l’inserimento delle righe: su un elemento fuori dal documento `getComputedStyle(…, "::before")` è vuoto e il widget sceglieva sempre gli SVG di riserva.
+   - Misura con la demo portata a 488 righe (Chromium, PR 24): caricamento da 25,8 s a 0,5 s, Dry Run da 46,6 s a 0,4 s. Prima ogni riga che cambiava ridisegnava tutta la tabella e ogni riga ricalcolava la selezione per il trascinamento (costo quadratico o peggio).
    - `preference(name, label, value, options)` dichiara una preferenza UWA a runtime, in sola lettura se ha meno di due opzioni.
    - `chooseContext()` e `contextChanged()` gestiscono il contesto scelto nelle opzioni (`approvalContext`).
    - `useNativeAssets(space)` carica le icone di Content Explorer e il CSS dei glifi WebUX da 3DSpace.

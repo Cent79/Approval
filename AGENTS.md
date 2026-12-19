@@ -29,7 +29,8 @@ Widget UWA per 3DDashboard (3DEXPERIENCE Public Cloud, R2027x) che cambia la mat
 | Percorso | Contenuto |
 | --- | --- |
 | `src/index.src.html` | Sorgente unico: XML UWA, CSS, script (i18n, REST, logica di esecuzione, UI). |
-| `build.cjs` | Babel (target ie11 + plugin ES3) → acorn ES3 → scrive `index.html`. |
+| `src/i18n/<lingua>.json` | Traduzioni: `it.json` elenca i testi italiani (chiavi) e i nomi degli stati; le altre lingue hanno gli stessi elenchi nello stesso ordine. |
+| `build.cjs` | Inserisce le traduzioni, Babel (target ie11 + plugin ES3) → acorn ES3 → scrive `index.html`. |
 | `index.html` | **Generato.** È il file da caricare nella piattaforma. |
 | `approval.test.cjs` | Test `node:test` che eseguono `index.html` con UWA, WAFData e REST simulati. |
 | `README.md` | Manuale utente e contratti REST (in italiano). |

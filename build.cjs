@@ -15,7 +15,26 @@ const source = fs.readFileSync(path.join(root, "src", "index.src.html"), "utf8")
 const open = "//<![CDATA[\n", close = "//]]>";
 const start = source.indexOf(open), end = source.indexOf(close, start);
 if (start < 0 || end < 0) throw Error("Blocco script CDATA non trovato in src/index.src.html");
-const script = source.slice(start + open.length, end);
+// Traduzioni: src/i18n/it.json elenca i testi italiani (chiavi) e i nomi degli stati; ogni altra lingua ha gli
+// stessi elenchi nello stesso ordine. Lo script riceve { keys: [testi italiani], langs: { lingua: { states, texts } } }.
+const i18nDir = path.join(root, "src", "i18n");
+const readLang = code => JSON.parse(fs.readFileSync(path.join(i18nDir, code + ".json"), "utf8"));
+const italian = readLang("it"), i18n = { keys: italian.texts, langs: {} };
+const placeholders = text => (text.match(/\{\d\}/g) || []).sort().join();
+for (const file of fs.readdirSync(i18nDir).filter(f => f.endsWith(".json")).sort()) {
+  const code = file.slice(0, -5), data = readLang(code);
+  if (!Array.isArray(data.states) || data.states.length !== 5 || data.texts.length !== italian.texts.length)
+    throw Error("src/i18n/" + file + ": servono 5 stati e " + italian.texts.length + " testi");
+  data.texts.forEach((text, i) => {
+    if (typeof text !== "string" || !text || placeholders(text) !== placeholders(italian.texts[i]))
+      throw Error("src/i18n/" + file + ", testo " + i + ": vuoto o con segnaposto diversi da \"" + italian.texts[i] + "\"");
+  });
+  i18n.langs[code] = { states: data.states, texts: code === "it" ? [] : data.texts };
+}
+const marker = "/*I18N*/{}";
+const raw = source.slice(start + open.length, end);
+if (raw.split(marker).length !== 2) throw Error("Segnaposto " + marker + " assente o ripetuto in src/index.src.html");
+const script = raw.replace(marker, () => JSON.stringify(i18n));
 
 const { code } = babel.transformSync(script, {
   babelrc: false, configFile: false, compact: false, comments: true,
