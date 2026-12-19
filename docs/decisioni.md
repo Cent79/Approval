@@ -53,6 +53,7 @@
 | 19 | Demote verso PRIVATE, IN_WORK o FROZEN di un Physical Product senza `ApprovedBy`/`ApprovedDate` nella lettura: in uscita da RELEASED od OBSOLETE la riga è bloccata invece di saltare lo svuotamento in silenzio. |
 | 20 | `ApprovedBy` e `ApprovedDate` anche sui Drawing (`dsdrw:EnterpriseAttributes`), con le stesse regole dei Physical Product: il proprietario ha aggiunto gli attributi ai Drawing il 19/12/2026. |
 | 21 | Documentazione: CAD integration SOLIDWORKS (mappatura, `ea_releaseddate` non formattabile, 3DPlay e note singole), stato delle verifiche dopo le PR 18–20. |
+| 22 | Documentazione: 3DPlay non mostra più le note `$PLMPRP` se una nota passa da una custom property collegata a un attributo custom (probabile bug); workaround: note collegate direttamente agli attributi. |
 
 ## Domande aperte
 
