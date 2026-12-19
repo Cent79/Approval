@@ -6,7 +6,7 @@
 - Per lo stile vuole una copia **rigorosa** di Content Explorer: "Non inventarti nulla. Attieniti a quanto già presente in Content Explorer."
 - Unisce le PR solo scrivendo "unisci" o "fai il merge". Dopo il merge il clone locale va allineato (vedi `docs/workflow.md`).
 - Nessuna scrittura sul tenant da parte dell’agente senza il suo consenso.
-- Offuscamento e minificazione dello script (verificati il 19/12/2026 con `javascript-obfuscator`: passano il controllo ES3 e i 36 test) vanno applicati solo quando chiede codice di produzione, non per debug/sviluppo.
+- Offuscamento e minificazione dello script (verificati il 19/12/2026 con `javascript-obfuscator`: passano il controllo ES3 e i test di allora; procedura in `docs/workflow.md`) vanno applicati solo quando chiede codice di produzione, non per debug/sviluppo.
 
 ## Decisioni di progetto
 
@@ -60,18 +60,21 @@
 | 19 | Demote verso PRIVATE, IN_WORK o FROZEN di un Physical Product senza `ApprovedBy`/`ApprovedDate` nella lettura: in uscita da RELEASED od OBSOLETE la riga è bloccata invece di saltare lo svuotamento in silenzio. |
 | 20 | `ApprovedBy` e `ApprovedDate` anche sui Drawing (`dsdrw:EnterpriseAttributes`), con le stesse regole dei Physical Product: il proprietario ha aggiunto gli attributi ai Drawing il 19/12/2026. |
 | 21 | Documentazione: CAD integration SOLIDWORKS (mappatura, `ea_releaseddate` non formattabile, 3DPlay e note singole), stato delle verifiche dopo le PR 18–20. |
+| 22 | Documentazione: 3DPlay non mostra più le note `$PLMPRP` se una nota passa da una custom property collegata a un attributo custom (probabile bug); workaround: note collegate direttamente agli attributi. |
+| 23 | Documentazione: offuscamento e minificazione dello script solo per il codice di produzione, su richiesta del proprietario. |
 | 24 | Prestazioni dell’interfaccia: ridisegni raggruppati per frame, righe inserite in un colpo solo, payload di trascinamento e formattatori calcolati una volta (488 righe: caricamento da 25,8 s a 0,5 s, Dry Run da 46,6 s a 0,4 s). Corretto il controllo dei glifi WebUX della griglia, che finiva sempre sugli SVG di riserva. Nessun cambio alle chiamate REST. Interfaccia in tutte le 14 lingue di 3DEXPERIENCE (`src/i18n/`), con i nomi degli stati letti sul tenant. |
 | 25 | Nome **Smart Lifecycle**; versione `AA.MM.GG BUILD` nel titolo (prima versione numerata: 26.12.19 007); pannello Guida e Novità delle versioni, ricercabile e in 14 lingue; changelog ricostruito dalle PR 1–24; `npm run release` e controllo CI sulla versione. Analisi degli URL delle miniature di CE (nessuna colonna aggiunta). |
-| 29 | Menu delle colonne come CE (clic destro): Fissa colonna a sinistra o a destra, Adatta colonna, Adatta tutte le colonne, Cancella ordinamento; Titolo fissato a sinistra di default. Versione 26.12.19 011. Richiesta del proprietario del 19/12/2026. |
-| 28 | Colonna Miniatura come CE (`thumbnail_2d` nella ricerca 6W, 48×36, icona grande del tipo se manca); celle sempre su una riga con puntini e tooltip (il watermark andava a capo e alzava le righe). Versione 26.12.19 010. Richiesta del proprietario del 19/12/2026. |
-| 27 | Selezione delle righe come in CE, separata dalle caselle (clic, Ctrl+clic, Maiusc+clic, azzurro `#d5e8f2` anche sotto il mouse). Le righe selezionate diventano la selezione del dashboard con lo stesso messaggio di Content Explorer (`DS/PADUtils/PADCommandProxy/select` e `DS/ENO/select`), così il pannello ENOVIA - Information mostra l’oggetto selezionato. Versione 26.12.19 009. Richiesta del proprietario del 19/12/2026. |
 | 26 | Trova: Invio seleziona tutte le righe evidenziate e selezionabili; se lo sono già tutte, le deseleziona (prima Invio scorreva alla successiva). Versione 26.12.19 008. Richiesta del proprietario del 19/12/2026. |
-| 22 | Documentazione: 3DPlay non mostra più le note `$PLMPRP` se una nota passa da una custom property collegata a un attributo custom (probabile bug); workaround: note collegate direttamente agli attributi. |
+| 27 | Selezione delle righe come in CE, separata dalle caselle (clic, Ctrl+clic, Maiusc+clic, azzurro `#d5e8f2` anche sotto il mouse). Le righe selezionate diventano la selezione del dashboard con lo stesso messaggio di Content Explorer (`DS/PADUtils/PADCommandProxy/select` e `DS/ENO/select`), così il pannello ENOVIA - Information mostra l’oggetto selezionato. Versione 26.12.19 009. Richiesta del proprietario del 19/12/2026. |
+| 28 | Colonna Miniatura come CE (`thumbnail_2d` nella ricerca 6W, 48×36, icona grande del tipo se manca); celle sempre su una riga con puntini e tooltip (il watermark andava a capo e alzava le righe). Versione 26.12.19 010. Richiesta del proprietario del 19/12/2026. |
+| 29 | Menu delle colonne come CE (clic destro): Fissa colonna a sinistra o a destra, Adatta colonna, Adatta tutte le colonne, Cancella ordinamento; Titolo fissato a sinistra di default. Versione 26.12.19 011. Richiesta del proprietario del 19/12/2026. |
 
 ## Domande aperte
 
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
-- **Released → In Work (19/12/2026):** il proprietario segnala che il watermark non si aggiorna sul tenant; nel simulatore funziona. In attesa dell’esito o del log della riga.
+- **Released → In Work (19/12/2026):** il proprietario segnala che il watermark non si aggiorna sul tenant; nel simulatore funziona. In attesa dell’esito o del log della riga (Esporta log) dopo aver caricato l’ultima versione.
+- **Da guardare nel dashboard dopo le PR 28 e 29:** che la colonna Miniatura mostri le stesse immagini di CE, che le icone di CE compaiano nel menu delle colonne e che le colonne fissate restino ferme scorrendo in orizzontale. Nella demo locale funziona tutto.
+- **Miniature scadute:** gli URL di `preview_url` valgono circa 2 ore e il widget non li rinnova da solo (si rinnovano con Aggiorna). Da decidere se rinnovarli in automatico.
 - **Approvazione (PR 18 e 20):** da verificare sul tenant che `ApprovedBy` e `ApprovedDate` siano stringhe in `dseno:EnterpriseAttributes` (Physical Product) e `dsdrw:EnterpriseAttributes` (Drawing) e che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS`. Da verificare anche se getNextStates cambia davvero secondo il ruolo.
 - **Scritture in batch** (PR 17): funzionano sul tenant (collaudo del 18/12/2026). Resta da documentare con un log reale la forma della risposta di `bulkupdate` e il comportamento con un oggetto rifiutato nel gruppo.
 - **Data con ora nel cartiglio 2D:** il formato di `ea_releaseddate` della CAD integration non è modificabile e 3DPlay non ha aggiornato le note `ea_` nel collaudo del 19/12/2026 (dettagli in `docs/tenant-3dexperience.md` → CAD integration SOLIDWORKS). Soluzione adottata: `ApprovedDate` scritto dal widget anche sui Drawing (PR 20).

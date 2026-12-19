@@ -101,7 +101,7 @@ Letto il 19/12/2026 dal codice di Content Explorer (`webapps/FolderEditor/Folder
 
 - Quando cambia la selezione nella griglia, CE aspetta 300 ms e pubblica con `DS/PlatformAPI/PlatformAPI` lo stesso messaggio su due topic: `DS/ENO/select` e `DS/PADUtils/PADCommandProxy/select`.
 - Messaggio: `{ metadata: { uid: <uuid v4>, timestamp: Date.now(), appid: "/" + (x3dSharedId || x3dAppId || appId + "_" + widget.id), xappid: x3dAppId || "default-app-id", originWidgetId: widget.id }, data: { paths: [[<physicalid>], …], tenant: <platformId>, attributes: { <physicalid>: { type, label, i3dx, serviceId, source } }, version: "1.1", source, sharedID: x3dSharedId || -1, focusOn: false } }`. `paths` contiene il percorso di occorrenza; per un oggetto non in struttura è il solo physicalid.
-- Il widget pubblica lo stesso messaggio (PR 27) con `type` `VPMReference` o `Drawing`, `serviceId: "3DSpace"`, `source: "3dspace"`. **Da verificare sul tenant** che il pannello ENOVIA - Information lo segua come con CE.
+- Il widget pubblica lo stesso messaggio (PR 27) con `type` `VPMReference` o `Drawing`, `serviceId: "3DSpace"`, `source: "3dspace"`. Verificato dal proprietario il 19/12/2026: il pannello ENOVIA - Information mostra l’oggetto selezionato nel widget ("Funziona"), poi la selezione è stata separata dalle caselle come in CE.
 
 ## Miniature (thumbnail) di Content Explorer (verifica del 19/12/2026, sola lettura)
 
@@ -125,14 +125,16 @@ Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la 
 - In CE la cella misura 100×38 e l’immagine 48×36 (`wux-tweakers-image-img`), a 1px dal bordo; senza miniatura CE usa `…/icons/large/I_VPMNavProduct108x144.png` (esistono anche `I_VPMNavDrawing108x144.png` e `I_3DPart108x144.png`).
 - **Scadenza:** il widget non rinnova gli URL. Dopo circa 2 ore l’immagine non si carica più e la cella mostra l’icona grande del tipo; Aggiorna rilegge gli oggetti e ottiene URL nuovi.
 
+## Verificato nel dashboard il 19/12/2026 (osservazione, sola lettura)
+
+- Il titolo `Smart Lifecycle <versione>` di `widget.setTitle` compare nel dashboard (visto con 26.12.19 009 e 010), così come le icone di CE nella barra, il glifo della Guida e l’orologio delle Novità.
+
 ## Da verificare ancora sul tenant
 
 - Il cambio di contesto dalle opzioni (`endEdit`) che rilegge le righe.
 - Se 3DDashboard rispetta `readonly`/`disabled` sulla preferenza Piattaforma.
-- Se si caricano il font WebUX e le icone della barra di Content Explorer.
 - Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente (il proprietario collauda con il widget).
 - Released → In Work: il proprietario ha segnalato il 19/12/2026 che il watermark non si aggiornava; manca l’esito o il log della riga.
-- Che 3DDashboard mostri il titolo `Smart Lifecycle <versione>` impostato con `widget.setTitle` e che il glifo `wux-ui-3ds-help` e l’icona `I_CommonIcon_Clock_22.png` compaiano nella barra (PR 25).
 - `ApprovedBy`/`ApprovedDate`: che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS` su Physical Product e Drawing.
 - Che la colonna Miniatura mostri nel widget le stesse immagini di Content Explorer (PR 28).
 - Che le icone del menu delle colonne (`IPClassifyUXUtil/assets/icons/22/`) si carichino nel widget e che `position:sticky` funzioni nel dashboard (PR 29).
