@@ -6,6 +6,7 @@
 - Per lo stile vuole una copia **rigorosa** di Content Explorer: "Non inventarti nulla. Attieniti a quanto già presente in Content Explorer."
 - Unisce le PR solo scrivendo "unisci" o "fai il merge". Dopo il merge il clone locale va allineato (vedi `docs/workflow.md`).
 - Nessuna scrittura sul tenant da parte dell’agente senza il suo consenso.
+- Offuscamento e minificazione dello script (verificati il 19/12/2026 con `javascript-obfuscator`: passano il controllo ES3 e i 36 test) vanno applicati solo quando chiede codice di produzione, non per debug/sviluppo.
 
 ## Decisioni di progetto
 
