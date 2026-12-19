@@ -27,8 +27,14 @@
    - `git pull --ff-only origin main`; se il pull non è fast-forward, fermati;
    - riferisci `git log --oneline -3`.
 
+   Dall’ambiente dell’agente il clone si raggiunge con una sessione Remote Control nella cartella del clone (git nativo di Windows). Da una VM che monta la cartella tutti i file sembrano modificati per via dei fine riga CRLF: controlla con `git -c core.autocrlf=true status --porcelain`, che è vuoto se il clone è davvero pulito.
+
    Mai delete, reset, stash, force o rebase. Non toccare `lavoro-locale-20261218`. Non eseguire `npm install`.
 3. Ricorda al proprietario di ricaricare `index.html` nell’Additional App, perché la piattaforma tiene in cache la versione vecchia.
+
+## Codice di produzione (offuscamento e minificazione)
+
+Solo quando il proprietario chiede esplicitamente codice di produzione; per sviluppo e debug si consegna l’`index.html` della build normale. Il 19/12/2026 è stato verificato che lo script passato da `javascript-obfuscator` (installato al momento, non è tra le dipendenze) supera il controllo ES3 e i test di allora. Dopo l’offuscamento rilancia `npm test` e `npm run rhino` sul file risultante e non fare il commit dell’`index.html` offuscato: la CI richiede che la build produca esattamente quello presente nel commit.
 
 ## Diagnosi rapida
 
