@@ -225,7 +225,7 @@
   [
    "其他命令",
    "{{Esporta log}} 將此工作階段的作業儲存為 JSON 檔案；如果下載被封鎖，可以複製文字。{{Svuota}} 移除所有列。小工具選單中的 {{Aggiorna}} 會重新讀取物件。",
-   "可以將列拖曳到其他小工具，例如 3DPlay 或 Content Explorer。如果拖曳的列已選取，則會拖曳所有選取的列。 選取的列會成為儀表板的選取項目，與 Content Explorer 相同：ENOVIA - Information 面板和其他跟隨選取的小工具會顯示這些物件。",
+   "可以將列拖曳到其他小工具，例如 3DPlay 或 Content Explorer。如果拖曳的列已選取，則會拖曳所有選取的列。 按一下某列即可選取（淺藍色，與 Content Explorer 相同）；Ctrl+按一下可新增或移除一列，Shift+按一下可選取範圍。此選取不會變更核取方塊，並成為儀表板的選取項目：ENOVIA - Information 面板和其他跟隨選取的小工具會顯示這些物件。",
    "在小工具屬性中，{{Contesto corrente}} 設定起始內容；各列會以新角色重新讀取。"
   ],
   [
@@ -274,6 +274,6 @@
   "26.12.18 002/next-states": "無論回應格式為何，都能正確讀取可到達的狀態。",
   "26.12.18 001/server-reason": "當平台拒絕作業時，該列會顯示原因。",
   "26.12.19 008/find-select": "在「尋找」中，按 Enter 選取所有醒目提示的列，再按一次取消選取。",
-  "26.12.19 009/information-panel": "選取的列會成為儀表板的選取項目：與 Content Explorer 一樣，ENOVIA - Information 面板和其他連動的小工具會顯示所選物件。"
+  "26.12.19 009/information-panel": "與 Content Explorer 一樣，可獨立於核取方塊選取列：按一下、Ctrl+按一下和 Shift+按一下。選取的列維持淺藍色，ENOVIA - Information 面板會顯示所選物件。"
  }
 }

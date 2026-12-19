@@ -82,6 +82,10 @@ html,body { height:100%;margin:0 }
 .mw tbody tr:nth-child(even) td { background:#f4f5f6 }
 .mw tbody tr:hover td { background:#e2e4e3 }
 .mw tbody tr.selected td { background:#d1d4d4 }
+/* Righe selezionate con clic, Ctrl+clic o Maiusc+clic: azzurro di Content Explorer (#d5e8f2, misurato il 19/12/2026),
+   anche sotto il mouse. */
+.mw tbody tr.active td,.mw tbody tr.active:hover td { background:#d5e8f2 }
+.mw tbody tr { user-select:none }
 .mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
 .mw tbody tr[draggable="true"] { cursor:grab }
 .mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
@@ -1311,6 +1315,31 @@ function mount(host, platform) {
       try { require(["DS/PlatformAPI/PlatformAPI"], send, () => { /* modulo non disponibile */ }); } catch (e) { /* nessun AMD */ }
     }, 300);
   }
+  // Selezione delle righe come in Content Explorer, indipendente dalle caselle: clic seleziona solo quella riga,
+  // Ctrl (o Cmd) + clic aggiunge o toglie, Maiusc + clic seleziona l'intervallo dall'ultima riga cliccata.
+  // Un clic su caselle, elenchi, pulsanti o link non cambia la selezione.
+  let shownOrder = [], anchor = null;
+  function pick(r, event) {
+    if (event.target.closest("input, select, button, a, textarea")) return;
+    if (event.shiftKey && anchor && shownOrder.includes(anchor)) {
+      const a = shownOrder.indexOf(anchor), b = shownOrder.indexOf(r);
+      if (!(event.ctrlKey || event.metaKey)) for (const x of rows) x.active = false;
+      for (const x of shownOrder.slice(Math.min(a, b), Math.max(a, b) + 1)) x.active = true;
+    } else if (event.ctrlKey || event.metaKey) {
+      r.active = !r.active;
+      anchor = r;
+    } else {
+      for (const x of rows) x.active = x === r;
+      anchor = r;
+    }
+    render();
+  }
+  // Clic nell'area vuota della griglia: nessuna riga selezionata, come in Content Explorer.
+  find(".scroll").addEventListener("click", event => {
+    if (event.target.closest("tr, th") || !rows.some(r => r.active)) return;
+    for (const r of rows) r.active = false;
+    render();
+  });
   function connectTags() {
     if (local || typeof require !== "function") return;
     try {
@@ -1402,7 +1431,7 @@ function mount(host, platform) {
       if (local) document.title = title;
       else if (typeof platform.uwa.setTitle === "function") try { platform.uwa.setTitle(title); } catch (e) { /* titolo invariato */ }
     }
-    shareSelection(chosen);
+    shareSelection(rows.filter(r => r.active && r.plan && visible(r)));
     confirm.hidden = !confirming;
     const roles = new Map();
     for (const r of chosen) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
@@ -1413,7 +1442,8 @@ function mount(host, platform) {
     // Righe costruite fuori dal documento e inserite in un colpo solo.
     const shown = rows.filter(visible), body = document.createDocumentFragment();
     let groupContent;
-    for (const r of ordered(shown)) {
+    shownOrder = ordered(shown);
+    for (const r of shownOrder) {
       const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
       const cb = document.createElement("input");
       cb.type = "checkbox";
@@ -1423,6 +1453,8 @@ function mount(host, platform) {
       cb.onchange = () => { r.selected = cb.checked; render(); };
       if (cb.checked) tr.className = "selected";
       if (queryMode === "find" && matches(r)) tr.classList.add("found");
+      if (r.active) tr.classList.add("active");
+      tr.onclick = event => pick(r, event);
       const cells = {};
       const cell = key => (cells[key] = document.createElement("td"));
       cell("select").append(cb);

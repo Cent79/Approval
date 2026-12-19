@@ -225,7 +225,7 @@
   [
    "Altri comandi",
    "{{Esporta log}} salva in un file JSON le operazioni della sessione; se il download è bloccato, il testo si può copiare. {{Svuota}} toglie tutte le righe. {{Aggiorna}}, nel menu del widget, rilegge gli oggetti.",
-   "Puoi trascinare le righe su altri widget, ad esempio 3DPlay o Content Explorer. Se la riga è selezionata, vengono trascinate tutte le righe selezionate. Le righe selezionate diventano la selezione del dashboard, come in Content Explorer: il pannello ENOVIA - Information e gli altri widget che seguono la selezione mostrano quegli oggetti.",
+   "Puoi trascinare le righe su altri widget, ad esempio 3DPlay o Content Explorer. Se la riga è selezionata, vengono trascinate tutte le righe selezionate. Un clic su una riga la seleziona (in azzurro, come in Content Explorer); Ctrl+clic aggiunge o toglie una riga, Maiusc+clic seleziona un intervallo. Questa selezione non cambia le caselle e diventa la selezione del dashboard: il pannello ENOVIA - Information e gli altri widget che la seguono mostrano quegli oggetti.",
    "Nelle proprietà del widget, {{Contesto corrente}} sceglie il contesto di partenza; le righe vengono rilette con i nuovi ruoli."
   ],
   [
@@ -274,6 +274,6 @@
   "26.12.18 002/next-states": "Gli stati raggiungibili vengono letti correttamente qualunque sia il formato della risposta.",
   "26.12.18 001/server-reason": "Quando la piattaforma rifiuta un’operazione, la riga mostra il motivo.",
   "26.12.19 008/find-select": "In Trova, Invio seleziona tutte le righe evidenziate e un secondo Invio le deseleziona.",
-  "26.12.19 009/information-panel": "Le righe selezionate diventano la selezione del dashboard: il pannello ENOVIA - Information e gli altri widget collegati mostrano l’oggetto selezionato, come con Content Explorer."
+  "26.12.19 009/information-panel": "Selezione delle righe come in Content Explorer, indipendente dalle caselle: clic, Ctrl+clic e Maiusc+clic. Le righe selezionate restano azzurre e il pannello ENOVIA - Information mostra l’oggetto selezionato."
  }
 }
