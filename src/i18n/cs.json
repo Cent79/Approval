@@ -175,7 +175,14 @@
   "Oprava",
   "Nekompatibilní změna",
   "Žádné výsledky pro „{0}“",
-  "Žádné výsledky"
+  "Žádné výsledky",
+  "Připnout sloupec",
+  "Připnout vlevo",
+  "Připnout vpravo",
+  "Nepřipínat",
+  "Přizpůsobit velikost sloupce",
+  "Přizpůsobit velikost všech sloupců",
+  "Zrušit řazení"
  ],
  "help": [
   [
@@ -228,6 +235,7 @@
    "{{Esporta log}} uloží operace relace do souboru JSON; pokud je stažení blokováno, lze text zkopírovat. {{Svuota}} odstraní všechny řádky. {{Aggiorna}} v nabídce widgetu objekty znovu načte.",
    "Řádky můžete přetáhnout do jiných widgetů, například 3DPlay nebo Content Explorer. Je-li řádek vybrán, přetáhnou se všechny vybrané řádky. Klepnutím na řádek jej vyberete (světle modře, jako v Content Explorer); Ctrl+klepnutí řádek přidá nebo odebere, Shift+klepnutí vybere rozsah. Tento výběr nemění zaškrtávací políčka a stává se výběrem dashboardu: panel ENOVIA - Information a další widgety, které jej sledují, zobrazí tyto objekty.",
    "Sloupec {{Miniatura}} zobrazuje náhled objektu jako v Content Explorer. Text, který se do sloupce nevejde, končí třemi tečkami a řádky si zachovají výšku: najeďte myší na buňku a přečtete si ho celý.",
+   "Klepnutím pravým tlačítkem na záhlaví se otevře nabídka sloupce jako v Content Explorer: {{Fissa colonna}} ponechá sloupec při vodorovném posouvání viditelný vlevo nebo vpravo ({{Titolo}} je připnutý vlevo, dokud nezvolíte {{Nessun elemento fissato}}), {{Adatta colonna}} a {{Adatta tutte le colonne}} přizpůsobí šířku sloupců obsahu, {{Cancella ordinamento}} vrátí pořadí načtení. Připnuté sloupce a šířky se ukládají.",
    "Ve vlastnostech widgetu nastavuje {{Contesto corrente}} výchozí kontext; řádky se znovu načtou s novými rolemi."
   ],
   [
@@ -237,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.19 011/column-menu": "Nabídka sloupců jako v Content Explorer (pravé tlačítko na záhlaví): připnutí sloupce vlevo nebo vpravo, přizpůsobení šířky jednoho nebo všech sloupců obsahu a zrušení řazení. Název zůstává při vodorovném posouvání připnutý vlevo.",
   "26.12.19 010/thumbnail": "Sloupec Miniatura s náhledem každého objektu jako v Content Explorer.",
   "26.12.19 010/one-line": "Řádky se už s dlouhým watermarkem nezvětšují: text, který se nevejde, končí třemi tečkami a celý je v popisku.",
   "26.12.19 007/name": "Widget se nyní jmenuje Smart Lifecycle.",

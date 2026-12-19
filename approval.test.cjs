@@ -829,3 +829,21 @@ test("selection shared with the dashboard in the Content Explorer format (ENOVIA
   assert.equal(message.metadata.appid, "/X3D");
   assert.match(message.metadata.uid, /^[0-9a-f-]{36}$/);
 });
+
+test("pinned columns as in Content Explorer: Title pinned left by default, left pins first, right pins last, sticky offsets", () => {
+  const { columnLayout, defaultPins } = mod.exports;
+  const columns = [{ key: "select", width: 34, fixed: true }, { key: "title", width: 155 }, { key: "thumbnail", width: 100 },
+    { key: "revision", width: 73 }, { key: "watermark", width: 170 }, { key: "outcome", width: 240 }];
+  const keys = layout => layout.order.map(c => c.key);
+  let layout = columnLayout(columns, defaultPins);
+  assert.deepEqual(keys(layout), ["select", "title", "thumbnail", "revision", "watermark", "outcome"]);
+  assert.deepEqual(layout.sticky.map(x => [x.key, x.index, x.side, x.offset]), [["select", 0, "left", 0], ["title", 1, "left", 34]]);
+  layout = columnLayout(columns, { revision: "left", title: "left", watermark: "right", outcome: "right" });
+  assert.deepEqual(keys(layout), ["select", "title", "revision", "thumbnail", "watermark", "outcome"]);
+  assert.deepEqual(layout.sticky.map(x => [x.key, x.index, x.side, x.offset]), [["select", 0, "left", 0], ["title", 1, "left", 34],
+    ["revision", 2, "left", 189], ["outcome", 5, "right", 0], ["watermark", 4, "right", 240]]);
+  // "Nessun elemento fissato" su Titolo: resta fissa solo la casella di selezione.
+  layout = columnLayout(columns, {});
+  assert.deepEqual(layout.sticky.map(x => x.key), ["select"]);
+  assert.deepEqual(keys(layout), columns.map(c => c.key));
+});

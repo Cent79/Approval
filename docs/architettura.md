@@ -34,7 +34,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
    - `preview` imposta `lockedBy` se l’indice 6W dice che l’oggetto è bloccato da un altro utente; `execute` blocca la riga prima di scrivere.
    - `toItem(id, kind, m)` trasforma una risposta (GET o PATCH) nell’oggetto del widget. `write` restituisce `{ stamp, item }` e `promote` lo stato raggiunto secondo la risposta; `execute` li usa come verifica (`written`) e rilegge solo se mancano o in caso di errore.
    - `transport` condivide una sola promessa CSRF tra le chiamate parallele. `preview` ed `execute` lanciano lettura e transizioni insieme.
-8. **UI: `mount(host, platform)`.** Costruisce la barra comandi, la griglia (colonne in `columns`, celle in una mappa `cells` aggiunte in ordine di colonna), l’ordinamento, il ridimensionamento, Trova/Cerca (in Trova, Invio seleziona tutte le righe evidenziate e selezionabili, o le deseleziona se lo sono già tutte), i filtri di tipo, il proxy 6WTags, il drag & drop e le preferenze. `thumbnail(kind, plan)` crea l’immagine della colonna Miniatura; alla fine di ogni riga le celle senza tooltip ricevono il loro testo come tooltip.
+8. **UI: `mount(host, platform)`.** Costruisce la barra comandi, la griglia (colonne in `columns`, celle in una mappa `cells` aggiunte in ordine di colonna), l’ordinamento, il ridimensionamento, Trova/Cerca (in Trova, Invio seleziona tutte le righe evidenziate e selezionabili, o le deseleziona se lo sono già tutte), i filtri di tipo, il proxy 6WTags, il drag & drop e le preferenze. `thumbnail(kind, plan)` crea l’immagine della colonna Miniatura; `allColumns` è l’elenco predefinito, `columns` l’ordine mostrato, ricalcolato da `columnLayout(allColumns, pins)` (funzione pura, esportata e testata) in `buildHeader()`; `applyWidths()` scrive in un `<style>` le regole `position:sticky` per posizione di colonna; `columnMenu()` apre il menu del clic destro, `fitWidth()` misura il contenuto in una tabella invisibile a larghezza automatica; alla fine di ogni riga le celle senza tooltip ricevono il loro testo come tooltip.
    - `render()` non disegna subito: chiede un ridisegno e le richieste ravvicinate diventano un solo `draw()` al frame successivo (`requestAnimationFrame`, con un timer da 100 ms per gli iframe nascosti). `flush()` esegue subito un ridisegno in sospeso. Chiama `draw()` direttamente solo dove il codice legge il DOM subito dopo (es. il focus su Annulla nella conferma).
    - `draw()` costruisce le righe in un `DocumentFragment` e le inserisce in un colpo solo; il payload di trascinamento delle righe selezionate è serializzato una volta per ridisegno (`dragText`) e condiviso; ordinamento e date usano un `Intl.Collator` e un `Intl.DateTimeFormat` creati una volta; il titolo del widget si aggiorna solo se cambia.
    - `resolveIcons(tbody)` gira dopo l’inserimento delle righe: su un elemento fuori dal documento `getComputedStyle(…, "::before")` è vuoto e il widget sceglieva sempre gli SVG di riserva.
@@ -53,7 +53,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide, selectionMessage` (`guide()` restituisce `{ help, changes }` della lingua corrente)
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide, selectionMessage, columnLayout, defaultPins` (`guide()` restituisce `{ help, changes }` della lingua corrente)
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 
@@ -63,6 +63,7 @@ In fondo allo script, se esiste `module`, vengono esportate:
 | --- | --- | --- |
 | `dryRun` | `widget.setValue` | Stato dell’interruttore Dry Run. |
 | `columns` | `widget.setValue` | Larghezze delle colonne. |
+| `pins` | `widget.setValue` | Colonne fissate: `{ chiave: "left" \| "right" }`. Se manca vale `defaultPins` (`{ title: "left" }`); `{}` vuol dire nessuna colonna fissata. In locale `localStorage` `approval.pins`. |
 | `approvalContext` | preferenza runtime | Contesto scelto, nel formato `ruolo.organizzazione.space`. |
 | `approvalPlatform` | preferenza runtime | Piattaforma corrente, in sola lettura. |
 

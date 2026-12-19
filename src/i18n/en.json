@@ -175,7 +175,14 @@
   "Fix",
   "Breaking change",
   "No results for “{0}”",
-  "No results"
+  "No results",
+  "Pin Column",
+  "Pin to the Left",
+  "Pin to the Right",
+  "No Pin",
+  "Size Column to Fit",
+  "Size All Columns to Fit",
+  "Clear Sort"
  ],
  "help": [
   [
@@ -228,6 +235,7 @@
    "{{Esporta log}} saves the session’s operations to a JSON file; if the download is blocked, the text can be copied. {{Svuota}} removes all rows. {{Aggiorna}}, in the widget menu, reads the objects again.",
    "You can drag rows to other widgets, such as 3DPlay or Content Explorer. If the row is selected, all selected rows are dragged. Clicking a row selects it (in light blue, as in Content Explorer); Ctrl+click adds or removes a row, Shift+click selects a range. This selection does not change the check boxes and becomes the dashboard selection: the ENOVIA - Information panel and other widgets that follow it show those objects.",
    "The {{Miniatura}} column shows a preview of the object, as in Content Explorer. Text that does not fit in a column ends with an ellipsis and rows keep their height: hover over the cell to read it in full.",
+   "Right-clicking a header opens the column menu, as in Content Explorer: {{Fissa colonna}} keeps it visible on the left or right while you scroll horizontally ({{Titolo}} is pinned to the left until you choose {{Nessun elemento fissato}}), {{Adatta colonna}} and {{Adatta tutte le colonne}} widen or narrow columns to their content, {{Cancella ordinamento}} returns to the loading order. Pinned columns and widths are remembered.",
    "In the widget properties, {{Contesto corrente}} sets the starting context; the rows are read again with the new roles."
   ],
   [
@@ -237,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.19 011/column-menu": "Column menu as in Content Explorer (right-click the header): pin a column to the left or right, Size Column to Fit, Size All Columns to Fit and Clear Sort. The Title stays pinned to the left while you scroll horizontally.",
   "26.12.19 010/thumbnail": "Thumbnail column with a preview of each object, as in Content Explorer.",
   "26.12.19 010/one-line": "Rows no longer grow taller with a long watermark: text that does not fit ends with an ellipsis and can be read in full in the tooltip.",
   "26.12.19 007/name": "The widget is now called Smart Lifecycle.",
