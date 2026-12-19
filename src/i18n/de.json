@@ -225,7 +225,7 @@
   [
    "Weitere Befehle",
    "{{Esporta log}} speichert die Vorgänge der Sitzung in einer JSON-Datei; ist der Download blockiert, kann der Text kopiert werden. {{Svuota}} entfernt alle Zeilen. {{Aggiorna}} im Widget-Menü liest die Objekte neu.",
-   "Sie können Zeilen auf andere Widgets ziehen, z. B. 3DPlay oder Content Explorer. Ist die Zeile ausgewählt, werden alle ausgewählten Zeilen gezogen.",
+   "Sie können Zeilen auf andere Widgets ziehen, z. B. 3DPlay oder Content Explorer. Ist die Zeile ausgewählt, werden alle ausgewählten Zeilen gezogen. Ein Klick auf eine Zeile wählt sie aus (hellblau, wie in Content Explorer); Strg+Klick fügt eine Zeile hinzu oder entfernt sie, Umschalt+Klick wählt einen Bereich. Diese Auswahl ändert die Kontrollkästchen nicht und wird zur Auswahl des Dashboards: Der Bereich ENOVIA - Information und andere Widgets, die ihr folgen, zeigen diese Objekte.",
    "In den Widget-Eigenschaften legt {{Contesto corrente}} den Ausgangskontext fest; die Zeilen werden mit den neuen Rollen neu gelesen."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Oberfläche an den Stil von 3DEXPERIENCE angepasst.",
   "26.12.18 002/next-states": "Erreichbare Status werden unabhängig vom Antwortformat korrekt gelesen.",
   "26.12.18 001/server-reason": "Lehnt die Plattform einen Vorgang ab, zeigt die Zeile den Grund.",
-  "26.12.19 008/find-select": "In Finden wählt die Eingabetaste alle hervorgehobenen Zeilen aus, ein zweites Drücken hebt die Auswahl auf."
+  "26.12.19 008/find-select": "In Finden wählt die Eingabetaste alle hervorgehobenen Zeilen aus, ein zweites Drücken hebt die Auswahl auf.",
+  "26.12.19 009/information-panel": "Zeilenauswahl wie in Content Explorer, unabhängig von den Kontrollkästchen: Klick, Strg+Klick und Umschalt+Klick. Ausgewählte Zeilen bleiben hellblau und der Bereich ENOVIA - Information zeigt das ausgewählte Objekt."
  }
 }

@@ -44,6 +44,8 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
    - `useNativeAssets(space)` carica le icone di Content Explorer e il CSS dei glifi WebUX da 3DSpace.
    - Titolo: `baseTitle = appName + " " + release.version`, più il numero di oggetti selezionati; nella demo va in `document.title`.
    - **Guida e novità** (PR 25): pulsanti `.tool.help` (glifo `wux-ui-3ds-help`) e `.tool.changes` (icona Recent di CE) aprono `openDocs(tab)`, che nasconde la griglia e mostra il pannello `.docs` con le schede Guida e Novità, la casella di ricerca e, nelle novità, i filtri per tipo. `drawDocs()` ridisegna il pannello: `expand` sostituisce `[[STATO]]`/`[[ESITO]]` con `stateLabel`/`t(statuses[…])` e `{{testo}}` con `t(testo)`; `fold` toglie maiuscole e accenti latini mantenendo le posizioni, così `marked` evidenzia i termini con `<mark>`. Una sezione o una novità compare se contiene tutte le parole cercate (nelle novità valgono anche versione, data e tipo). Esc, la X o lo stesso pulsante tornano alla griglia.
+   - **Selezione delle righe** (PR 27): `r.active`, separata dalle caselle (`r.selected`, che decide cosa si esegue). `pick(r, event)` gestisce clic (solo quella riga), Ctrl/Cmd+clic (aggiunge o toglie) e Maiusc+clic (intervallo dall’ultima riga cliccata, `anchor`, nell’ordine mostrato `shownOrder`); i clic su caselle, elenchi e pulsanti sono ignorati; un clic nell’area vuota toglie la selezione. Classe `active`, colore `#d5e8f2`.
+   - **Selezione del dashboard** (PR 27): `draw()` chiama `shareSelection` con le righe `active` visibili; se gli id selezionati cambiano, dopo 300 ms `selectionMessage(items, env)` viene pubblicato con `DS/PlatformAPI/PlatformAPI` (caricato alla prima pubblicazione) sui topic di `selectTopics`, come fa Content Explorer: così il pannello ENOVIA - Information mostra l’oggetto selezionato. Non avviene nella demo.
    - `connect()`, `initialize()` e `reload()` gestiscono l’avvio. Eventi UWA: `onRefresh` → `reload`, `endEdit` → `contextChanged`.
 9. **`start(uwa)`.** Punto d’ingresso. In piattaforma usa `widget` e i moduli AMD `DS/WAFData/WAFData`, `DS/DataDragAndDrop/DataDragAndDrop`, `DS/i3DXCompassServices/i3DXCompassServices`, `DS/TagNavigatorProxy/TagNavigatorProxy`. Fuori dalla piattaforma avvia `demo()`.
 
@@ -51,7 +53,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide` (`guide()` restituisce `{ help, changes }` della lingua corrente)
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide, selectionMessage` (`guide()` restituisce `{ help, changes }` della lingua corrente)
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 

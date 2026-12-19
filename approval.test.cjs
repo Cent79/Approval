@@ -811,3 +811,17 @@ test("guide and release notes in every language, with state and command names of
   }
   setLanguage("it");
 });
+
+test("selection shared with the dashboard in the Content Explorer format (ENOVIA - Information)", () => {
+  const { selectionMessage } = mod.exports;
+  const message = selectionMessage([{ id, kind: "product", title: "BL001" }, { id: "B".repeat(32), kind: "drawing", title: "BL001-1" }],
+    { platformId: "R123", widgetId: "w1", sharedId: "", appId: "X3D" });
+  assert.deepEqual(message.data.paths, [[id], ["B".repeat(32)]]);
+  assert.equal(message.data.tenant, "R123");
+  assert.equal(message.data.version, "1.1");
+  assert.deepEqual(message.data.attributes[id], { type: "VPMReference", label: "BL001", serviceId: "3DSpace", source: "3dspace" });
+  assert.equal(message.data.attributes["B".repeat(32)].type, "Drawing");
+  assert.equal(message.metadata.originWidgetId, "w1");
+  assert.equal(message.metadata.appid, "/X3D");
+  assert.match(message.metadata.uid, /^[0-9a-f-]{36}$/);
+});

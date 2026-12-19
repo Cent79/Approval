@@ -225,7 +225,7 @@
   [
    "Inne polecenia",
    "{{Esporta log}} zapisuje operacje sesji w pliku JSON; jeśli pobieranie jest zablokowane, tekst można skopiować. {{Svuota}} usuwa wszystkie wiersze. {{Aggiorna}} w menu widżetu ponownie odczytuje obiekty.",
-   "Wiersze można przeciągać do innych widżetów, np. 3DPlay lub Content Explorer. Jeśli wiersz jest zaznaczony, przeciągane są wszystkie zaznaczone wiersze.",
+   "Wiersze można przeciągać do innych widżetów, np. 3DPlay lub Content Explorer. Jeśli wiersz jest zaznaczony, przeciągane są wszystkie zaznaczone wiersze. Kliknięcie wiersza zaznacza go (na jasnoniebiesko, jak w Content Explorer); Ctrl+kliknięcie dodaje lub usuwa wiersz, Shift+kliknięcie zaznacza zakres. To zaznaczenie nie zmienia pól wyboru i staje się zaznaczeniem dashboardu: panel ENOVIA - Information i inne widżety, które je śledzą, pokazują te obiekty.",
    "We właściwościach widżetu {{Contesto corrente}} ustawia kontekst początkowy; wiersze są odczytywane ponownie z nowymi rolami."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Interfejs dopasowany do stylu 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Osiągalne stany są odczytywane poprawnie niezależnie od formatu odpowiedzi.",
   "26.12.18 001/server-reason": "Gdy platforma odrzuci operację, wiersz pokazuje powód.",
-  "26.12.19 008/find-select": "W poleceniu Znajdź Enter zaznacza wszystkie wyróżnione wiersze, a drugi Enter usuwa zaznaczenie."
+  "26.12.19 008/find-select": "W poleceniu Znajdź Enter zaznacza wszystkie wyróżnione wiersze, a drugi Enter usuwa zaznaczenie.",
+  "26.12.19 009/information-panel": "Zaznaczanie wierszy jak w Content Explorer, niezależne od pól wyboru: kliknięcie, Ctrl+kliknięcie i Shift+kliknięcie. Zaznaczone wiersze pozostają jasnoniebieskie, a panel ENOVIA - Information pokazuje zaznaczony obiekt."
  }
 }

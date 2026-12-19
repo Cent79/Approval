@@ -82,6 +82,10 @@ html,body { height:100%;margin:0 }
 .mw tbody tr:nth-child(even) td { background:#f4f5f6 }
 .mw tbody tr:hover td { background:#e2e4e3 }
 .mw tbody tr.selected td { background:#d1d4d4 }
+/* Righe selezionate con clic, Ctrl+clic o Maiusc+clic: azzurro di Content Explorer (#d5e8f2, misurato il 19/12/2026),
+   anche sotto il mouse. */
+.mw tbody tr.active td,.mw tbody tr.active:hover td { background:#d5e8f2 }
+.mw tbody tr { user-select:none }
 .mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
 .mw tbody tr[draggable="true"] { cursor:grab }
 .mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
@@ -955,6 +959,29 @@ function dragContent(items, env) {
   };
 }
 
+// Selezione condivisa con gli altri widget del dashboard (es. ENOVIA - Information), come Content Explorer:
+// PlatformAPI.publish sui topic "DS/PADUtils/PADCommandProxy/select" e "DS/ENO/select" con { metadata, data }.
+// Formato copiato da DS/FolderEditor/xBookDocument._buildSelectData e DS/IPClassifyUtil/PlatformAPIWrapper (19/12/2026).
+const selectTopics = ["DS/PADUtils/PADCommandProxy/select", "DS/ENO/select"];
+function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.floor(Math.random() * 16);
+    return (c === "x" ? r : (r & 3) | 8).toString(16);
+  });
+}
+// items: [{ id, kind, title }]; env: { platformId, widgetId, sharedId, appId }.
+function selectionMessage(items, env) {
+  const attributes = {};
+  for (const item of items) attributes[item.id] = { type: item.kind === "drawing" ? "Drawing" : "VPMReference",
+    label: item.title, serviceId: "3DSpace", source: "3dspace" };
+  return {
+    metadata: { uid: uuid(), timestamp: Date.now(), appid: "/" + (env.sharedId || env.appId || "approval_" + env.widgetId),
+      xappid: env.appId || "default-app-id", originWidgetId: env.widgetId },
+    data: { paths: items.map(item => [item.id]), tenant: env.platformId, attributes, version: "1.1", source: "3dspace",
+      sharedID: env.sharedId || -1, focusOn: false }
+  };
+}
+
 // Esegue worker su ogni elemento con al massimo limit chiamate in corso.
 // Esecuzione: righe tutte insieme (fino a 50) così le scritture e i cambi di stato confluiscono nei batch.
 const parallel = 50, loadParallel = 20;
@@ -1265,6 +1292,54 @@ function mount(host, platform) {
     (queryMode !== "search" || !query || matches(r));
   const eligible = r => visible(r) && !!r.plan?.target && !r.plan.access?.error && ["READY", "DRY_RUN"].includes(r.status);
   const selected = () => rows.filter(r => eligible(r) && r.selected);
+  // Le righe selezionate diventano la selezione del dashboard, come in Content Explorer: il pannello
+  // ENOVIA - Information e gli altri widget che la seguono mostrano l'oggetto selezionato. Si pubblica solo
+  // quando la selezione cambia, 300 ms dopo l'ultimo cambio (come CE).
+  let sharedSelection = "", selectionTimer = null, platformApi = null;
+  function shareSelection(list) {
+    if (local) return;
+    const items = list.map(r => ({ id: r.id, kind: r.plan.kind, title: r.plan.title }));
+    const key = items.map(x => x.id).join();
+    if (key === sharedSelection) return;
+    sharedSelection = key;
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(() => {
+      const send = api => {
+        platformApi = api;
+        const value = name => { try { return platform.uwa.getValue(name) || ""; } catch (e) { return ""; } };
+        const env = { platformId, widgetId: platform.uwa.id, sharedId: value("x3dSharedId"), appId: value("x3dAppId") };
+        for (const topic of selectTopics)
+          try { api.publish(topic, selectionMessage(items, env)); } catch (e) { /* selezione non condivisa */ }
+      };
+      if (platformApi) return send(platformApi);
+      try { require(["DS/PlatformAPI/PlatformAPI"], send, () => { /* modulo non disponibile */ }); } catch (e) { /* nessun AMD */ }
+    }, 300);
+  }
+  // Selezione delle righe come in Content Explorer, indipendente dalle caselle: clic seleziona solo quella riga,
+  // Ctrl (o Cmd) + clic aggiunge o toglie, Maiusc + clic seleziona l'intervallo dall'ultima riga cliccata.
+  // Un clic su caselle, elenchi, pulsanti o link non cambia la selezione.
+  let shownOrder = [], anchor = null;
+  function pick(r, event) {
+    if (event.target.closest("input, select, button, a, textarea")) return;
+    if (event.shiftKey && anchor && shownOrder.includes(anchor)) {
+      const a = shownOrder.indexOf(anchor), b = shownOrder.indexOf(r);
+      if (!(event.ctrlKey || event.metaKey)) for (const x of rows) x.active = false;
+      for (const x of shownOrder.slice(Math.min(a, b), Math.max(a, b) + 1)) x.active = true;
+    } else if (event.ctrlKey || event.metaKey) {
+      r.active = !r.active;
+      anchor = r;
+    } else {
+      for (const x of rows) x.active = x === r;
+      anchor = r;
+    }
+    render();
+  }
+  // Clic nell'area vuota della griglia: nessuna riga selezionata, come in Content Explorer.
+  find(".scroll").addEventListener("click", event => {
+    if (event.target.closest("tr, th") || !rows.some(r => r.active)) return;
+    for (const r of rows) r.active = false;
+    render();
+  });
   function connectTags() {
     if (local || typeof require !== "function") return;
     try {
@@ -1356,6 +1431,7 @@ function mount(host, platform) {
       if (local) document.title = title;
       else if (typeof platform.uwa.setTitle === "function") try { platform.uwa.setTitle(title); } catch (e) { /* titolo invariato */ }
     }
+    shareSelection(rows.filter(r => r.active && r.plan && visible(r)));
     confirm.hidden = !confirming;
     const roles = new Map();
     for (const r of chosen) if (r.plan.access) roles.set(r.plan.access.label, 1 + (roles.get(r.plan.access.label) || 0));
@@ -1366,7 +1442,8 @@ function mount(host, platform) {
     // Righe costruite fuori dal documento e inserite in un colpo solo.
     const shown = rows.filter(visible), body = document.createDocumentFragment();
     let groupContent;
-    for (const r of ordered(shown)) {
+    shownOrder = ordered(shown);
+    for (const r of shownOrder) {
       const p = r.plan, tr = document.createElement("tr"), active = eligible(r);
       const cb = document.createElement("input");
       cb.type = "checkbox";
@@ -1376,6 +1453,8 @@ function mount(host, platform) {
       cb.onchange = () => { r.selected = cb.checked; render(); };
       if (cb.checked) tr.className = "selected";
       if (queryMode === "find" && matches(r)) tr.classList.add("found");
+      if (r.active) tr.classList.add("active");
+      tr.onclick = event => pick(r, event);
       const cells = {};
       const cell = key => (cells[key] = document.createElement("td"));
       cell("select").append(cb);
@@ -1802,7 +1881,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
     watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
-    approvalFor, approvalDate, release, guide: () => ({ help, changes }) };
+    approvalFor, approvalDate, release, guide: () => ({ help, changes }), selectionMessage };
 }
 }());
 //]]>

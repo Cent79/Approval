@@ -225,7 +225,7 @@
   [
    "Otros comandos",
    "{{Esporta log}} guarda las operaciones de la sesión en un archivo JSON; si la descarga está bloqueada, el texto se puede copiar. {{Svuota}} quita todas las filas. {{Aggiorna}}, en el menú del widget, vuelve a leer los objetos.",
-   "Puede arrastrar las filas a otros widgets, por ejemplo 3DPlay o Content Explorer. Si la fila está seleccionada, se arrastran todas las filas seleccionadas.",
+   "Puede arrastrar las filas a otros widgets, por ejemplo 3DPlay o Content Explorer. Si la fila está seleccionada, se arrastran todas las filas seleccionadas. Un clic en una fila la selecciona (en azul claro, como en Content Explorer); Ctrl+clic añade o quita una fila y Mayús+clic selecciona un intervalo. Esta selección no cambia las casillas y pasa a ser la selección del dashboard: el panel ENOVIA - Information y los demás widgets que la siguen muestran esos objetos.",
    "En las propiedades del widget, {{Contesto corrente}} define el contexto de partida; las filas se vuelven a leer con los nuevos roles."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Interfaz alineada con el estilo de 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Los estados alcanzables se leen correctamente sea cual sea el formato de la respuesta.",
   "26.12.18 001/server-reason": "Cuando la plataforma rechaza una operación, la fila muestra el motivo.",
-  "26.12.19 008/find-select": "En Buscar en la tabla, Intro selecciona todas las filas resaltadas y un segundo Intro las deselecciona."
+  "26.12.19 008/find-select": "En Buscar en la tabla, Intro selecciona todas las filas resaltadas y un segundo Intro las deselecciona.",
+  "26.12.19 009/information-panel": "Selección de filas como en Content Explorer, independiente de las casillas: clic, Ctrl+clic y Mayús+clic. Las filas seleccionadas quedan en azul claro y el panel ENOVIA - Information muestra el objeto seleccionado."
  }
 }

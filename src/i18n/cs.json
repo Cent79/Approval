@@ -225,7 +225,7 @@
   [
    "Další příkazy",
    "{{Esporta log}} uloží operace relace do souboru JSON; pokud je stažení blokováno, lze text zkopírovat. {{Svuota}} odstraní všechny řádky. {{Aggiorna}} v nabídce widgetu objekty znovu načte.",
-   "Řádky můžete přetáhnout do jiných widgetů, například 3DPlay nebo Content Explorer. Je-li řádek vybrán, přetáhnou se všechny vybrané řádky.",
+   "Řádky můžete přetáhnout do jiných widgetů, například 3DPlay nebo Content Explorer. Je-li řádek vybrán, přetáhnou se všechny vybrané řádky. Klepnutím na řádek jej vyberete (světle modře, jako v Content Explorer); Ctrl+klepnutí řádek přidá nebo odebere, Shift+klepnutí vybere rozsah. Tento výběr nemění zaškrtávací políčka a stává se výběrem dashboardu: panel ENOVIA - Information a další widgety, které jej sledují, zobrazí tyto objekty.",
    "Ve vlastnostech widgetu nastavuje {{Contesto corrente}} výchozí kontext; řádky se znovu načtou s novými rolemi."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Rozhraní sladěné se stylem 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Dosažitelné stavy se čtou správně bez ohledu na formát odpovědi.",
   "26.12.18 001/server-reason": "Když platforma operaci odmítne, řádek ukáže důvod.",
-  "26.12.19 008/find-select": "V hledání Najít klávesa Enter vybere všechny zvýrazněné řádky a druhý Enter výběr zruší."
+  "26.12.19 008/find-select": "V hledání Najít klávesa Enter vybere všechny zvýrazněné řádky a druhý Enter výběr zruší.",
+  "26.12.19 009/information-panel": "Výběr řádků jako v Content Explorer, nezávislý na zaškrtávacích políčkách: klepnutí, Ctrl+klepnutí a Shift+klepnutí. Vybrané řádky zůstávají světle modré a panel ENOVIA - Information zobrazí vybraný objekt."
  }
 }

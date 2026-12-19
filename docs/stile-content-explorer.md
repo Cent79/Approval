@@ -10,7 +10,8 @@ Il proprietario vuole che il widget sia **identico a Content Explorer (CE)**: st
 | Intestazione | 38px totali (37px + bordo inferiore 1px `#b4b6ba`), sfondo `#f1f1f1`, separatori verticali `#b4b6ba`, testo allineato a sinistra, rientro 7px, peso normale |
 | Righe | 39px (38px + bordo inferiore 1px `#e2e4e3`), testo 12px/36px centrato in altezza, rientro 7px, nessun separatore verticale |
 | Righe alterne | bianco / `#f4f5f6` |
-| Riga selezionata | `#d1d4d4` |
+| Riga con la casella spuntata | `#d1d4d4` |
+| Riga selezionata con clic (come la selezione di CE) | `#d5e8f2`, misurato su uno screenshot di CE del 19/12/2026; resta anche con il mouse sopra |
 | Hover | `#e2e4e3` (valore presunto, non misurato) |
 | Revisione | testo blu link `#368ec4` |
 | Area di rilascio | tutta la griglia: bordo blu, contenuto sbiadito, "+ Aggiungi" al centro |

@@ -225,7 +225,7 @@
   [
    "Other commands",
    "{{Esporta log}} saves the session’s operations to a JSON file; if the download is blocked, the text can be copied. {{Svuota}} removes all rows. {{Aggiorna}}, in the widget menu, reads the objects again.",
-   "You can drag rows to other widgets, such as 3DPlay or Content Explorer. If the row is selected, all selected rows are dragged.",
+   "You can drag rows to other widgets, such as 3DPlay or Content Explorer. If the row is selected, all selected rows are dragged. Clicking a row selects it (in light blue, as in Content Explorer); Ctrl+click adds or removes a row, Shift+click selects a range. This selection does not change the check boxes and becomes the dashboard selection: the ENOVIA - Information panel and other widgets that follow it show those objects.",
    "In the widget properties, {{Contesto corrente}} sets the starting context; the rows are read again with the new roles."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Interface aligned with the 3DEXPERIENCE style.",
   "26.12.18 002/next-states": "Reachable states are read correctly whatever the response format.",
   "26.12.18 001/server-reason": "When the platform refuses an operation, the row shows the reason.",
-  "26.12.19 008/find-select": "In Find, Enter selects all highlighted rows and a second Enter deselects them."
+  "26.12.19 008/find-select": "In Find, Enter selects all highlighted rows and a second Enter deselects them.",
+  "26.12.19 009/information-panel": "Row selection as in Content Explorer, separate from the check boxes: click, Ctrl+click and Shift+click. Selected rows stay light blue and the ENOVIA - Information panel shows the selected object."
  }
 }
