@@ -28,6 +28,8 @@ Widget UWA per 3DDashboard (fino alla PR 24 si chiamava "Approval · Maturity Wa
 
 **Filtro 6WTags.** Il widget pubblica nel pannello 6WTags della piattaforma i tag di ogni riga caricata (`DS/TagNavigatorProxy`, modalità `WithFilteringServices`, soggetto `pid://<physical id>`): Tipo (`ds6w:what/ds6w:type`), Stato di maturità (`ds6w:what/ds6w:status`), più le categorie del widget Spazio collaborativo, Destinazione, Ruolo ed Esito (`ds6w:who/ds6w:project` non è un predicato accettato dal pannello). Selezionando i tag la griglia mostra solo le righe corrispondenti; le righe nascoste non sono selezionabili né eseguite.
 
+**Selezione condivisa.** Le righe selezionate diventano la selezione del dashboard, con lo stesso messaggio di Content Explorer (`PlatformAPI`, topic `DS/PADUtils/PADCommandProxy/select` e `DS/ENO/select`): il pannello ENOVIA - Information e gli altri widget che seguono la selezione mostrano quegli oggetti.
+
 **Trascinamento verso altri widget.** Le righe caricate si trascinano su altri widget (3DPlay, Properties, Content Explorer, ...) con un contenuto `3DXContent` (envId, serviceId `3DSpace`, contextId, objectId, objectType `VPMReference` o `Drawing`, displayName). Se la riga trascinata è selezionata, si trascinano tutte le righe selezionate.
 
 Aprendo `index.html` direttamente nel browser si avvia una demo isolata (`?lang=<codice>` per scegliere la lingua, es. `?lang=de` o `?lang=zh-TW`) con sette Physical Product (tra cui un'approvazione, un demote da RELEASED e un oggetto bloccato per mancanza dell'Owner) e un Drawing in OBSOLETE. Disattivare Dry Run e scegliere **Simula cambio di stato** per provare gli esiti. La demo non contatta il tenant.

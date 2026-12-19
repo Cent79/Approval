@@ -225,7 +225,7 @@
   [
    "Outros comandos",
    "{{Esporta log}} salva as operações da sessão em um arquivo JSON; se o download for bloqueado, o texto pode ser copiado. {{Svuota}} remove todas as linhas. {{Aggiorna}}, no menu do widget, lê os objetos novamente.",
-   "Você pode arrastar as linhas para outros widgets, como 3DPlay ou Content Explorer. Se a linha estiver selecionada, todas as linhas selecionadas são arrastadas.",
+   "Você pode arrastar as linhas para outros widgets, como 3DPlay ou Content Explorer. Se a linha estiver selecionada, todas as linhas selecionadas são arrastadas. As linhas selecionadas passam a ser a seleção do dashboard, como no Content Explorer: o painel ENOVIA - Information e os outros widgets que acompanham a seleção mostram esses objetos.",
    "Nas propriedades do widget, {{Contesto corrente}} define o contexto de partida; as linhas são lidas novamente com as novas funções."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Interface alinhada ao estilo do 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Os estados alcançáveis são lidos corretamente qualquer que seja o formato da resposta.",
   "26.12.18 001/server-reason": "Quando a plataforma recusa uma operação, a linha mostra o motivo.",
-  "26.12.19 008/find-select": "Em Localizar, Enter seleciona todas as linhas destacadas e um segundo Enter desmarca a seleção."
+  "26.12.19 008/find-select": "Em Localizar, Enter seleciona todas as linhas destacadas e um segundo Enter desmarca a seleção.",
+  "26.12.19 009/information-panel": "As linhas selecionadas passam a ser a seleção do dashboard: o painel ENOVIA - Information e os outros widgets conectados mostram o objeto selecionado, como no Content Explorer."
  }
 }

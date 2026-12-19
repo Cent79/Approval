@@ -225,7 +225,7 @@
   [
    "Diğer komutlar",
    "{{Esporta log}} oturumdaki işlemleri bir JSON dosyasına kaydeder; indirme engellenirse metin kopyalanabilir. {{Svuota}} tüm satırları kaldırır. Widget menüsündeki {{Aggiorna}} nesneleri yeniden okur.",
-   "Satırları 3DPlay veya Content Explorer gibi başka widget'lara sürükleyebilirsiniz. Satır seçiliyse seçili tüm satırlar sürüklenir.",
+   "Satırları 3DPlay veya Content Explorer gibi başka widget'lara sürükleyebilirsiniz. Satır seçiliyse seçili tüm satırlar sürüklenir. Seçili satırlar, Content Explorer'daki gibi dashboard seçimi olur: ENOVIA - Information paneli ve seçimi izleyen diğer widget'lar bu nesneleri gösterir.",
    "Widget özelliklerinde {{Contesto corrente}} başlangıç bağlamını belirler; satırlar yeni rollerle yeniden okunur."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Arayüz 3DEXPERIENCE stiline uyarlandı.",
   "26.12.18 002/next-states": "Ulaşılabilir durumlar yanıt biçimi ne olursa olsun doğru okunur.",
   "26.12.18 001/server-reason": "Platform bir işlemi reddettiğinde satır nedenini gösterir.",
-  "26.12.19 008/find-select": "Bul komutunda Enter vurgulanan tüm satırları seçer, ikinci Enter seçimi kaldırır."
+  "26.12.19 008/find-select": "Bul komutunda Enter vurgulanan tüm satırları seçer, ikinci Enter seçimi kaldırır.",
+  "26.12.19 009/information-panel": "Seçili satırlar dashboard seçimi olur: ENOVIA - Information paneli ve bağlı diğer widget'lar, Content Explorer'daki gibi seçili nesneyi gösterir."
  }
 }

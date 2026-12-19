@@ -95,6 +95,14 @@ Contesto: le tavole SOLIDWORKS mostrano nel cartiglio watermark, approvatore e d
 - Una tavola RELEASED non si può risalvare: le modifiche alle note vanno fatte in uno stato modificabile.
 - **Probabile bug della piattaforma (osservato dal proprietario il 19/12/2026):** se in tavola c’è una nota collegata a una custom property che a sua volta punta con `$PLMPRP` a un attributo custom, 3DPlay smette di visualizzare **tutte** le note collegate a `$PLMPRP`, sia gli attributi custom sia quelli standard (es. lo stato). **Workaround:** usare solo note collegate direttamente agli attributi (`$PLMPRP:"…"` nella nota), senza passare da custom properties.
 
+## Selezione condivisa con il dashboard (pannello ENOVIA - Information)
+
+Letto il 19/12/2026 dal codice di Content Explorer (`webapps/FolderEditor/FolderEditor.js`, modulo `DS/FolderEditor/xBookDocument`, e `webapps/IPClassifyUtil/IPClassifyUtil.js`, modulo `DS/IPClassifyUtil/PlatformAPIWrapper`). Non c’è documentazione pubblica.
+
+- Quando cambia la selezione nella griglia, CE aspetta 300 ms e pubblica con `DS/PlatformAPI/PlatformAPI` lo stesso messaggio su due topic: `DS/ENO/select` e `DS/PADUtils/PADCommandProxy/select`.
+- Messaggio: `{ metadata: { uid: <uuid v4>, timestamp: Date.now(), appid: "/" + (x3dSharedId || x3dAppId || appId + "_" + widget.id), xappid: x3dAppId || "default-app-id", originWidgetId: widget.id }, data: { paths: [[<physicalid>], …], tenant: <platformId>, attributes: { <physicalid>: { type, label, i3dx, serviceId, source } }, version: "1.1", source, sharedID: x3dSharedId || -1, focusOn: false } }`. `paths` contiene il percorso di occorrenza; per un oggetto non in struttura è il solo physicalid.
+- Il widget pubblica lo stesso messaggio (PR 27) con `type` `VPMReference` o `Drawing`, `serviceId: "3DSpace"`, `source: "3dspace"`. **Da verificare sul tenant** che il pannello ENOVIA - Information lo segua come con CE.
+
 ## Miniature (thumbnail) di Content Explorer (verifica del 19/12/2026, sola lettura)
 
 Analisi chiesta dal proprietario il 19/12/2026. Il widget non mostra miniature (PR 10); queste note servono se un giorno si vorrà una colonna come quella di CE.

@@ -225,7 +225,7 @@
   [
    "Autres commandes",
    "{{Esporta log}} enregistre les opérations de la session dans un fichier JSON ; si le téléchargement est bloqué, le texte peut être copié. {{Svuota}} supprime toutes les lignes. {{Aggiorna}}, dans le menu du widget, relit les objets.",
-   "Vous pouvez faire glisser les lignes vers d’autres widgets, par exemple 3DPlay ou Content Explorer. Si la ligne est sélectionnée, toutes les lignes sélectionnées sont glissées.",
+   "Vous pouvez faire glisser les lignes vers d’autres widgets, par exemple 3DPlay ou Content Explorer. Si la ligne est sélectionnée, toutes les lignes sélectionnées sont glissées. Les lignes sélectionnées deviennent la sélection du dashboard, comme dans Content Explorer : le panneau ENOVIA - Information et les autres widgets qui suivent la sélection affichent ces objets.",
    "Dans les propriétés du widget, {{Contesto corrente}} définit le contexte de départ ; les lignes sont relues avec les nouveaux rôles."
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "Interface alignée sur le style de 3DEXPERIENCE.",
   "26.12.18 002/next-states": "Les états accessibles sont lus correctement quel que soit le format de la réponse.",
   "26.12.18 001/server-reason": "Quand la plateforme refuse une opération, la ligne affiche le motif.",
-  "26.12.19 008/find-select": "Dans Trouver, Entrée sélectionne toutes les lignes mises en évidence et une seconde pression sur Entrée les désélectionne."
+  "26.12.19 008/find-select": "Dans Trouver, Entrée sélectionne toutes les lignes mises en évidence et une seconde pression sur Entrée les désélectionne.",
+  "26.12.19 009/information-panel": "Les lignes sélectionnées deviennent la sélection du dashboard : le panneau ENOVIA - Information et les autres widgets liés affichent l’objet sélectionné, comme avec Content Explorer."
  }
 }

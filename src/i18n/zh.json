@@ -225,7 +225,7 @@
   [
    "其他命令",
    "{{Esporta log}} 将本次会话的操作保存为 JSON 文件；如果下载被阻止，可以复制文本。{{Svuota}} 删除所有行。小组件菜单中的 {{Aggiorna}} 重新读取对象。",
-   "可以将行拖到其他小组件，例如 3DPlay 或 Content Explorer。如果拖动的行已选中，则会拖动所有选中的行。",
+   "可以将行拖到其他小组件，例如 3DPlay 或 Content Explorer。如果拖动的行已选中，则会拖动所有选中的行。 选中的行会成为仪表板的选择，与 Content Explorer 相同：ENOVIA - Information 面板和其他跟随选择的小组件会显示这些对象。",
    "在小组件属性中，{{Contesto corrente}} 设置初始上下文；各行会使用新角色重新读取。"
   ],
   [
@@ -273,6 +273,7 @@
   "26.12.18 003/style": "界面与 3DEXPERIENCE 风格保持一致。",
   "26.12.18 002/next-states": "无论响应格式如何，都能正确读取可达状态。",
   "26.12.18 001/server-reason": "当平台拒绝操作时，行中会显示原因。",
-  "26.12.19 008/find-select": "在“查找”中，按 Enter 选中所有突出显示的行，再按一次取消选中。"
+  "26.12.19 008/find-select": "在“查找”中，按 Enter 选中所有突出显示的行，再按一次取消选中。",
+  "26.12.19 009/information-panel": "选中的行会成为仪表板的选择：与 Content Explorer 一样，ENOVIA - Information 面板和其他关联的小组件会显示所选对象。"
  }
 }
