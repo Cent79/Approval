@@ -650,13 +650,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             var move = direction(before.state, target);
             // Stato in cui si scrivono gli attributi: scelto da accessFor; senza access, dopo il cambio solo da OBSOLETE.
             // Approvazione (Physical Product): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
+            // Physical Product senza i due attributi: si blocca l'approvazione e lo svuotamento in uscita da RELEASED
+            // od OBSOLETE (dove i valori possono esserci); dagli altri stati non c'è nulla da svuotare.
             // Valori già uguali: nulla da scrivere per l'approvazione.
             var afterChange = access !== null && access !== void 0 && access.write ? access.write.after : before.state === "OBSOLETE";
             var user = api.user || "";
             var approval = kind === "drawing" ? undefined : approvalFor(before.state, target, user, approvalDate(new Date()));
             var approving = !!approval && target === "RELEASED";
             if (approval && !before.approval) {
-              if (approving) return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
+              if (approving || before.state === "RELEASED" || before.state === "OBSOLETE") return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
               approval = undefined;
             }
             if (approving && !user) return result("BLOCKED", t("Utente corrente non disponibile per ApprovedBy."));
