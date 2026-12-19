@@ -108,6 +108,7 @@
   "Objects and MaturityWatermark",
   "Add",
   "Title",
+  "Thumbnail",
   "Revision",
   "Space",
   "Role for the operation",
@@ -226,6 +227,7 @@
    "Other commands",
    "{{Esporta log}} saves the session’s operations to a JSON file; if the download is blocked, the text can be copied. {{Svuota}} removes all rows. {{Aggiorna}}, in the widget menu, reads the objects again.",
    "You can drag rows to other widgets, such as 3DPlay or Content Explorer. If the row is selected, all selected rows are dragged. Clicking a row selects it (in light blue, as in Content Explorer); Ctrl+click adds or removes a row, Shift+click selects a range. This selection does not change the check boxes and becomes the dashboard selection: the ENOVIA - Information panel and other widgets that follow it show those objects.",
+   "The {{Miniatura}} column shows a preview of the object, as in Content Explorer. Text that does not fit in a column ends with an ellipsis and rows keep their height: hover over the cell to read it in full.",
    "In the widget properties, {{Contesto corrente}} sets the starting context; the rows are read again with the new roles."
   ],
   [
@@ -235,6 +237,8 @@
   ]
  ],
  "changes": {
+  "26.12.19 010/thumbnail": "Thumbnail column with a preview of each object, as in Content Explorer.",
+  "26.12.19 010/one-line": "Rows no longer grow taller with a long watermark: text that does not fit ends with an ellipsis and can be read in full in the tooltip.",
   "26.12.19 007/name": "The widget is now called Smart Lifecycle.",
   "26.12.19 007/version": "The widget version is shown in the title, as YY.MM.DD followed by the build number of the day.",
   "26.12.19 007/help": "Built-in user guide, in the 3DEXPERIENCE language.",

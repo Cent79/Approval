@@ -18,10 +18,11 @@ Il proprietario vuole che il widget sia **identico a Content Explorer (CE)**: st
 
 ## Colonne (nomi, ordine e larghezze come in CE)
 
-Selezione · Title (Titolo) 155 · Revision (Revisione) 73 · Is Latest Revision (È l’ultima revisione) 100 · Lock (Blocco) 58 · Maturity State (Stato di maturità) 100 · Modification Date (Data di modifica) 100 · Collaborative Space (Spazio collaborativo) 105. Seguono le colonne del widget: Ruolo per l’operazione 150, Destinazione, Watermark, Esito.
+Selezione · Title (Titolo) 155 · Thumbnail (Miniatura) 100 · Revision (Revisione) 73 · Is Latest Revision (È l’ultima revisione) 100 · Lock (Blocco) 58 · Maturity State (Stato di maturità) 100 · Modification Date (Data di modifica) 100 · Collaborative Space (Spazio collaborativo) 105. Seguono le colonne del widget: Ruolo per l’operazione 150, Destinazione, Watermark, Esito.
 
 - Le colonne si possono ridimensionare (la maniglia è sul bordo destro dell’intestazione, `right:0`) e ordinare con un clic.
-- Niente colonna miniatura (scelta della PR 10). Come CE potrebbe ottenerla è descritto in `docs/tenant-3dexperience.md` → "Miniature".
+- Colonna Miniatura come in CE (PR 28, misurata il 19/12/2026): immagine 48×36 (l’originale è 144×108) a 1px dal bordo sinistro e superiore della cella, colonna da 100px, righe sempre da 39px. Non si ordina. URL da `preview_url` della ricerca 6W; se manca o non si carica (URL scaduto dopo circa 2 ore), icona grande del tipo `{space}/snresources/images/icons/large/I_VPMNavProduct108x144.png`, `I_3DPart108x144.png` o `I_VPMNavDrawing108x144.png`. Dettagli in `docs/tenant-3dexperience.md` → "Miniature".
+- Testo su una riga in tutte le celle (`white-space:nowrap`, puntini con `text-overflow:ellipsis`) e valore intero nel tooltip di ogni cella. Prima della PR 28 il watermark usava `white-space:pre-wrap` e con la colonna stretta andava a capo, alzando la riga fino a 145px; ora `white-space:pre`.
 - La colonna Titolo mostra l’icona del tipo da `type_icon_url` dell’indice 6W. In alternativa usa `{space}/snresources/images/icons/small/I_VPMNavProduct.png`, `I_3DPart.png` o `I_VPMNavDrawing.png`.
 
 ## Badge di maturità
