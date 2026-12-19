@@ -269,7 +269,7 @@ const technical = value => {
 };
 // Watermark: "3D <stato>" per i Physical Product, "2D <stato>" per i Drawing (es. "3D IN WORK"); vuoto in RELEASED.
 const watermarkFor = (target, kind) => target === "RELEASED" ? "" : (kind === "drawing" ? "2D " : "3D ") + target.replace(/_/g, " ");
-// Approvazione dei Physical Product (i Drawing la gestiscono nativamente): ApprovedBy e ApprovedDate.
+// Approvazione di Physical Product e Drawing: ApprovedBy e ApprovedDate.
 const approvalKeys = ["ApprovedBy", "ApprovedDate"];
 const workStates = ["PRIVATE", "IN_WORK", "FROZEN"];
 // Data dell'approvazione nell'ora locale del browser: GG/MM/AAAA HH:MM:SS.
@@ -474,9 +474,9 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     const move = direction(before.state, target);
     // Stato in cui si scrivono gli attributi: scelto da accessFor; senza access, dopo il cambio solo da OBSOLETE.
     const afterChange = access?.write ? access.write.after : before.state === "OBSOLETE";
-    // Approvazione (Physical Product): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
+    // Approvazione (Physical Product e Drawing): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
     const user = api.user || "";
-    let approval = kind === "drawing" ? undefined : approvalFor(before.state, target, user, approvalDate(new Date()));
+    let approval = approvalFor(before.state, target, user, approvalDate(new Date()));
     const approving = !!approval && target === "RELEASED";
     // Physical Product senza i due attributi: si blocca l'approvazione e lo svuotamento in uscita da RELEASED
     // od OBSOLETE (dove i valori possono esserci); dagli altri stati non c'è nulla da svuotare.
@@ -802,9 +802,9 @@ function cloud(waf, service, me, searchUrl) {
     if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
     const state = technical(m.state);
     if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
-    // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (i Physical Product; i Drawing la gestiscono nativamente).
+    // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (dseno: o dsdrw:EnterpriseAttributes).
     const ea = m[model.attributes] || {};
-    const approval = kind === "product" && approvalKeys.every(k => typeof ea[k] === "string") ?
+    const approval = approvalKeys.every(k => typeof ea[k] === "string") ?
       { ApprovedBy: ea.ApprovedBy, ApprovedDate: ea.ApprovedDate } : undefined;
     return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp, approval,
       space: typeof m.collabspace === "string" ? m.collabspace : "",
@@ -941,7 +941,7 @@ function demo() {
     return [id, { id, kind, title, revision, state, watermark: watermarkFor(state, kind), stamp: "1", next,
       space: i === 3 ? "Fornitori" : "Progettazione", organization: "Azienda",
       reservedBy: "", modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString(),
-      approval: kind === "product" ? { ApprovedBy: approved ? "Utente Demo" : "", ApprovedDate: approved ? "04/11/2026 15:20:00" : "" } : undefined }];
+      approval: { ApprovedBy: approved ? "Utente Demo" : "", ApprovedDate: approved ? "04/11/2026 15:20:00" : "" } }];
   }));
   const ids = [...data.keys()];
   // Utente demo: Leader come ruolo corrente, Owner solo in Progettazione.
