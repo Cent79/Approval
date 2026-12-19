@@ -13,10 +13,11 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 
 - Get Me: `GET {space}/resources/modeler/pno/person?current=true&select=preferredcredentials&select=collabspaces`. Restituisce `preferredcredentials.{role,organization,collabspace}.name` e `collabspaces[].couples[].{role,organization}.name`.
 - Il Security Context è `ruolo.organizzazione.space`, nell’header `SecurityContext` (codificato UTF-8). Il token CSRF si ottiene con `GET /resources/v1/application/CSRF` e va nell’header `ENO_CSRF_TOKEN`.
-- **Regola del ruolo minimo** (richiesta del proprietario, PR 8 e PR 13):
-  - in uscita da PRIVATE, IN_WORK e FROZEN, sia promote sia demote, basta il ruolo corrente, cioè il contesto scelto nelle opzioni;
-  - in uscita da RELEASED o OBSOLETE serve l’Owner (`VPLMProjectAdministrator`), perché solo l’Owner può modificare l’attributo in quegli stati;
-  - il ruolo si applica nello space dell’oggetto. Se l’utente non ha quel ruolo in quello space, la riga è bloccata con il motivo.
+- **Regola dei ruoli** (richiesta del proprietario del 19/12/2026, PR 18, che sostituisce quella delle PR 8 e 13):
+  - gli attributi si modificano con Contributor, Author o Leader (o più potenti) in PRIVATE e IN_WORK, con l’Owner (`VPLMProjectAdministrator`) o l’Administrator (`VPLMAdmin`, confermato dal proprietario il 19/12/2026) in FROZEN e RELEASED, solo con l’Administrator in OBSOLETE. Tabella data dal proprietario il 19/12/2026, non letta dal tenant;
+  - per ogni transizione si scrive nello stato (partenza o destinazione) che richiede il ruolo meno potente che l’utente può assumere (Contributor < Author < Leader < Owner < Administrator, indipendentemente dal contesto scelto), a parità nella partenza;
+  - il cambio di stato usa il ruolo meno potente, tra i ruoli candidati, con cui getNextStates offre la destinazione;
+  - i ruoli si applicano nello space dell’oggetto. Se l’utente non ha il ruolo necessario in quello space, la riga è bloccata con il motivo.
 - Le opzioni del widget elencano tutti i contesti impersonabili (`contexts`), non solo quelli Owner. Il predefinito sono le credenziali preferite.
 
 ## Engineering (Physical Product)
@@ -26,8 +27,9 @@ I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `htt
 - **Collaudo del proprietario il 18/12/2026:** l’esecuzione in batch (PR 17) funziona sul tenant di staging.
 - `dseng:EngItem/bulkupdate` (POST, array di `{ id, cestamp, dseno:EnterpriseAttributes }`, fino a 50, accetta `$mask`) è usato dalla PR 17 per le scritture in gruppo. **Da verificare sul tenant:** forma della risposta (il widget accetta `member[]` o un array), se è tutto-o-niente e se un rifiuto parziale lascia scritture applicate (in quel caso i ritentativi falliscono per `cestamp` e le righe finiscono in «Da verificare», senza azioni alla cieca).
 - Non usati: `bulkfetch` (fino a 1000, ma dall’indice) e, per i Drawing, `dsdrw:Drawing/getItems`.
-- **Storico dei rilasci** (verificato il 18/12/2026 sul prodotto BL002): in `dseno:EnterpriseAttributes` ci sono `Revision01..03`, `Approver01..03`, `ApprovedDate01..03`, tutti stringhe (vuote se non valorizzate). Le date tornano nel formato `12/22/2026 6:15:47 PM`. Il Drawing BL002-2 espone solo `MaturityWatermark`. **Non ancora verificato:** che il PATCH accetti la data in quel formato (il widget la scrive in UTC) e il fuso con cui il server la restituisce.
-- Get Me accetta `select=firstname&select=lastname`: il widget usa nome e cognome per `Approver01` (riserva: `name`, il login).
+- **Approvazione (PR 18):** il widget scrive `ApprovedBy` e `ApprovedDate` in `dseno:EnterpriseAttributes` dei Physical Product. Secondo il proprietario (19/12/2026) esistono solo sui Physical Product; i Drawing gestiscono l’approvazione nativamente. **Non ancora verificato sul tenant:** nomi, tipo stringa e accettazione del formato `GG/MM/AAAA HH:MM:SS`.
+- **Storico dei rilasci, non più gestito dalla PR 18** (verificato il 18/12/2026 sul prodotto BL002): in `dseno:EnterpriseAttributes` ci sono `Revision01..03`, `Approver01..03`, `ApprovedDate01..03`, tutti stringhe (vuote se non valorizzate). Le date tornano nel formato `12/22/2026 6:15:47 PM`. Il Drawing BL002-2 espone solo `MaturityWatermark`. **Non ancora verificato:** che il PATCH accetti la data in quel formato (il widget la scrive in UTC) e il fuso con cui il server la restituisce.
+- Get Me accetta `select=firstname&select=lastname`: il widget usa nome e cognome per `ApprovedBy` (riserva: `name`, il login).
 - La prenotazione è nella chiave **`reservedby`**, tutta minuscola, e contiene il login, non il nome. Il codice accetta anche `reservedBy`.
 - `modified` ha il formato `12/18/2026 9:18:30 PM`.
 

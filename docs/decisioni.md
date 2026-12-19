@@ -15,11 +15,11 @@
 | Linguaggio | Sorgente moderno, build ES3 con Babel e verifica acorn | 3DDashboard compila con Rhino 1.7R3. |
 | Piattaforma | Sempre quella corrente del dashboard, preferenza in sola lettura | Richiesta del proprietario (PR 4, PR 13). |
 | Contesto | Nelle opzioni del widget, non nell’interfaccia. Si possono scegliere tutti i contesti impersonabili. In esecuzione il ruolo si adatta per ogni oggetto al minimo richiesto | PR 9 e PR 13. |
-| Ruolo minimo | Ruolo corrente in uscita da PRIVATE, IN_WORK, FROZEN; Owner in uscita da RELEASED e OBSOLETE | PR 8. Solo l’Owner modifica l’attributo in quegli stati. |
-| Watermark | Nome tecnico dello stato; RELEASED scrive `""` | Requisito iniziale. |
-| Ordine delle scritture | PATCH poi changeState, tranne da OBSOLETE dove è changeState poi PATCH | Da OBSOLETE l’attributo non è modificabile prima del cambio (PR 4). |
+| Ruolo e stato della scrittura | Attributi modificabili con Contributor, Author o Leader (o più potenti) in PRIVATE e IN_WORK, con Owner o Administrator in FROZEN e RELEASED, solo con l’Administrator in OBSOLETE (tabella del proprietario del 19/12/2026). Potenza: Contributor < Author < Leader < Owner < Administrator, indipendente dal contesto scelto; la destinazione determina il ruolo. Il blocco per ruolo mancante è calcolato al caricamento. Per ogni transizione si scrive nello stato (partenza o destinazione) che richiede il ruolo meno potente che l’utente può assumere, a parità nella partenza. Il cambio di stato usa il ruolo più basso con cui getNextStates offre la destinazione. Se l’utente non può assumere il ruolo la riga è bloccata con il motivo | Richiesta del proprietario del 19/12/2026 (PR 18); sostituisce la regola della PR 8. |
+| Watermark | `3D <stato>` per i Physical Product, `2D <stato>` per i Drawing (es. `3D IN WORK`); RELEASED scrive `""` | Richiesta del proprietario (PR 18). |
+| Ordine delle scritture | PATCH poi changeState quando si scrive nello stato di partenza; changeState poi PATCH quando si scrive nella destinazione (quando la destinazione richiede un ruolo meno potente) | In OBSOLETE l’attributo non è modificabile (PR 4); regola del ruolo più basso (PR 18). |
 | Ripristino | Solo dopo un rifiuto HTTP esplicito e con dati identici; mai dopo timeout, 5xx o dubbi | Sicurezza dei dati. |
-| Storico dei rilasci | Solo promote verso RELEASED dei Physical Product, nello stesso PATCH del watermark; scala se Revision01 ≠ revisione corrente; Approver = nome e cognome | Richiesta del proprietario (PR 15), un solo PATCH per la velocità. |
+| Approvazione | Solo stato corrente: `ApprovedBy` (nome e cognome) e `ApprovedDate` (`GG/MM/AAAA HH:MM:SS`, ora locale) nei Physical Product a ogni promote verso RELEASED, nello stesso PATCH del watermark; svuotati tornando a PRIVATE/IN_WORK/FROZEN; invariati verso OBSOLETE e da OBSOLETE. I Drawing li gestiscono nativamente. Lo storico 01..03 della PR 15 non è più gestito | Cambio di scope del proprietario del 19/12/2026 (PR 18). |
 | Velocità | Fino a 6 righe in parallelo, letture indipendenti in parallelo | Richiesta del proprietario (PR 15). |
 | Batch | Letture in batch (PR 16); scritture in gruppo per contesto (bulkupdate) e per contesto + destinazione (changeState), divisione a metà se rifiutate, ripristino per oggetto, esclusione preventiva degli oggetti bloccati da altri (PR 17) | Richiesta del proprietario: minimizzare le chiamate. |
 | Dry Run | Interruttore ricordato con `widget.setValue("dryRun")` | PR 4, PR 11. |
@@ -49,11 +49,11 @@
 | 15 | Storico dei rilasci (Revision/Approver/ApprovedDate 01..03) scritto prima del rilascio con scalatura; righe in parallelo (6). |
 | 16 | Letture in batch (getNextStates fino a 100, ricerca 6W con OR), caricamento 20 righe alla volta, verifica dalle risposte di PATCH e changeState (4 chiamate per oggetto invece di 6). Collaudata dal proprietario sul tenant: funziona ed è decisamente più veloce. |
 | 17 | Esecuzione in batch: bulkupdate per le parti, changeState multiplo, divisione a metà dei gruppi rifiutati, oggetti bloccati da altri esclusi prima di scrivere. Collaudata dal proprietario sul tenant: funziona. |
+| 18 | Nuovo scope: solo stato corrente (Contributor/Author/Leader in PRIVATE e IN_WORK, Owner o Administrator in FROZEN e RELEASED, Administrator in OBSOLETE). Watermark `3D`/`2D <stato>`, `ApprovedBy` e `ApprovedDate` sui Physical Product all’approvazione (svuotati tornando in lavorazione), tolto lo storico 01..03; scrittura nello stato che richiede il ruolo più basso, cambio di stato con il ruolo più basso offerto da getNextStates, blocco con motivo se il ruolo manca. |
 
 ## Domande aperte
 
-- **Retrocessione da RELEASED a FROZEN:** con la regola attuale richiede l’Owner, perché si esce da RELEASED. Il proprietario non ha confermato se è l’interpretazione voluta.
 - **Demote non elencati nei requisiti originali:** oggi sono ammessi tutti quelli restituiti da getNextStates. Da confermare.
-- **Storico dei rilasci:** il formato e il fuso orario di `ApprovedDate01` accettati dal PATCH non sono verificati; i Drawing restano esclusi finché non hanno gli attributi; da OBSOLETE → RELEASED (demote) lo storico non si scrive.
+- **Approvazione (PR 18):** da verificare sul tenant che `ApprovedBy` e `ApprovedDate` esistano in `dseno:EnterpriseAttributes` dei Physical Product con questi nomi, che siano stringhe e che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS`. Da verificare anche se getNextStates cambia davvero secondo il ruolo.
 - **Scritture in batch** (PR 17): funzionano sul tenant (collaudo del 18/12/2026). Resta da documentare con un log reale la forma della risposta di `bulkupdate` e il comportamento con un oggetto rifiutato nel gruppo.
 - Le verifiche sul tenant ancora da fare sono elencate in fondo a `docs/tenant-3dexperience.md`.

@@ -148,7 +148,6 @@ function _finallyRethrows(body, finalizer) {
   }
   return finalizer(false, result);
 }
-var _iteratorSymbol = /*#__PURE__*/typeof Symbol !== "undefined" ? Symbol.iterator || (Symbol.iterator = Symbol("Symbol.iterator")) : "@@iterator";
 function _settle(pact, state, value) {
   if (!pact.s) {
     if (value instanceof _Pact) {
@@ -242,6 +241,7 @@ function _forTo(array, body, check) {
   _cycle();
   return pact;
 }
+var _iteratorSymbol = /*#__PURE__*/typeof Symbol !== "undefined" ? Symbol.iterator || (Symbol.iterator = Symbol("Symbol.iterator")) : "@@iterator";
 function _forOf(target, body, check) {
   if (typeof target[_iteratorSymbol] === "function") {
     var _cycle2 = function _cycle(result) {
@@ -306,19 +306,19 @@ function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupport
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t["return"]) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
 function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
 function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
-function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _toArray(r) { return _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof t || !t) return t; for (var i, o, r = _toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != _typeof(o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
-function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e["return"]; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 (function () {
   "use strict";
@@ -333,17 +333,17 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         var _pc$role, _pc$organization, _pc$collabspace;
         var couples = new Set(),
           contexts = [];
-        var _iterator14 = _createForOfIteratorHelper(person.collabspaces || []),
-          _step14;
+        var _iterator15 = _createForOfIteratorHelper(person.collabspaces || []),
+          _step15;
         try {
-          for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
-            var space = _step14.value;
-            var _iterator15 = _createForOfIteratorHelper(space.couples || []),
-              _step15;
+          for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
+            var space = _step15.value;
+            var _iterator16 = _createForOfIteratorHelper(space.couples || []),
+              _step16;
             try {
-              for (_iterator15.s(); !(_step15 = _iterator15.n()).done;) {
+              for (_iterator16.s(); !(_step16 = _iterator16.n()).done;) {
                 var _pair$role, _pair$organization;
-                var pair = _step15.value;
+                var pair = _step16.value;
                 var parts = [(_pair$role = pair.role) === null || _pair$role === void 0 ? void 0 : _pair$role.name, (_pair$organization = pair.organization) === null || _pair$organization === void 0 ? void 0 : _pair$organization.name, space.name];
                 if (!parts.every(function (p) {
                   return typeof p === "string" && p;
@@ -356,15 +356,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 });
               }
             } catch (err) {
-              _iterator15.e(err);
+              _iterator16.e(err);
             } finally {
-              _iterator15.f();
+              _iterator16.f();
             }
           }
         } catch (err) {
-          _iterator14.e(err);
+          _iterator15.e(err);
         } finally {
-          _iterator14.f();
+          _iterator15.f();
         }
         var pc = person.preferredcredentials;
         var preferred = {
@@ -380,7 +380,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         contexts.sort(function (a, b) {
           return (a.space + "." + a.role).localeCompare(b.space + "." + b.role);
         });
-        // Nome e cognome per Approver01; il login se mancano.
+        // Nome e cognome per ApprovedBy; il login se mancano.
         var name = [person.firstname, person.lastname].filter(function (p) {
           return typeof p === "string" && p;
         }).join(" ") || (typeof person.name === "string" ? person.name : "");
@@ -399,16 +399,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var dryRun = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : true;
     var record = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : function () {};
     try {
-      var _plan$access2, _plan$access3;
-      // Ordine inverso: cambio di stato, verifica, poi PATCH con il cestamp letto nel nuovo stato.
+      var _access$write2, _access$move2;
+      // Ordine inverso: cambio di stato, verifica, poi PATCH nello stato di destinazione con il cestamp letto dopo il cambio.
       // Lo stato non viene mai riportato indietro in automatico.
-      var changeThenWrite = function changeThenWrite(move) {
+      var changeThenWrite = function changeThenWrite(move, approval) {
         try {
-          function _temp27() {
+          function _temp28() {
             return Promise.resolve(check("Verifica cambio di stato")).then(function (moved) {
-              function _temp25() {
+              function _temp26() {
                 return Promise.resolve(problem ? check("Verifica watermark") : written("Verifica watermark", response)).then(function (updated) {
-                  return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired ? result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato.")) : result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
+                  return !problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired && approvalConfirmed(pendingApproval, updated.approval) ? result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato.")) : result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
                 });
               }
               if (moved.state !== target) {
@@ -416,14 +416,16 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 return result("REVIEW", (failure ? message(failure) : t("Stato finale inatteso.")) + " " + t("Esito incerto o dati cambiati."));
               }
               if (moved.watermark !== before.watermark) return result("REVIEW", t("Watermark cambiato durante il cambio di stato. Aggiornamento sospeso."));
-              if (moved.watermark === desired) return result("COMPLETED", t("Stato verificato. Watermark già corretto."));
+              var pendingApproval = approval && !approvalSame(approval, moved.approval) ? approval : undefined;
+              if (moved.watermark === desired && !pendingApproval) return result("COMPLETED", t("Stato verificato. Watermark già corretto."));
               phase = "Aggiornamento watermark";
               log("PATCH", {
-                before: moved
+                before: moved,
+                approval: pendingApproval
               });
               var stamp, problem, response;
-              var _temp24 = _catch(function () {
-                return Promise.resolve(api.write(id, desired, moved.stamp, context)).then(function (_api$write2) {
+              var _temp25 = _catch(function () {
+                return Promise.resolve(api.write(id, desired, moved.stamp, writeContext, pendingApproval)).then(function (_api$write2) {
                   response = _api$write2;
                   stamp = stampOf(response);
                 });
@@ -433,7 +435,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   detail: message(e)
                 });
               });
-              return _temp24 && _temp24.then ? _temp24.then(_temp25) : _temp25(_temp24);
+              return _temp25 && _temp25.then ? _temp25.then(_temp26) : _temp26(_temp25);
             });
           }
           phase = "Cambio di stato";
@@ -443,8 +445,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             watermarkAfterChange: true
           });
           var failure;
-          var _temp26 = _catch(function () {
-            return Promise.resolve(api.promote(id, target, context)).then(function () {});
+          var _temp27 = _catch(function () {
+            return Promise.resolve(api.promote(id, target, moveContext)).then(function () {});
           }, function (e) {
             failure = e;
             log(move + "_ERROR", {
@@ -452,7 +454,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
               rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
             });
           });
-          return Promise.resolve(_temp26 && _temp26.then ? _temp26.then(_temp27) : _temp27(_temp26));
+          return Promise.resolve(_temp27 && _temp27.then ? _temp27.then(_temp28) : _temp28(_temp27));
         } catch (e) {
           return Promise.reject(e);
         }
@@ -490,8 +492,13 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       };
       var id = plan.id,
         target = plan.target;
-      var desired = watermarkFor(target);
-      var context = (_plan$access2 = plan.access) === null || _plan$access2 === void 0 ? void 0 : _plan$access2.context;
+      var kind = plan.kind;
+      var desired = watermarkFor(target, kind);
+      var access = plan.access;
+      // Senza access (test, demo senza utente) tutte le chiamate usano le credenziali correnti.
+      var writeContext = access === null || access === void 0 || (_access$write2 = access.write) === null || _access$write2 === void 0 ? void 0 : _access$write2.context,
+        moveContext = access === null || access === void 0 || (_access$move2 = access.move) === null || _access$move2 === void 0 ? void 0 : _access$move2.context;
+      var context = writeContext;
       var before,
         observed,
         phase = "Controllo iniziale",
@@ -515,32 +522,34 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           desired: desired,
           dryRun: dryRun,
           event: event,
-          context: context
+          context: writeContext,
+          moveContext: moveContext
         }, data));
       };
       var stampOf = function stampOf(value) {
         return value && _typeof(value) === "object" ? value.stamp : value;
       };
-      if ((_plan$access3 = plan.access) !== null && _plan$access3 !== void 0 && _plan$access3.error) return Promise.resolve(result("BLOCKED", plan.access.error));
+      if (access !== null && access !== void 0 && access.error) return Promise.resolve(result("BLOCKED", access.error));
       if (plan.lockedBy) return Promise.resolve(result("BLOCKED", t("Oggetto bloccato da {0}.", plan.lockedBy)));
       return Promise.resolve(_catch(function () {
-        // Lettura e transizioni disponibili in parallelo.
-        var nextPromise = api.nextStates(id, context);
+        // Lettura e transizioni disponibili (con il ruolo del cambio di stato) in parallelo.
+        var nextPromise = api.nextStates(id, moveContext);
         nextPromise["catch"](function () {});
         return Promise.resolve(check(phase)).then(function (_check) {
           before = _check;
           if (!same(plan, before)) return result("STALE", t("Dati modificati. Aggiorna la tabella."));
           phase = "Verifica destinazione";
           return Promise.resolve(nextPromise).then(function (next) {
-            var _exit6 = false;
-            function _temp23(_result7) {
-              var _exit7 = false;
-              if (_exit6) return _result7;
-              function _temp21(_result0) {
-                if (_exit7) return _result0;
-                function _temp19() {
-                  // changeState conferma lo stato raggiunto: con watermark e storico già verificati non serve rileggere.
-                  if (!failure && reached === target && updated.watermark === desired && (!release || historyConfirmed(release, updated.history))) {
+            var _exit5 = false;
+            function _temp24(_result6) {
+              var _exit6 = false;
+              if (_exit5) return _result6;
+              function _temp22(_result9) {
+                if (_exit6) return _result9;
+                function _temp20() {
+                  var done = approving ? " " + t("Approvazione scritta.") : "";
+                  // changeState conferma lo stato raggiunto: con watermark e approvazione già verificati non serve rileggere.
+                  if (!failure && reached === target && updated.watermark === desired && approvalConfirmed(approval, updated.approval)) {
                     observed = _objectSpread(_objectSpread({}, updated), {}, {
                       state: target
                     });
@@ -548,32 +557,33 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                       observed: observed,
                       source: "changeState"
                     });
-                    return result("COMPLETED", t("Stato e watermark verificati.") + (release ? " " + t("Storico rilascio scritto.") : ""));
+                    return result("COMPLETED", t("Stato e watermark verificati.") + done);
                   }
                   return Promise.resolve(check("Verifica cambio di stato")).then(function (_final) {
-                    function _temp17() {
+                    function _temp18() {
                       return Promise.resolve(check("Verifica ripristino")).then(function (restored) {
-                        return restored.state === before.state && restored.watermark === before.watermark && (!release || historySame(restored.history, before.history)) ? result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato.")) : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError)) : result("REVIEW", t("Ripristino non confermato. Verifica stato e attributo prima di intervenire."));
+                        return restored.state === before.state && restored.watermark === before.watermark && (!approval || approvalSame(restored.approval, before.approval)) ? result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato.")) : rollbackError !== null && rollbackError !== void 0 && rollbackError.rejected && same(restored, _final) ? result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError)) : result("REVIEW", t("Ripristino non confermato. Verifica stato e attributo prima di intervenire."));
                       });
                     }
-                    if (_final.state === target && _final.watermark === desired && (!release || historyConfirmed(release, _final.history))) return result("COMPLETED", (failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati.")) + (release ? " " + t("Storico rilascio scritto.") : ""));
+                    if (_final.state === target && _final.watermark === desired && approvalConfirmed(approval, _final.approval)) return result("COMPLETED", (failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati.")) + done);
                     if ((failure === null || failure === void 0 ? void 0 : failure.rejected) !== true || !same(_final, updated)) return result("REVIEW", (failure ? message(failure) : t("Stato finale inatteso.")) + " " + t("Esito incerto o dati cambiati. Nessun ripristino."));
-                    if (before.watermark === desired && !release) return result("FAILED", message(failure) + " " + t("Watermark già corretto, nessuna modifica."));
+                    if (before.watermark === desired && !approval) return result("FAILED", message(failure) + " " + t("Watermark già corretto, nessuna modifica."));
                     phase = "Ripristino";
                     log("ROLLBACK", {
                       original: before.watermark,
+                      approval: before.approval,
                       stamp: _final.stamp
                     });
                     var rollbackError;
-                    var _temp16 = _catch(function () {
-                      return Promise.resolve(api.write(id, before.watermark, _final.stamp, context, release ? before.history : undefined)).then(function () {});
+                    var _temp17 = _catch(function () {
+                      return Promise.resolve(api.write(id, before.watermark, _final.stamp, writeContext, approval ? before.approval : undefined)).then(function () {});
                     }, function (e) {
                       rollbackError = e;
                       log("ROLLBACK_ERROR", {
                         detail: message(e)
                       });
                     });
-                    return _temp16 && _temp16.then ? _temp16.then(_temp17) : _temp17(_temp16);
+                    return _temp17 && _temp17.then ? _temp17.then(_temp18) : _temp18(_temp17);
                   });
                 }
                 phase = "Cambio di stato";
@@ -582,8 +592,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   updated: updated
                 });
                 var failure, reached;
-                var _temp18 = _catch(function () {
-                  return Promise.resolve(api.promote(id, target, context)).then(function (_api$promote) {
+                var _temp19 = _catch(function () {
+                  return Promise.resolve(api.promote(id, target, moveContext)).then(function (_api$promote) {
                     reached = _api$promote;
                   });
                 }, function (e) {
@@ -593,23 +603,23 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                     rejected: (e === null || e === void 0 ? void 0 : e.rejected) === true
                   });
                 });
-                return _temp18 && _temp18.then ? _temp18.then(_temp19) : _temp19(_temp18);
+                return _temp19 && _temp19.then ? _temp19.then(_temp20) : _temp20(_temp19);
               }
               var updated = before;
-              var _temp20 = function () {
-                if (before.watermark !== desired || release) {
-                  function _temp15() {
+              var _temp21 = function () {
+                if (before.watermark !== desired || approval) {
+                  function _temp16() {
                     return Promise.resolve(problem ? check("Verifica watermark") : written("Verifica watermark", response)).then(function (_check2) {
                       updated = _check2;
                       if (problem !== null && problem !== void 0 && problem.rejected && same(before, updated)) {
-                        var _result8 = result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
-                        _exit7 = true;
-                        return _result8;
+                        var _result7 = result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
+                        _exit6 = true;
+                        return _result7;
                       }
-                      if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired || release && !historyConfirmed(release, updated.history)) {
-                        var _result9 = result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
-                        _exit7 = true;
-                        return _result9;
+                      if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired || !approvalConfirmed(approval, updated.approval)) {
+                        var _result8 = result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
+                        _exit6 = true;
+                        return _result8;
                       }
                     });
                   }
@@ -617,11 +627,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                   mutation = true;
                   log("PATCH", {
                     before: before,
-                    release: release
+                    approval: approval
                   });
                   var stamp, problem, response;
-                  var _temp14 = _catch(function () {
-                    return Promise.resolve(api.write(id, desired, before.stamp, context, release)).then(function (_api$write) {
+                  var _temp15 = _catch(function () {
+                    return Promise.resolve(api.write(id, desired, before.stamp, writeContext, approval)).then(function (_api$write) {
                       response = _api$write;
                       stamp = stampOf(response);
                     });
@@ -631,30 +641,38 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                       detail: message(e)
                     });
                   });
-                  return _temp14 && _temp14.then ? _temp14.then(_temp15) : _temp15(_temp14);
+                  return _temp15 && _temp15.then ? _temp15.then(_temp16) : _temp16(_temp15);
                 }
               }();
-              return _temp20 && _temp20.then ? _temp20.then(_temp21) : _temp21(_temp20);
+              return _temp21 && _temp21.then ? _temp21.then(_temp22) : _temp22(_temp21);
             }
             if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target)) return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
             var move = direction(before.state, target);
-            // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
-            // Promote verso RELEASED: storico dei rilasci scritto nello stesso PATCH del watermark, prima del cambio di stato.
-            var afterChange = before.state === "OBSOLETE";
+            // Stato in cui si scrivono gli attributi: scelto da accessFor; senza access, dopo il cambio solo da OBSOLETE.
+            // Approvazione (Physical Product): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
+            // Valori già uguali: nulla da scrivere per l'approvazione.
+            var afterChange = access !== null && access !== void 0 && access.write ? access.write.after : before.state === "OBSOLETE";
             var user = api.user || "";
-            var release = move === "PROMOTE" && target === "RELEASED" && before.history && !afterChange ? releaseHistory(before.history, before.revision, user, releaseDate(new Date())) : undefined;
-            if (release && !user) return result("BLOCKED", t("Utente corrente non disponibile per Approver01."));
-            var releaseNote = release ? " " + t("Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.", release.Revision01, user, before.history.Revision01 !== before.revision ? ", " + t("valori precedenti scalati") : "") : "";
-            if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") + (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." + (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") + releaseNote + " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
-            var _temp22 = function () {
+            var approval = kind === "drawing" ? undefined : approvalFor(before.state, target, user, approvalDate(new Date()));
+            var approving = !!approval && target === "RELEASED";
+            if (approval && !before.approval) {
+              if (approving) return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
+              approval = undefined;
+            }
+            if (approving && !user) return result("BLOCKED", t("Utente corrente non disponibile per ApprovedBy."));
+            if (approval && !approving && approvalSame(approval, before.approval)) approval = undefined;
+            var roles = access ? " (" + (move === "PROMOTE" ? "promote" : "demote") + ", " + access.required + ")" : " (" + (move === "PROMOTE" ? "promote" : "demote") + ")";
+            var approvalNote = approving ? " " + t("Approvazione: ApprovedBy = {0}, ApprovedDate = {1}.", user, approval.ApprovedDate) : approval ? " " + t("ApprovedBy e ApprovedDate saranno svuotati.") : "";
+            if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + roles + "." + (afterChange ? " " + t("Gli attributi saranno scritti dopo il cambio di stato.") : "") + approvalNote + " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
+            var _temp23 = function () {
               if (afterChange) {
-                return Promise.resolve(changeThenWrite(move)).then(function (_await$changeThenWrit) {
-                  _exit6 = true;
+                return Promise.resolve(changeThenWrite(move, approval)).then(function (_await$changeThenWrit) {
+                  _exit5 = true;
                   return _await$changeThenWrit;
                 });
               }
             }();
-            return _temp22 && _temp22.then ? _temp22.then(_temp23) : _temp23(_temp22);
+            return _temp23 && _temp23.then ? _temp23.then(_temp24) : _temp24(_temp23);
           });
         });
       }, function (e) {
@@ -671,24 +689,33 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         var pending = typeof api.info === "function" ? api.info(id)["catch"](function () {
           return undefined;
         }) : Promise.resolve();
-        var nextPromise = api.nextStates(id, api.me ? widestContext(api.me, item) : undefined);
-        nextPromise["catch"](function () {});
+        // Transizioni lette con ogni ruolo candidato che l'utente può assumere nello space (corrente e Owner):
+        // per ogni destinazione si userà il ruolo più basso che la consente.
+        var roles = api.me && item.space && item.organization ? availableRoles(api.me, item) : [];
+        var reads = (roles.length ? roles : [undefined]).map(function (role) {
+          var promise = api.nextStates(id, role && contextOf(role, item));
+          promise["catch"](function () {});
+          return promise;
+        });
         {
           return _catch(function () {
             return Promise.resolve(pending).then(function (info) {
-              var _exit5 = false;
-              function _temp13(_result6) {
-                if (_exit5) return _result6;
+              function _temp14() {
+                if (failure && !all.length) return _objectSpread(_objectSpread({}, item), {}, {
+                  options: [],
+                  reason: message(failure)
+                });
                 // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
                 var at = states.indexOf(item.state);
                 var promotes = states.filter(function (s, i) {
-                  return i > at && next.includes(s);
+                  return i > at && all.includes(s);
                 });
                 var demotes = states.filter(function (s, i) {
-                  return i < at && next.includes(s);
+                  return i < at && all.includes(s);
                 }).reverse();
                 var options = [].concat(_toConsumableArray(promotes), _toConsumableArray(demotes));
                 return withAccess(api, _objectSpread(_objectSpread({}, item), {}, {
+                  next: roles.length ? next : undefined,
                   options: options,
                   target: options[0]
                 }));
@@ -701,20 +728,32 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 item.part = info.part;
                 item.typeIcon = info.typeIcon;
               }
-              var next;
-              var _temp12 = _catch(function () {
-                return Promise.resolve(nextPromise).then(function (_nextPromise) {
-                  next = _nextPromise;
+              var next = {},
+                all = [];
+              var failure;
+              var _temp13 = _forTo(reads, function (i) {
+                var _temp12 = _catch(function () {
+                  return Promise.resolve(reads[i]).then(function (list) {
+                    if (roles[i]) next[roles[i]] = list;
+                    var _iterator14 = _createForOfIteratorHelper(list),
+                      _step14;
+                    try {
+                      for (_iterator14.s(); !(_step14 = _iterator14.n()).done;) {
+                        var s = _step14.value;
+                        if (!all.includes(s)) all.push(s);
+                      }
+                    } catch (err) {
+                      _iterator14.e(err);
+                    } finally {
+                      _iterator14.f();
+                    }
+                  });
+                }, function (e) {
+                  failure = failure || e;
                 });
-              }, function (e) {
-                var _item$options$reason = _objectSpread(_objectSpread({}, item), {}, {
-                  options: [],
-                  reason: message(e)
-                });
-                _exit5 = true;
-                return _item$options$reason;
+                if (_temp12 && _temp12.then) return _temp12.then(function () {});
               });
-              return _temp12 && _temp12.then ? _temp12.then(_temp13) : _temp13(_temp12);
+              return _temp13 && _temp13.then ? _temp13.then(_temp14) : _temp14(_temp13);
             });
           }, function () {});
         }
@@ -722,11 +761,22 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     } catch (e) {
       return Promise.reject(e);
     }
-  }; // Ruolo e Security Context necessari per la destinazione scelta.
+  }; // Ruoli e Security Context per la destinazione scelta: dove scrivere gli attributi e con chi cambiare stato.
   var english = {
     "Errore senza dettagli": "Error without details",
-    "Owner richiesto": "Owner required",
-    "Ruolo corrente": "Current role",
+    "Gli attributi saranno scritti dopo il cambio di stato.": "The attributes will be written after the state change.",
+    "Approvazione scritta.": "Approval written.",
+    "Approvazione: ApprovedBy = {0}, ApprovedDate = {1}.": "Approval: ApprovedBy = {0}, ApprovedDate = {1}.",
+    "ApprovedBy e ApprovedDate saranno svuotati.": "ApprovedBy and ApprovedDate will be cleared.",
+    "Utente corrente non disponibile per ApprovedBy.": "Current user not available for ApprovedBy.",
+    "Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita.": "ApprovedBy and ApprovedDate attributes missing on the object. Transition not performed.",
+    "Attributi scritti in {0} con {1}": "Attributes written in {0} with {1}",
+    "o": "or",
+    "cambio di stato con {0}": "state change with {0}",
+    "Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.": "Attributes cannot be modified in {0} or in {1}. Transition cannot be performed.",
+    "Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.": "Writing the attributes in {0} requires role {1} in space {2}, which you cannot assume. Transition cannot be performed.",
+    "Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.": "No role you can assume in space {0} allows the move to {1}.",
+    "Nessun ruolo che puoi assumere nello space {0}.": "No role you can assume in space {0}.",
     "Space dell’oggetto non disponibile.": "Object space not available.",
     "Ruolo {0} non assegnato nello space {1}.": "Role {0} is not assigned in space {1}.",
     "Trascina uno o più Physical Product o Drawing dalla piattaforma.": "Drag one or more Physical Products or Drawings from the platform.",
@@ -738,20 +788,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     "Transizione non consentita o non più disponibile.": "Transition not allowed or no longer available.",
     "Transizione disponibile": "Transition available",
     "ruolo": "role",
-    "Il watermark sarà scritto dopo il cambio di stato.": "The watermark will be written after the state change.",
     "I permessi di scrittura saranno verificati dal server durante l’esecuzione.": "Write permissions will be checked by the server during execution.",
     "Watermark invariato. Cambio di stato non eseguito.": "Watermark unchanged. State change not performed.",
     "Aggiornamento non verificabile.": "Update could not be verified.",
     "Cambio di stato sospeso. Controlla l’oggetto.": "State change suspended. Check the object.",
     "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
     "Stato e watermark verificati.": "State and watermark verified.",
-    "Storico rilascio scritto.": "Release history written.",
     "Oggetto bloccato da {0}.": "Object locked by {0}.",
     "Risposta priva dell’oggetto richiesto.": "Response without the requested object.",
     "Risposta bulkupdate non riconosciuta.": "Unrecognized bulkupdate response.",
-    "Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.": "Release history: Revision01 = {0}, Approver01 = {1}{2}.",
-    "valori precedenti scalati": "previous values shifted",
-    "Utente corrente non disponibile per Approver01.": "Current user not available for Approver01.",
     "Stato finale inatteso.": "Unexpected final state.",
     "Esito incerto o dati cambiati. Nessun ripristino.": "Uncertain outcome or data changed. No rollback.",
     "Esito incerto o dati cambiati.": "Uncertain outcome or data changed.",
@@ -901,68 +946,40 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     var dslc = text.match(/^dslc:MaturityState(\w+)$/i);
     return (dslc ? dslc[1].replace(/([a-z])([A-Z])/g, "$1_$2") : text).toUpperCase().replace(/\s+/g, "_");
   };
-  var watermarkFor = function watermarkFor(target) {
-    return target === "RELEASED" ? "" : target;
+  // Watermark: "3D <stato>" per i Physical Product, "2D <stato>" per i Drawing (es. "3D IN WORK"); vuoto in RELEASED.
+  var watermarkFor = function watermarkFor(target, kind) {
+    return target === "RELEASED" ? "" : (kind === "drawing" ? "2D " : "3D ") + target.replace(/_/g, " ");
   };
-  // Storico dei rilasci sui Physical Product: tre gruppi Revision/Approver/ApprovedDate, 01 è il più recente.
-  var releaseFields = ["Revision", "Approver", "ApprovedDate"],
-    releaseSlots = ["01", "02", "03"];
-  var releaseKeys = releaseSlots.flatMap(function (n) {
-    return releaseFields.map(function (f) {
-      return f + n;
-    });
-  });
-  // Data nel formato restituito da 3DSpace per gli attributi data ("12/22/2026 6:15:47 PM"), in UTC.
-  function releaseDate(date) {
-    var h = date.getUTCHours(),
-      pad = function pad(n) {
-        return (n < 10 ? "0" : "") + n;
-      };
-    return date.getUTCMonth() + 1 + "/" + date.getUTCDate() + "/" + date.getUTCFullYear() + " " + ((h + 11) % 12 + 1) + ":" + pad(date.getUTCMinutes()) + ":" + pad(date.getUTCSeconds()) + " " + (h < 12 ? "AM" : "PM");
+  // Approvazione dei Physical Product (i Drawing la gestiscono nativamente): ApprovedBy e ApprovedDate.
+  var approvalKeys = ["ApprovedBy", "ApprovedDate"];
+  var workStates = ["PRIVATE", "IN_WORK", "FROZEN"];
+  // Data dell'approvazione nell'ora locale del browser: GG/MM/AAAA HH:MM:SS.
+  function approvalDate(date) {
+    var pad = function pad(n) {
+      return (n < 10 ? "0" : "") + n;
+    };
+    return pad(date.getDate()) + "/" + pad(date.getMonth() + 1) + "/" + date.getFullYear() + " " + pad(date.getHours()) + ":" + pad(date.getMinutes()) + ":" + pad(date.getSeconds());
   }
-  // Valori da scrivere prima del rilascio: se Revision01 non è la revisione corrente (anche se vuoto) i gruppi
-  // scalano di uno (02 → 03, 01 → 02, il vecchio 03 si perde), poi 01 riceve revisione, utente e data correnti.
-  function releaseHistory(history, revision, approver, date) {
-    var next = {};
-    var _iterator = _createForOfIteratorHelper(releaseKeys),
-      _step;
-    try {
-      for (_iterator.s(); !(_step = _iterator.n()).done;) {
-        var key = _step.value;
-        next[key] = history[key];
-      }
-    } catch (err) {
-      _iterator.e(err);
-    } finally {
-      _iterator.f();
-    }
-    if (history.Revision01 !== revision) for (var i = releaseSlots.length - 1; i > 0; i--) {
-      var _iterator2 = _createForOfIteratorHelper(releaseFields),
-        _step2;
-      try {
-        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-          var f = _step2.value;
-          next[f + releaseSlots[i]] = history[f + releaseSlots[i - 1]];
-        }
-      } catch (err) {
-        _iterator2.e(err);
-      } finally {
-        _iterator2.f();
-      }
-    }
-    next.Revision01 = revision;
-    next.Approver01 = approver;
-    next.ApprovedDate01 = date;
-    return next;
+  // Valori da scrivere per la transizione: un promote verso RELEASED è un'approvazione (utente e data correnti);
+  // tornando a uno stato di lavoro i valori si svuotano; negli altri casi restano come sono (undefined).
+  function approvalFor(from, to, user, date) {
+    if (to === "RELEASED" && states.indexOf(from) < states.indexOf(to)) return {
+      ApprovedBy: user,
+      ApprovedDate: date
+    };
+    if (workStates.includes(to)) return {
+      ApprovedBy: "",
+      ApprovedDate: ""
+    };
+    return undefined;
   }
-  // Verifica dopo il PATCH: tutto identico, tranne ApprovedDate01 che il server può riformattare (basta che sia valorizzato).
-  var historyConfirmed = function historyConfirmed(expected, actual) {
-    return !!actual && releaseKeys.every(function (k) {
-      return k === "ApprovedDate01" ? !!actual[k] : actual[k] === expected[k];
-    });
+  // Verifica: ApprovedBy identico; ApprovedDate identico se vuoto, altrimenti basta che sia valorizzato
+  // (il server può riformattare la data).
+  var approvalConfirmed = function approvalConfirmed(expected, actual) {
+    return !expected || !!actual && actual.ApprovedBy === expected.ApprovedBy && (expected.ApprovedDate ? !!actual.ApprovedDate : actual.ApprovedDate === "");
   };
-  var historySame = function historySame(a, b) {
-    return !a && !b || !!a && !!b && releaseKeys.every(function (k) {
+  var approvalSame = function approvalSame(a, b) {
+    return !a && !b || !!a && !!b && approvalKeys.every(function (k) {
       return a[k] === b[k];
     });
   };
@@ -984,47 +1001,141 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
   var direction = function direction(from, to) {
     return states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
   };
-  // Ruoli 3DEXPERIENCE. Owner serve solo quando si esce da RELEASED o OBSOLETE, dove solo
-  // l'Owner può modificare l'attributo; negli altri stati basta il ruolo corrente dell'utente.
-  var ownerRole = "VPLMProjectAdministrator";
+  // Ruoli 3DEXPERIENCE dal meno potente. Gli attributi si modificano con Contributor, Author o Leader (o più potenti)
+  // in PRIVATE e IN_WORK, con l'Owner o l'Administrator in FROZEN e RELEASED, solo con l'Administrator in OBSOLETE.
+  var ownerRole = "VPLMProjectAdministrator",
+    adminRole = "VPLMAdmin";
+  var workRoles = ["VPLMContributor", "VPLMCreator", "VPLMProjectLeader"];
   var roleLabels = {
     VPLMProjectAdministrator: "Owner",
     VPLMProjectLeader: "Leader",
     VPLMCreator: "Author",
     VPLMContributor: "Contributor",
     VPLMViewer: "Reader",
-    VPLMAdmin: "Admin"
+    VPLMAdmin: "Administrator"
   };
   var roleLabel = function roleLabel(role) {
     return roleLabels[role] || role;
   };
-  var needsOwner = function needsOwner(from) {
-    return from === "RELEASED" || from === "OBSOLETE";
+  // Candidati dal meno potente: Contributor, Author, Leader, il ruolo corrente se diverso (es. personalizzato), Owner, Administrator.
+  // Reader non scrive e non è mai candidato.
+  var candidateRoles = function candidateRoles(me) {
+    return [].concat(_toConsumableArray(workRoles), [me.preferred.role, ownerRole, adminRole]).filter(function (r, i, a) {
+      return r && r !== "VPLMViewer" && a.indexOf(r) === i;
+    });
+  };
+  var writeRoles = function writeRoles(me, state) {
+    return state === "PRIVATE" || state === "IN_WORK" ? candidateRoles(me) : state === "FROZEN" || state === "RELEASED" ? [ownerRole, adminRole] : state === "OBSOLETE" ? [adminRole] : [];
+  };
+  var rank = function rank(me, role) {
+    return candidateRoles(me).indexOf(role);
+  };
+  var contextOf = function contextOf(role, item) {
+    return [role, item.organization, item.space].join(".");
+  };
+  // Ruoli che l'utente può impersonare nello space dell'oggetto, dal meno potente.
+  var availableRoles = function availableRoles(me, item) {
+    return candidateRoles(me).filter(function (role) {
+      return me.couples.has(contextOf(role, item));
+    });
   };
   // me: { preferred: { role, organization, space }, couples: Set("ruolo.organizzazione.space") }
-  function accessFor(me, item, target) {
-    var owner = needsOwner(item.state);
-    var role = owner ? ownerRole : me.preferred.role;
-    var access = {
-      role: role,
-      label: roleLabel(role),
-      required: owner ? t("Owner richiesto") : t("Ruolo corrente")
+  // next: { ruolo: stati raggiungibili secondo getNextStates con quel ruolo } (facoltativo).
+  // Scrittura: tra lo stato di partenza e quello di destinazione si sceglie quello in cui gli attributi
+  // sono modificabili con il ruolo meno potente che l'utente può assumere; a parità si scrive prima del
+  // cambio di stato (ripristinabile). Cambio di stato: il ruolo meno potente con cui getNextStates offre la destinazione.
+  // Calcolato al caricamento: se manca un ruolo la riga è subito bloccata con il motivo.
+  function accessFor(me, item, target, next) {
+    var _access$write, _access$move;
+    if (!item.space || !item.organization) return {
+      error: t("Space dell’oggetto non disponibile."),
+      required: "",
+      label: "—"
     };
-    if (!item.space || !item.organization) return _objectSpread(_objectSpread({}, access), {}, {
-      error: t("Space dell’oggetto non disponibile.")
+    var roles = availableRoles(me, item);
+    var phases = [{
+      after: false,
+      state: item.state
+    }, {
+      after: true,
+      state: target
+    }].map(function (p) {
+      return _objectSpread(_objectSpread({}, p), {}, {
+        roles: writeRoles(me, p.state)
+      });
     });
-    access.context = [role, item.organization, item.space].join(".");
-    if (!me.couples.has(access.context)) access.error = t("Ruolo {0} non assegnato nello space {1}.", access.label, item.space);
-    return access;
-  }
-  // Per leggere le transizioni si usa il ruolo più ampio che l'utente ha nello space dell'oggetto.
-  function widestContext(me, item) {
-    for (var _i = 0, _arr = [ownerRole, me.preferred.role]; _i < _arr.length; _i++) {
-      var role = _arr[_i];
-      var context = [role, item.organization, item.space].join(".");
-      if (me.couples.has(context)) return context;
+    var options = [];
+    var _iterator = _createForOfIteratorHelper(phases),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var p = _step.value;
+        var _iterator2 = _createForOfIteratorHelper(p.roles),
+          _step2;
+        try {
+          for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+            var role = _step2.value;
+            options.push(_objectSpread(_objectSpread({}, p), {}, {
+              role: role
+            }));
+          }
+        } catch (err) {
+          _iterator2.e(err);
+        } finally {
+          _iterator2.f();
+        }
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
     }
-    return undefined;
+    var byRank = function byRank(a, b) {
+      return rank(me, a.role) - rank(me, b.role) || (a.after ? 1 : 0) - (b.after ? 1 : 0);
+    };
+    var usable = options.filter(function (o) {
+      return roles.includes(o.role);
+    }).sort(byRank);
+    var allowed = function allowed(role) {
+      return !next || !next[role] || next[role].includes(target);
+    };
+    var moveRole = roles.find(function (role) {
+      return (!next || next[role]) && allowed(role);
+    });
+    var write = usable[0],
+      access = {};
+    if (write) access.write = {
+      role: write.role,
+      after: write.after,
+      state: write.state,
+      context: contextOf(write.role, item)
+    };
+    if (moveRole) access.move = {
+      role: moveRole,
+      context: contextOf(moveRole, item)
+    };
+    var used = [write === null || write === void 0 ? void 0 : write.role, moveRole].filter(function (r, i, a) {
+      return r && a.indexOf(r) === i;
+    }).sort(function (a, b) {
+      return rank(me, a) - rank(me, b);
+    });
+    access.role = used[used.length - 1];
+    access.label = used.map(roleLabel).join(" + ");
+    access.context = ((_access$write = access.write) === null || _access$write === void 0 ? void 0 : _access$write.context) || ((_access$move = access.move) === null || _access$move === void 0 ? void 0 : _access$move.context);
+    if (write) access.required = t("Attributi scritti in {0} con {1}", stateLabel(write.state), roleLabel(write.role)) + (moveRole ? "; " + t("cambio di stato con {0}", roleLabel(moveRole)) : "");else access.required = "";
+    access.label = access.label || "—";
+    if (!options.length) access.error = t("Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.", stateLabel(item.state), stateLabel(target));else if (!write) {
+      // Lo stato che richiede il ruolo meno potente: è quello indicato all'utente.
+      var best = phases.filter(function (p) {
+        return p.roles.length;
+      }).sort(function (a, b) {
+        return rank(me, a.roles[0]) - rank(me, b.roles[0]);
+      })[0];
+      var names = best.roles.map(roleLabel).join(" " + t("o") + " ");
+      access.label = roleLabel(best.roles[0]);
+      access.error = t("Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.", stateLabel(best.state), names, item.space);
+    } else if (!moveRole) access.error = roles.length ? t("Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.", item.space, stateLabel(target)) : t("Nessun ruolo che puoi assumere nello space {0}.", item.space);
+    return access;
   }
   var kinds = {
     product: {
@@ -1058,7 +1169,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     });
   }
   function withAccess(api, plan) {
-    plan.access = api.me && plan.target ? accessFor(api.me, plan, plan.target) : undefined;
+    plan.access = api.me && plan.target ? accessFor(api.me, plan, plan.target, plan.next) : undefined;
     return plan;
   }
   function discover(compass) {
@@ -1326,15 +1437,15 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     }; // dseng:EngItem/bulkupdate: fino a 50 Physical Product, ognuno con il suo cestamp. Un solo oggetto usa il PATCH singolo.
     var fetch = function fetch(id, context) {
       try {
-        var _exit8 = false;
-        function _temp29(_result10) {
-          if (_exit8) return _result10;
+        var _exit7 = false;
+        function _temp30(_result1) {
+          if (_exit7) return _result1;
           throw last;
         }
         // Tipo noto dal drop; altrimenti si prova Engineering e, se rifiutato, Drawing.
         var order = known.has(id) ? [known.get(id)] : ["product", "drawing"];
         var last;
-        var _temp28 = _forOf(order, function (kind) {
+        var _temp29 = _forOf(order, function (kind) {
           return _catch(function () {
             return Promise.resolve(request(item(id, kind) + "?$mask=" + models[kind].mask, "GET", undefined, context)).then(function (_request2) {
               var m = member(_request2, id);
@@ -1343,7 +1454,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
                 kind: kind,
                 m: m
               };
-              _exit8 = true;
+              _exit7 = true;
               return _kind$m;
             });
           }, function (e) {
@@ -1351,9 +1462,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             if (!e.rejected) throw e;
           });
         }, function () {
-          return _exit8;
+          return _exit7;
         });
-        return Promise.resolve(_temp28 && _temp28.then ? _temp28.then(_temp29) : _temp29(_temp28));
+        return Promise.resolve(_temp29 && _temp29.then ? _temp29.then(_temp30) : _temp30(_temp29));
       } catch (e) {
         return Promise.reject(e);
       }
@@ -1419,13 +1530,14 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
       var state = technical(m.state);
       if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
-      // Storico dei rilasci: solo se l'oggetto ha tutti e nove gli attributi (oggi i Physical Product).
+      // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (i Physical Product; i Drawing la gestiscono nativamente).
       var ea = m[model.attributes] || {};
-      var history = releaseKeys.every(function (k) {
+      var approval = kind === "product" && approvalKeys.every(function (k) {
         return typeof ea[k] === "string";
-      }) ? Object.fromEntries(releaseKeys.map(function (k) {
-        return [k, ea[k]];
-      })) : undefined;
+      }) ? {
+        ApprovedBy: ea.ApprovedBy,
+        ApprovedDate: ea.ApprovedDate
+      } : undefined;
       return {
         id: id,
         kind: kind,
@@ -1434,7 +1546,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         state: state,
         watermark: watermark,
         stamp: m.cestamp,
-        history: history,
+        approval: approval,
         space: typeof m.collabspace === "string" ? m.collabspace : "",
         organization: typeof m.organization === "string" ? m.organization : "",
         // Riserva da dseng (chiave "reservedby" sul tenant); i Drawing non la espongono: vale la ricerca 6W.
@@ -1658,7 +1770,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
 
   // La demo è disponibile solo fuori da UWA e non chiama servizi remoti.
   function demo() {
-    var examples = [["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"], ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"], ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"], ["product", "Albero di trasmissione", "C.1", "FROZEN", "RELEASED", "IN_WORK"], ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"], ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"]];
+    var examples = [["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"], ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"], ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"], ["product", "Albero di trasmissione", "C.1", "RELEASED", "OBSOLETE", "FROZEN"], ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"], ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"], ["product", "Staffa di supporto", "A.3", "FROZEN", "RELEASED", "IN_WORK"], ["product", "Coperchio", "B.2", "RELEASED", "FROZEN", "IN_WORK"]];
     var data = new Map(examples.map(function (_ref3, i) {
       var _ref4 = _toArray(_ref3),
         kind = _ref4[0],
@@ -1667,26 +1779,24 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         state = _ref4[3],
         next = _arrayLikeToArray(_ref4).slice(4);
       var id = (i + 1).toString().padStart(32, "0");
+      var approved = state === "RELEASED" || state === "OBSOLETE";
       return [id, {
         id: id,
         kind: kind,
         title: title,
         revision: revision,
         state: state,
-        watermark: watermarkFor(state),
+        watermark: watermarkFor(state, kind),
         stamp: "1",
         next: next,
         space: i === 3 ? "Fornitori" : "Progettazione",
         organization: "Azienda",
         reservedBy: "",
         modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString(),
-        history: kind === "product" ? Object.fromEntries(releaseKeys.map(function (k) {
-          return [k, i === 3 && /01$/.test(k) ? {
-            Revision01: "B.1",
-            Approver01: "Utente Demo",
-            ApprovedDate01: "11/4/2026 3:20:00 PM"
-          }[k] : ""];
-        })) : undefined
+        approval: kind === "product" ? {
+          ApprovedBy: approved ? "Utente Demo" : "",
+          ApprovedDate: approved ? "04/11/2026 15:20:00" : ""
+        } : undefined
       }];
     }));
     var ids = _toConsumableArray(data.keys());
@@ -1712,7 +1822,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
             next = _data$get.next,
             item = _objectWithoutProperties(_data$get, _excluded);
           return Promise.resolve(_objectSpread(_objectSpread({}, item), {}, {
-            history: item.history && _objectSpread({}, item.history)
+            approval: item.approval && _objectSpread({}, item.approval)
           }));
         } catch (e) {
           return Promise.reject(e);
@@ -1741,11 +1851,11 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       write: function write(id, value, stamp, context, extra) {
         try {
           var item = data.get(id);
-          // La policy della demo vieta la scrittura negli stati FROZEN e OBSOLETE.
-          if (["FROZEN", "OBSOLETE"].includes(item.state)) throw rejected("Scrittura negata in " + item.state + ".");
+          // La policy della demo vieta la scrittura in OBSOLETE.
+          if (item.state === "OBSOLETE") throw rejected("Scrittura negata in " + item.state + ".");
           if (stamp !== item.stamp) throw rejected("Conflitto di modifica.");
           item.watermark = value;
-          if (extra && item.history) Object.assign(item.history, extra);
+          if (extra && item.approval) Object.assign(item.approval, extra);
           item.stamp = String(Number(stamp) + 1);
           return Promise.resolve(item.stamp);
         } catch (e) {
@@ -2334,7 +2444,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       label: "Watermark",
       width: 170,
       sort: function sort(r) {
-        return r.plan ? r.plan.watermark + " " + watermarkFor(r.plan.target) : "";
+        return r.plan ? r.plan.watermark + " " + watermarkFor(r.plan.target, r.plan.kind) : "";
       }
     }, {
       key: "outcome",
@@ -2348,8 +2458,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     };
     try {
       var saved = JSON.parse((local ? window.localStorage.getItem("approval.columns") : platform.uwa.getValue("columns")) || "{}");
-      for (var _i2 = 0, _columns = columns; _i2 < _columns.length; _i2++) {
-        var c = _columns[_i2];
+      for (var _i = 0, _columns = columns; _i < _columns.length; _i++) {
+        var c = _columns[_i];
         if (saved[c.key] >= 40 && saved[c.key] <= 900) c.width = saved[c.key];
       }
     } catch (e) {/* larghezze predefinite */}
@@ -2376,7 +2486,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
     all.type = "checkbox";
     all.setAttribute("aria-label", t("Seleziona tutti gli oggetti disponibili"));
     var _loop2 = function _loop2() {
-      var c = _columns2[_i3];
+      var c = _columns2[_i2];
       colgroup.append(document.createElement("col"));
       var th = document.createElement("th");
       if (c.fixed) {
@@ -2416,7 +2526,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       th.append(grip);
       headRow.append(th);
     };
-    for (var _i3 = 0, _columns2 = columns; _i3 < _columns2.length; _i3++) {
+    for (var _i2 = 0, _columns2 = columns; _i2 < _columns2.length; _i2++) {
       if (_loop2()) continue;
     }
     applyWidths();
@@ -2717,7 +2827,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           var role = cell("role"),
             access = p === null || p === void 0 ? void 0 : p.access;
           if (access) {
-            role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
+            role.append(element("span", access.label, access.error ? "error" : [ownerRole, adminRole].includes(access.role) ? "warn" : ""));
             role.title = access.required + (access.context ? " · " + access.context : "");
             if (access.error) {
               role.append(element("span", access.error, "detail"));
@@ -2732,10 +2842,10 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           if (p !== null && p !== void 0 && p.target) {
             var select = document.createElement("select");
             select.setAttribute("aria-label", t("Destinazione {0}", r.id));
-            for (var _i4 = 0, _arr2 = [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]; _i4 < _arr2.length; _i4++) {
-              var _arr2$_i = _slicedToArray(_arr2[_i4], 2),
-                move = _arr2$_i[0],
-                _label = _arr2$_i[1];
+            for (var _i3 = 0, _arr = [["PROMOTE", "Promote"], ["DEMOTE", "Demote"]]; _i3 < _arr.length; _i3++) {
+              var _arr$_i = _slicedToArray(_arr[_i3], 2),
+                move = _arr$_i[0],
+                _label = _arr$_i[1];
               var group = document.createElement("optgroup");
               group.label = _label;
               var _iterator1 = _createForOfIteratorHelper(p.options),
@@ -2772,7 +2882,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
           var mark = cell("watermark");
           if (p) {
             mark.append(valueText(p.watermark));
-            if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
+            if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target, p.kind)));
           } else mark.textContent = "—";
           var _statuses$r$status = _slicedToArray(statuses[r.status], 2),
             label = _statuses$r$status[0],
@@ -2893,8 +3003,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       render();
     };
     all.onchange = function () {
-      for (var _i5 = 0, _rows = rows; _i5 < _rows.length; _i5++) {
-        var row = _rows[_i5];
+      for (var _i4 = 0, _rows = rows; _i4 < _rows.length; _i4++) {
+        var row = _rows[_i4];
         row.selected = eligible(row) && all.checked;
       }
       render();
@@ -3137,8 +3247,8 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
       filteredIds: filteredIds,
       searchInfo: searchInfo,
       searchService: searchService,
-      releaseHistory: releaseHistory,
-      releaseDate: releaseDate
+      approvalFor: approvalFor,
+      approvalDate: approvalDate
     };
   }
 })();

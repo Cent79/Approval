@@ -131,8 +131,18 @@ html,body { height:100%;margin:0 }
 // Testi in italiano nel codice, traduzione inglese qui; le altre lingue usano l'inglese.
 const english = {
   "Errore senza dettagli": "Error without details",
-  "Owner richiesto": "Owner required",
-  "Ruolo corrente": "Current role",
+  "Gli attributi saranno scritti dopo il cambio di stato.": "The attributes will be written after the state change.",
+  "Approvazione scritta.": "Approval written.",
+  "Approvazione: ApprovedBy = {0}, ApprovedDate = {1}.": "Approval: ApprovedBy = {0}, ApprovedDate = {1}.",
+  "ApprovedBy e ApprovedDate saranno svuotati.": "ApprovedBy and ApprovedDate will be cleared.",
+  "Utente corrente non disponibile per ApprovedBy.": "Current user not available for ApprovedBy.",
+  "Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita.": "ApprovedBy and ApprovedDate attributes missing on the object. Transition not performed.",
+  "Attributi scritti in {0} con {1}": "Attributes written in {0} with {1}", "o": "or",
+  "cambio di stato con {0}": "state change with {0}",
+  "Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.": "Attributes cannot be modified in {0} or in {1}. Transition cannot be performed.",
+  "Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.": "Writing the attributes in {0} requires role {1} in space {2}, which you cannot assume. Transition cannot be performed.",
+  "Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.": "No role you can assume in space {0} allows the move to {1}.",
+  "Nessun ruolo che puoi assumere nello space {0}.": "No role you can assume in space {0}.",
   "Space dell’oggetto non disponibile.": "Object space not available.",
   "Ruolo {0} non assegnato nello space {1}.": "Role {0} is not assigned in space {1}.",
   "Trascina uno o più Physical Product o Drawing dalla piattaforma.": "Drag one or more Physical Products or Drawings from the platform.",
@@ -144,20 +154,15 @@ const english = {
   "Transizione non consentita o non più disponibile.": "Transition not allowed or no longer available.",
   "Transizione disponibile": "Transition available",
   "ruolo": "role",
-  "Il watermark sarà scritto dopo il cambio di stato.": "The watermark will be written after the state change.",
   "I permessi di scrittura saranno verificati dal server durante l’esecuzione.": "Write permissions will be checked by the server during execution.",
   "Watermark invariato. Cambio di stato non eseguito.": "Watermark unchanged. State change not performed.",
   "Aggiornamento non verificabile.": "Update could not be verified.",
   "Cambio di stato sospeso. Controlla l’oggetto.": "State change suspended. Check the object.",
   "Stato e watermark confermati dopo errore REST.": "State and watermark confirmed after a REST error.",
   "Stato e watermark verificati.": "State and watermark verified.",
-  "Storico rilascio scritto.": "Release history written.",
   "Oggetto bloccato da {0}.": "Object locked by {0}.",
   "Risposta priva dell’oggetto richiesto.": "Response without the requested object.",
   "Risposta bulkupdate non riconosciuta.": "Unrecognized bulkupdate response.",
-  "Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.": "Release history: Revision01 = {0}, Approver01 = {1}{2}.",
-  "valori precedenti scalati": "previous values shifted",
-  "Utente corrente non disponibile per Approver01.": "Current user not available for Approver01.",
   "Stato finale inatteso.": "Unexpected final state.",
   "Esito incerto o dati cambiati. Nessun ripristino.": "Uncertain outcome or data changed. No rollback.",
   "Esito incerto o dati cambiati.": "Uncertain outcome or data changed.",
@@ -262,62 +267,93 @@ const technical = value => {
   const dslc = text.match(/^dslc:MaturityState(\w+)$/i);
   return (dslc ? dslc[1].replace(/([a-z])([A-Z])/g, "$1_$2") : text).toUpperCase().replace(/\s+/g, "_");
 };
-const watermarkFor = target => target === "RELEASED" ? "" : target;
-// Storico dei rilasci sui Physical Product: tre gruppi Revision/Approver/ApprovedDate, 01 è il più recente.
-const releaseFields = ["Revision", "Approver", "ApprovedDate"], releaseSlots = ["01", "02", "03"];
-const releaseKeys = releaseSlots.flatMap(n => releaseFields.map(f => f + n));
-// Data nel formato restituito da 3DSpace per gli attributi data ("12/22/2026 6:15:47 PM"), in UTC.
-function releaseDate(date) {
-  const h = date.getUTCHours(), pad = n => (n < 10 ? "0" : "") + n;
-  return (date.getUTCMonth() + 1) + "/" + date.getUTCDate() + "/" + date.getUTCFullYear() + " " +
-    ((h + 11) % 12 + 1) + ":" + pad(date.getUTCMinutes()) + ":" + pad(date.getUTCSeconds()) + " " + (h < 12 ? "AM" : "PM");
+// Watermark: "3D <stato>" per i Physical Product, "2D <stato>" per i Drawing (es. "3D IN WORK"); vuoto in RELEASED.
+const watermarkFor = (target, kind) => target === "RELEASED" ? "" : (kind === "drawing" ? "2D " : "3D ") + target.replace(/_/g, " ");
+// Approvazione dei Physical Product (i Drawing la gestiscono nativamente): ApprovedBy e ApprovedDate.
+const approvalKeys = ["ApprovedBy", "ApprovedDate"];
+const workStates = ["PRIVATE", "IN_WORK", "FROZEN"];
+// Data dell'approvazione nell'ora locale del browser: GG/MM/AAAA HH:MM:SS.
+function approvalDate(date) {
+  const pad = n => (n < 10 ? "0" : "") + n;
+  return pad(date.getDate()) + "/" + pad(date.getMonth() + 1) + "/" + date.getFullYear() + " " +
+    pad(date.getHours()) + ":" + pad(date.getMinutes()) + ":" + pad(date.getSeconds());
 }
-// Valori da scrivere prima del rilascio: se Revision01 non è la revisione corrente (anche se vuoto) i gruppi
-// scalano di uno (02 → 03, 01 → 02, il vecchio 03 si perde), poi 01 riceve revisione, utente e data correnti.
-function releaseHistory(history, revision, approver, date) {
-  const next = {};
-  for (const key of releaseKeys) next[key] = history[key];
-  if (history.Revision01 !== revision)
-    for (let i = releaseSlots.length - 1; i > 0; i--)
-      for (const f of releaseFields) next[f + releaseSlots[i]] = history[f + releaseSlots[i - 1]];
-  next.Revision01 = revision; next.Approver01 = approver; next.ApprovedDate01 = date;
-  return next;
+// Valori da scrivere per la transizione: un promote verso RELEASED è un'approvazione (utente e data correnti);
+// tornando a uno stato di lavoro i valori si svuotano; negli altri casi restano come sono (undefined).
+function approvalFor(from, to, user, date) {
+  if (to === "RELEASED" && states.indexOf(from) < states.indexOf(to)) return { ApprovedBy: user, ApprovedDate: date };
+  if (workStates.includes(to)) return { ApprovedBy: "", ApprovedDate: "" };
+  return undefined;
 }
-// Verifica dopo il PATCH: tutto identico, tranne ApprovedDate01 che il server può riformattare (basta che sia valorizzato).
-const historyConfirmed = (expected, actual) => !!actual && releaseKeys.every(k =>
-  k === "ApprovedDate01" ? !!actual[k] : actual[k] === expected[k]);
-const historySame = (a, b) => !a && !b || !!a && !!b && releaseKeys.every(k => a[k] === b[k]);
+// Verifica: ApprovedBy identico; ApprovedDate identico se vuoto, altrimenti basta che sia valorizzato
+// (il server può riformattare la data).
+const approvalConfirmed = (expected, actual) => !expected || !!actual && actual.ApprovedBy === expected.ApprovedBy &&
+  (expected.ApprovedDate ? !!actual.ApprovedDate : actual.ApprovedDate === "");
+const approvalSame = (a, b) => !a && !b || !!a && !!b && approvalKeys.every(k => a[k] === b[k]);
 const validId = id => typeof id === "string" && /^[a-f0-9]{32}$/i.test(id);
 const same = (a, b) => a.stamp === b.stamp && a.state === b.state && a.watermark === b.watermark;
 const message = error => error?.message || t("Errore senza dettagli");
 const rejected = description => Object.assign(new Error(description), { rejected: true });
 // Promote se la destinazione segue lo stato attuale nel grafo, demote se lo precede.
 const direction = (from, to) => states.indexOf(to) > states.indexOf(from) ? "PROMOTE" : "DEMOTE";
-// Ruoli 3DEXPERIENCE. Owner serve solo quando si esce da RELEASED o OBSOLETE, dove solo
-// l'Owner può modificare l'attributo; negli altri stati basta il ruolo corrente dell'utente.
-const ownerRole = "VPLMProjectAdministrator";
+// Ruoli 3DEXPERIENCE dal meno potente. Gli attributi si modificano con Contributor, Author o Leader (o più potenti)
+// in PRIVATE e IN_WORK, con l'Owner o l'Administrator in FROZEN e RELEASED, solo con l'Administrator in OBSOLETE.
+const ownerRole = "VPLMProjectAdministrator", adminRole = "VPLMAdmin";
+const workRoles = ["VPLMContributor", "VPLMCreator", "VPLMProjectLeader"];
 const roleLabels = { VPLMProjectAdministrator: "Owner", VPLMProjectLeader: "Leader", VPLMCreator: "Author",
-  VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Admin" };
+  VPLMContributor: "Contributor", VPLMViewer: "Reader", VPLMAdmin: "Administrator" };
 const roleLabel = role => roleLabels[role] || role;
-const needsOwner = from => from === "RELEASED" || from === "OBSOLETE";
+// Candidati dal meno potente: Contributor, Author, Leader, il ruolo corrente se diverso (es. personalizzato), Owner, Administrator.
+// Reader non scrive e non è mai candidato.
+const candidateRoles = me => [...workRoles, me.preferred.role, ownerRole, adminRole]
+  .filter((r, i, a) => r && r !== "VPLMViewer" && a.indexOf(r) === i);
+const writeRoles = (me, state) => state === "PRIVATE" || state === "IN_WORK" ? candidateRoles(me) :
+  state === "FROZEN" || state === "RELEASED" ? [ownerRole, adminRole] : state === "OBSOLETE" ? [adminRole] : [];
+const rank = (me, role) => candidateRoles(me).indexOf(role);
+const contextOf = (role, item) => [role, item.organization, item.space].join(".");
+// Ruoli che l'utente può impersonare nello space dell'oggetto, dal meno potente.
+const availableRoles = (me, item) => candidateRoles(me).filter(role => me.couples.has(contextOf(role, item)));
 // me: { preferred: { role, organization, space }, couples: Set("ruolo.organizzazione.space") }
-function accessFor(me, item, target) {
-  const owner = needsOwner(item.state);
-  const role = owner ? ownerRole : me.preferred.role;
-  const access = { role, label: roleLabel(role), required: owner ? t("Owner richiesto") : t("Ruolo corrente") };
-  if (!item.space || !item.organization) return { ...access, error: t("Space dell’oggetto non disponibile.") };
-  access.context = [role, item.organization, item.space].join(".");
-  if (!me.couples.has(access.context))
-    access.error = t("Ruolo {0} non assegnato nello space {1}.", access.label, item.space);
+// next: { ruolo: stati raggiungibili secondo getNextStates con quel ruolo } (facoltativo).
+// Scrittura: tra lo stato di partenza e quello di destinazione si sceglie quello in cui gli attributi
+// sono modificabili con il ruolo meno potente che l'utente può assumere; a parità si scrive prima del
+// cambio di stato (ripristinabile). Cambio di stato: il ruolo meno potente con cui getNextStates offre la destinazione.
+// Calcolato al caricamento: se manca un ruolo la riga è subito bloccata con il motivo.
+function accessFor(me, item, target, next) {
+  if (!item.space || !item.organization) return { error: t("Space dell’oggetto non disponibile."), required: "", label: "—" };
+  const roles = availableRoles(me, item);
+  const phases = [{ after: false, state: item.state }, { after: true, state: target }]
+    .map(p => ({ ...p, roles: writeRoles(me, p.state) }));
+  const options = [];
+  for (const p of phases) for (const role of p.roles) options.push({ ...p, role });
+  const byRank = (a, b) => rank(me, a.role) - rank(me, b.role) || (a.after ? 1 : 0) - (b.after ? 1 : 0);
+  const usable = options.filter(o => roles.includes(o.role)).sort(byRank);
+  const allowed = role => !next || !next[role] || next[role].includes(target);
+  const moveRole = roles.find(role => (!next || next[role]) && allowed(role));
+  const write = usable[0], access = {};
+  if (write) access.write = { role: write.role, after: write.after, state: write.state, context: contextOf(write.role, item) };
+  if (moveRole) access.move = { role: moveRole, context: contextOf(moveRole, item) };
+  const used = [write?.role, moveRole].filter((r, i, a) => r && a.indexOf(r) === i).sort((a, b) => rank(me, a) - rank(me, b));
+  access.role = used[used.length - 1];
+  access.label = used.map(roleLabel).join(" + ");
+  access.context = access.write?.context || access.move?.context;
+  if (write) access.required = t("Attributi scritti in {0} con {1}", stateLabel(write.state), roleLabel(write.role)) +
+    (moveRole ? "; " + t("cambio di stato con {0}", roleLabel(moveRole)) : "");
+  else access.required = "";
+  access.label = access.label || "—";
+  if (!options.length) access.error = t("Attributi non modificabili né in {0} né in {1}. Transizione non eseguibile.",
+    stateLabel(item.state), stateLabel(target));
+  else if (!write) {
+    // Lo stato che richiede il ruolo meno potente: è quello indicato all'utente.
+    const best = phases.filter(p => p.roles.length).sort((a, b) => rank(me, a.roles[0]) - rank(me, b.roles[0]))[0];
+    const names = best.roles.map(roleLabel).join(" " + t("o") + " ");
+    access.label = roleLabel(best.roles[0]);
+    access.error = t("Per scrivere gli attributi in {0} serve il ruolo {1} nello space {2}, che non puoi assumere. Transizione non eseguibile.",
+      stateLabel(best.state), names, item.space);
+  } else if (!moveRole)
+    access.error = roles.length ? t("Nessun ruolo che puoi assumere nello space {0} consente il passaggio a {1}.", item.space, stateLabel(target))
+      : t("Nessun ruolo che puoi assumere nello space {0}.", item.space);
   return access;
-}
-// Per leggere le transizioni si usa il ruolo più ampio che l'utente ha nello space dell'oggetto.
-function widestContext(me, item) {
-  for (const role of [ownerRole, me.preferred.role]) {
-    const context = [role, item.organization, item.space].join(".");
-    if (me.couples.has(context)) return context;
-  }
-  return undefined;
 }
 const kinds = {
   product: { label: "Physical Product", types: ["VPMReference", "dseng:EngItem", "Physical Product"] },
@@ -347,8 +383,14 @@ async function preview(api, id) {
   const item = await api.read(id);
   // Indice 6W e transizioni in parallelo. L'indice è informativo: se non risponde le colonne restano vuote.
   const pending = typeof api.info === "function" ? api.info(id).catch(() => undefined) : Promise.resolve();
-  const nextPromise = api.nextStates(id, api.me ? widestContext(api.me, item) : undefined);
-  nextPromise.catch(() => {});
+  // Transizioni lette con ogni ruolo candidato che l'utente può assumere nello space (corrente e Owner):
+  // per ogni destinazione si userà il ruolo più basso che la consente.
+  const roles = api.me && item.space && item.organization ? availableRoles(api.me, item) : [];
+  const reads = (roles.length ? roles : [undefined]).map(role => {
+    const promise = api.nextStates(id, role && contextOf(role, item));
+    promise.catch(() => {});
+    return promise;
+  });
   {
     try {
       const info = await pending;
@@ -362,29 +404,40 @@ async function preview(api, id) {
       }
     } catch (e) { /* colonne informative vuote */ }
   }
-  let next;
-  try { next = await nextPromise; }
-  catch (e) { return { ...item, options: [], reason: message(e) }; }
+  const next = {}, all = [];
+  let failure;
+  for (let i = 0; i < reads.length; i++) {
+    try {
+      const list = await reads[i];
+      if (roles[i]) next[roles[i]] = list;
+      for (const s of list) if (!all.includes(s)) all.push(s);
+    } catch (e) { failure = failure || e; }
+  }
+  if (failure && !all.length) return { ...item, options: [], reason: message(failure) };
   // Stati offerti da Lifecycle: prima gli avanzamenti, poi le retrocessioni (dalla più vicina).
   const at = states.indexOf(item.state);
-  const promotes = states.filter((s, i) => i > at && next.includes(s));
-  const demotes = states.filter((s, i) => i < at && next.includes(s)).reverse();
+  const promotes = states.filter((s, i) => i > at && all.includes(s));
+  const demotes = states.filter((s, i) => i < at && all.includes(s)).reverse();
   const options = [...promotes, ...demotes];
-  return withAccess(api, { ...item, options, target: options[0] });
+  return withAccess(api, { ...item, next: roles.length ? next : undefined, options, target: options[0] });
 }
 
-// Ruolo e Security Context necessari per la destinazione scelta.
+// Ruoli e Security Context per la destinazione scelta: dove scrivere gli attributi e con chi cambiare stato.
 function withAccess(api, plan) {
-  plan.access = api.me && plan.target ? accessFor(api.me, plan, plan.target) : undefined;
+  plan.access = api.me && plan.target ? accessFor(api.me, plan, plan.target, plan.next) : undefined;
   return plan;
 }
 
 async function execute(api, plan, dryRun = true, record = () => {}) {
   const { id, target } = plan;
-  const desired = watermarkFor(target);
-  const context = plan.access?.context;
+  const kind = plan.kind;
+  const desired = watermarkFor(target, kind);
+  const access = plan.access;
+  // Senza access (test, demo senza utente) tutte le chiamate usano le credenziali correnti.
+  const writeContext = access?.write?.context, moveContext = access?.move?.context;
+  const context = writeContext;
   let before, observed, phase = "Controllo iniziale", mutation = false;
-  const log = (event, data = {}) => record({ id, target, desired, dryRun, event, context, ...data });
+  const log = (event, data = {}) => record({ id, target, desired, dryRun, event, context: writeContext, moveContext, ...data });
   function result(status, detail) {
     log(status, { detail, observed });
     return { status, detail, observed };
@@ -406,11 +459,11 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     return check(step);
   }
   const stampOf = value => value && typeof value === "object" ? value.stamp : value;
-  if (plan.access?.error) return result("BLOCKED", plan.access.error);
+  if (access?.error) return result("BLOCKED", access.error);
   if (plan.lockedBy) return result("BLOCKED", t("Oggetto bloccato da {0}.", plan.lockedBy));
   try {
-    // Lettura e transizioni disponibili in parallelo.
-    const nextPromise = api.nextStates(id, context);
+    // Lettura e transizioni disponibili (con il ruolo del cambio di stato) in parallelo.
+    const nextPromise = api.nextStates(id, moveContext);
     nextPromise.catch(() => {});
     before = await check(phase);
     if (!same(plan, before)) return result("STALE", t("Dati modificati. Aggiorna la tabella."));
@@ -419,65 +472,72 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     if (!states.includes(before.state) || target === before.state || !states.includes(target) || !next.includes(target))
       return result("BLOCKED", t("Transizione non consentita o non più disponibile."));
     const move = direction(before.state, target);
-    // Da OBSOLETE il watermark si scrive dopo il cambio di stato, nello stato di destinazione.
-    const afterChange = before.state === "OBSOLETE";
-    // Promote verso RELEASED: storico dei rilasci scritto nello stesso PATCH del watermark, prima del cambio di stato.
+    // Stato in cui si scrivono gli attributi: scelto da accessFor; senza access, dopo il cambio solo da OBSOLETE.
+    const afterChange = access?.write ? access.write.after : before.state === "OBSOLETE";
+    // Approvazione (Physical Product): ApprovedBy e ApprovedDate nello stesso PATCH del watermark.
     const user = api.user || "";
-    const release = move === "PROMOTE" && target === "RELEASED" && before.history && !afterChange ?
-      releaseHistory(before.history, before.revision, user, releaseDate(new Date())) : undefined;
-    if (release && !user) return result("BLOCKED", t("Utente corrente non disponibile per Approver01."));
-    const releaseNote = release ? " " + t("Storico rilascio: Revision01 = {0}, Approver01 = {1}{2}.", release.Revision01, user,
-      before.history.Revision01 !== before.revision ? ", " + t("valori precedenti scalati") : "") : "";
-    if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + " (" + (move === "PROMOTE" ? "promote" : "demote") +
-      (plan.access ? ", " + t("ruolo") + " " + plan.access.label : "") + ")." +
-      (afterChange ? " " + t("Il watermark sarà scritto dopo il cambio di stato.") : "") + releaseNote +
+    let approval = kind === "drawing" ? undefined : approvalFor(before.state, target, user, approvalDate(new Date()));
+    const approving = !!approval && target === "RELEASED";
+    if (approval && !before.approval) {
+      if (approving) return result("BLOCKED", t("Attributi ApprovedBy e ApprovedDate assenti sull’oggetto. Transizione non eseguita."));
+      approval = undefined;
+    }
+    if (approving && !user) return result("BLOCKED", t("Utente corrente non disponibile per ApprovedBy."));
+    // Valori già uguali: nulla da scrivere per l'approvazione.
+    if (approval && !approving && approvalSame(approval, before.approval)) approval = undefined;
+    const roles = access ? " (" + (move === "PROMOTE" ? "promote" : "demote") + ", " + access.required + ")" :
+      " (" + (move === "PROMOTE" ? "promote" : "demote") + ")";
+    const approvalNote = approving ? " " + t("Approvazione: ApprovedBy = {0}, ApprovedDate = {1}.", user, approval.ApprovedDate) :
+      approval ? " " + t("ApprovedBy e ApprovedDate saranno svuotati.") : "";
+    if (dryRun) return result("DRY_RUN", t("Transizione disponibile") + roles + "." +
+      (afterChange ? " " + t("Gli attributi saranno scritti dopo il cambio di stato.") : "") + approvalNote +
       " " + t("I permessi di scrittura saranno verificati dal server durante l’esecuzione."));
-    if (afterChange) return await changeThenWrite(move);
+    if (afterChange) return await changeThenWrite(move, approval);
 
     let updated = before;
-    if (before.watermark !== desired || release) {
+    if (before.watermark !== desired || approval) {
       phase = "Aggiornamento watermark";
       mutation = true;
-      log("PATCH", { before, release });
+      log("PATCH", { before, approval });
       let stamp, problem, response;
-      try { response = await api.write(id, desired, before.stamp, context, release); stamp = stampOf(response); }
+      try { response = await api.write(id, desired, before.stamp, writeContext, approval); stamp = stampOf(response); }
       catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
       updated = problem ? await check("Verifica watermark") : await written("Verifica watermark", response);
       if (problem?.rejected && same(before, updated))
         return result("BLOCKED", message(problem) + " " + t("Watermark invariato. Cambio di stato non eseguito."));
       if (problem || !stamp || updated.stamp !== stamp || updated.state !== before.state || updated.watermark !== desired ||
-          release && !historyConfirmed(release, updated.history))
+          !approvalConfirmed(approval, updated.approval))
         return result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) + " " + t("Cambio di stato sospeso. Controlla l’oggetto."));
     }
     phase = "Cambio di stato";
     mutation = true;
     log(move, { updated });
     let failure, reached;
-    try { reached = await api.promote(id, target, context); }
+    try { reached = await api.promote(id, target, moveContext); }
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
-    // changeState conferma lo stato raggiunto: con watermark e storico già verificati non serve rileggere.
-    if (!failure && reached === target && updated.watermark === desired && (!release || historyConfirmed(release, updated.history))) {
+    const done = approving ? " " + t("Approvazione scritta.") : "";
+    // changeState conferma lo stato raggiunto: con watermark e approvazione già verificati non serve rileggere.
+    if (!failure && reached === target && updated.watermark === desired && approvalConfirmed(approval, updated.approval)) {
       observed = { ...updated, state: target };
       log("Verifica cambio di stato", { observed, source: "changeState" });
-      return result("COMPLETED", t("Stato e watermark verificati.") + (release ? " " + t("Storico rilascio scritto.") : ""));
+      return result("COMPLETED", t("Stato e watermark verificati.") + done);
     }
     const final = await check("Verifica cambio di stato");
-    if (final.state === target && final.watermark === desired && (!release || historyConfirmed(release, final.history)))
-      return result("COMPLETED", (failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati.")) +
-        (release ? " " + t("Storico rilascio scritto.") : ""));
+    if (final.state === target && final.watermark === desired && approvalConfirmed(approval, final.approval))
+      return result("COMPLETED", (failure ? t("Stato e watermark confermati dopo errore REST.") : t("Stato e watermark verificati.")) + done);
 
     if (failure?.rejected !== true || !same(final, updated))
       return result("REVIEW", (failure ? message(failure) : t("Stato finale inatteso.")) + " " + t("Esito incerto o dati cambiati. Nessun ripristino."));
-    if (before.watermark === desired && !release)
+    if (before.watermark === desired && !approval)
       return result("FAILED", message(failure) + " " + t("Watermark già corretto, nessuna modifica."));
 
     phase = "Ripristino";
-    log("ROLLBACK", { original: before.watermark, stamp: final.stamp });
+    log("ROLLBACK", { original: before.watermark, approval: before.approval, stamp: final.stamp });
     let rollbackError;
-    try { await api.write(id, before.watermark, final.stamp, context, release ? before.history : undefined); }
+    try { await api.write(id, before.watermark, final.stamp, writeContext, approval ? before.approval : undefined); }
     catch (e) { rollbackError = e; log("ROLLBACK_ERROR", { detail: message(e) }); }
     const restored = await check("Verifica ripristino");
-    if (restored.state === before.state && restored.watermark === before.watermark && (!release || historySame(restored.history, before.history)))
+    if (restored.state === before.state && restored.watermark === before.watermark && (!approval || approvalSame(restored.approval, before.approval)))
       return result("ROLLED_BACK", message(failure) + " " + t("Valore originale ripristinato e verificato."));
     if (rollbackError?.rejected && same(restored, final))
       return result("ROLLBACK_FAILED", message(failure) + " " + t("Ripristino rifiutato.") + " " + message(rollbackError));
@@ -487,14 +547,14 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
       (mutation ? " " + t("Verifica manuale necessaria.") : ""));
   }
 
-  // Ordine inverso: cambio di stato, verifica, poi PATCH con il cestamp letto nel nuovo stato.
+  // Ordine inverso: cambio di stato, verifica, poi PATCH nello stato di destinazione con il cestamp letto dopo il cambio.
   // Lo stato non viene mai riportato indietro in automatico.
-  async function changeThenWrite(move) {
+  async function changeThenWrite(move, approval) {
     phase = "Cambio di stato";
     mutation = true;
     log(move, { before, watermarkAfterChange: true });
     let failure;
-    try { await api.promote(id, target, context); }
+    try { await api.promote(id, target, moveContext); }
     catch (e) { failure = e; log(move + "_ERROR", { detail: message(e), rejected: e?.rejected === true }); }
     const moved = await check("Verifica cambio di stato");
     if (moved.state !== target) {
@@ -504,15 +564,17 @@ async function execute(api, plan, dryRun = true, record = () => {}) {
     }
     if (moved.watermark !== before.watermark)
       return result("REVIEW", t("Watermark cambiato durante il cambio di stato. Aggiornamento sospeso."));
-    if (moved.watermark === desired)
+    const pendingApproval = approval && !approvalSame(approval, moved.approval) ? approval : undefined;
+    if (moved.watermark === desired && !pendingApproval)
       return result("COMPLETED", t("Stato verificato. Watermark già corretto."));
     phase = "Aggiornamento watermark";
-    log("PATCH", { before: moved });
+    log("PATCH", { before: moved, approval: pendingApproval });
     let stamp, problem, response;
-    try { response = await api.write(id, desired, moved.stamp, context); stamp = stampOf(response); }
+    try { response = await api.write(id, desired, moved.stamp, writeContext, pendingApproval); stamp = stampOf(response); }
     catch (e) { problem = e; log("PATCH_ERROR", { detail: message(e) }); }
     const updated = problem ? await check("Verifica watermark") : await written("Verifica watermark", response);
-    if (!problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired)
+    if (!problem && stamp && updated.stamp === stamp && updated.state === target && updated.watermark === desired &&
+        approvalConfirmed(pendingApproval, updated.approval))
       return result("COMPLETED", t("Stato cambiato, poi watermark scritto e verificato."));
     return result("REVIEW", (problem ? message(problem) : t("Aggiornamento non verificabile.")) +
       " " + t("Stato già cambiato in {0}, watermark non confermato. Aggiorna l’attributo manualmente.", stateLabel(target)));
@@ -624,7 +686,7 @@ async function credentials(waf, service) {
   if (!couples.size) throw Error(t("Nessun ruolo disponibile per l’utente."));
   // Tutti i contesti impersonabili dall'utente, per space e ruolo: si sceglie nelle opzioni del widget.
   contexts.sort((a, b) => (a.space + "." + a.role).localeCompare(b.space + "." + b.role));
-  // Nome e cognome per Approver01; il login se mancano.
+  // Nome e cognome per ApprovedBy; il login se mancano.
   const name = [person.firstname, person.lastname].filter(p => typeof p === "string" && p).join(" ") ||
     (typeof person.name === "string" ? person.name : "");
   return { preferred, couples, contexts, name };
@@ -737,10 +799,11 @@ function cloud(waf, service, me, searchUrl) {
     if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
     const state = technical(m.state);
     if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
-    // Storico dei rilasci: solo se l'oggetto ha tutti e nove gli attributi (oggi i Physical Product).
+    // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (i Physical Product; i Drawing la gestiscono nativamente).
     const ea = m[model.attributes] || {};
-    const history = releaseKeys.every(k => typeof ea[k] === "string") ? Object.fromEntries(releaseKeys.map(k => [k, ea[k]])) : undefined;
-    return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp, history,
+    const approval = kind === "product" && approvalKeys.every(k => typeof ea[k] === "string") ?
+      { ApprovedBy: ea.ApprovedBy, ApprovedDate: ea.ApprovedDate } : undefined;
+    return { id, kind, title: m.title || id, revision: m.revision || "—", state, watermark, stamp: m.cestamp, approval,
       space: typeof m.collabspace === "string" ? m.collabspace : "",
       organization: typeof m.organization === "string" ? m.organization : "",
       // Riserva da dseng (chiave "reservedby" sul tenant); i Drawing non la espongono: vale la ricerca 6W.
@@ -863,17 +926,19 @@ function demo() {
     ["product", "Supporto motore", "A.1", "PRIVATE", "IN_WORK"],
     ["product", "Carter riduttore", "B.3", "IN_WORK", "FROZEN", "RELEASED", "PRIVATE"],
     ["product", "Piastra di fissaggio", "A.2", "IN_WORK", "RELEASED"],
-    ["product", "Albero di trasmissione", "C.1", "FROZEN", "RELEASED", "IN_WORK"],
+    ["product", "Albero di trasmissione", "C.1", "RELEASED", "OBSOLETE", "FROZEN"],
     ["product", "Flangia di raccordo", "A.4", "RELEASED", "OBSOLETE", "FROZEN"],
-    ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"]
+    ["drawing", "Tavola carter riduttore", "B.1", "OBSOLETE", "RELEASED"],
+    ["product", "Staffa di supporto", "A.3", "FROZEN", "RELEASED", "IN_WORK"],
+    ["product", "Coperchio", "B.2", "RELEASED", "FROZEN", "IN_WORK"]
   ];
   const data = new Map(examples.map(([kind, title, revision, state, ...next], i) => {
     const id = (i + 1).toString().padStart(32, "0");
-    return [id, { id, kind, title, revision, state, watermark: watermarkFor(state), stamp: "1", next,
+    const approved = state === "RELEASED" || state === "OBSOLETE";
+    return [id, { id, kind, title, revision, state, watermark: watermarkFor(state, kind), stamp: "1", next,
       space: i === 3 ? "Fornitori" : "Progettazione", organization: "Azienda",
       reservedBy: "", modified: new Date(Date.UTC(2026, 11, 18 - i, 9, 12)).toISOString(),
-      history: kind === "product" ? Object.fromEntries(releaseKeys.map(k => [k, i === 3 && /01$/.test(k) ?
-        { Revision01: "B.1", Approver01: "Utente Demo", ApprovedDate01: "11/4/2026 3:20:00 PM" }[k] : ""])) : undefined }];
+      approval: kind === "product" ? { ApprovedBy: approved ? "Utente Demo" : "", ApprovedDate: approved ? "04/11/2026 15:20:00" : "" } : undefined }];
   }));
   const ids = [...data.keys()];
   // Utente demo: Leader come ruolo corrente, Owner solo in Progettazione.
@@ -885,7 +950,7 @@ function demo() {
     me,
     user: "Utente Demo",
     kinds: ids.map(id => data.get(id).kind),
-    async read(id) { const { next, ...item } = data.get(id); return { ...item, history: item.history && { ...item.history } }; },
+    async read(id) { const { next, ...item } = data.get(id); return { ...item, approval: item.approval && { ...item.approval } }; },
     async nextStates(id) { return data.get(id).next; },
     async info(id) {
       const i = ids.indexOf(id);
@@ -893,11 +958,11 @@ function demo() {
     },
     async write(id, value, stamp, context, extra) {
       const item = data.get(id);
-      // La policy della demo vieta la scrittura negli stati FROZEN e OBSOLETE.
-      if (["FROZEN", "OBSOLETE"].includes(item.state)) throw rejected("Scrittura negata in " + item.state + ".");
+      // La policy della demo vieta la scrittura in OBSOLETE.
+      if (item.state === "OBSOLETE") throw rejected("Scrittura negata in " + item.state + ".");
       if (stamp !== item.stamp) throw rejected("Conflitto di modifica.");
       item.watermark = value;
-      if (extra && item.history) Object.assign(item.history, extra);
+      if (extra && item.approval) Object.assign(item.approval, extra);
       item.stamp = String(Number(stamp) + 1);
       return item.stamp;
     },
@@ -1130,7 +1195,7 @@ function mount(host, platform) {
     // Colonne del widget.
     { key: "role", label: "Ruolo per l’operazione", width: 150, sort: r => r.plan?.access?.label || "" },
     { key: "target", label: "Destinazione", width: 150, sort: r => states.indexOf(r.plan?.target) },
-    { key: "watermark", label: "Watermark", width: 170, sort: r => r.plan ? r.plan.watermark + " " + watermarkFor(r.plan.target) : "" },
+    { key: "watermark", label: "Watermark", width: 170, sort: r => r.plan ? r.plan.watermark + " " + watermarkFor(r.plan.target, r.plan.kind) : "" },
     { key: "outcome", label: "Esito", width: 240, sort: statusText }
   ];
   const sorting = { key: "", up: true };
@@ -1361,7 +1426,7 @@ function mount(host, platform) {
       space.textContent = space.title = p?.space || "";
       const role = cell("role"), access = p?.access;
       if (access) {
-        role.append(element("span", access.label, access.error ? "error" : access.role === ownerRole ? "warn" : ""));
+        role.append(element("span", access.label, access.error ? "error" : [ownerRole, adminRole].includes(access.role) ? "warn" : ""));
         role.title = access.required + (access.context ? " · " + access.context : "");
         if (access.error) { role.append(element("span", access.error, "detail")); role.title += "\n" + access.error; }
       } else role.textContent = "—";
@@ -1394,7 +1459,7 @@ function mount(host, platform) {
       const mark = cell("watermark");
       if (p) {
         mark.append(valueText(p.watermark));
-        if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target)));
+        if (p.target) mark.append(document.createTextNode(" → "), valueText(watermarkFor(p.target, p.kind)));
       } else mark.textContent = "—";
       const [label, css] = statuses[r.status], outcome = cell("outcome");
       outcome.append(element("span", t(label), css));
@@ -1643,7 +1708,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
     watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
-    releaseHistory, releaseDate };
+    approvalFor, approvalDate };
 }
 }());
 //]]>
