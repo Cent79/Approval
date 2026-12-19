@@ -175,7 +175,14 @@
   "Correction",
   "Modification incompatible",
   "Aucun résultat pour « {0} »",
-  "Aucun résultat"
+  "Aucun résultat",
+  "Ancrer la colonne",
+  "Epingler à gauche",
+  "Epingler à droite",
+  "Pas d'ancrage",
+  "Adapter la taille de la colonne",
+  "Adapter la taille de toutes les colonnes",
+  "Annuler le tri"
  ],
  "help": [
   [
@@ -228,6 +235,7 @@
    "{{Esporta log}} enregistre les opérations de la session dans un fichier JSON ; si le téléchargement est bloqué, le texte peut être copié. {{Svuota}} supprime toutes les lignes. {{Aggiorna}}, dans le menu du widget, relit les objets.",
    "Vous pouvez faire glisser les lignes vers d’autres widgets, par exemple 3DPlay ou Content Explorer. Si la ligne est sélectionnée, toutes les lignes sélectionnées sont glissées. Un clic sur une ligne la sélectionne (en bleu clair, comme dans Content Explorer) ; Ctrl+clic ajoute ou retire une ligne, Maj+clic sélectionne une plage. Cette sélection ne modifie pas les cases à cocher et devient la sélection du dashboard : le panneau ENOVIA - Information et les autres widgets qui la suivent affichent ces objets.",
    "La colonne {{Miniatura}} affiche l’aperçu de l’objet, comme dans Content Explorer. Le texte qui ne tient pas dans une colonne se termine par des points de suspension et les lignes gardent leur hauteur : survolez la cellule pour le lire en entier.",
+   "Un clic droit sur un en-tête ouvre le menu de la colonne, comme dans Content Explorer : {{Fissa colonna}} la garde visible à gauche ou à droite pendant le défilement horizontal ({{Titolo}} est ancrée à gauche tant que vous ne choisissez pas {{Nessun elemento fissato}}), {{Adatta colonna}} et {{Adatta tutte le colonne}} ajustent les colonnes à leur contenu, {{Cancella ordinamento}} revient à l’ordre de chargement. Les colonnes ancrées et les largeurs sont mémorisées.",
    "Dans les propriétés du widget, {{Contesto corrente}} définit le contexte de départ ; les lignes sont relues avec les nouveaux rôles."
   ],
   [
@@ -237,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.19 011/column-menu": "Menu des colonnes comme dans Content Explorer (clic droit sur l’en-tête) : ancrer une colonne à gauche ou à droite, adapter la taille d’une colonne ou de toutes, annuler le tri. Le titre reste ancré à gauche pendant le défilement horizontal.",
   "26.12.19 010/thumbnail": "Colonne Miniature avec l’aperçu de chaque objet, comme dans Content Explorer.",
   "26.12.19 010/one-line": "Les lignes ne s’agrandissent plus avec un watermark long : le texte qui ne tient pas se termine par des points de suspension et se lit en entier dans l’info-bulle.",
   "26.12.19 007/name": "Le widget s’appelle désormais Smart Lifecycle.",

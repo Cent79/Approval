@@ -135,3 +135,4 @@ Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la 
 - Che 3DDashboard mostri il titolo `Smart Lifecycle <versione>` impostato con `widget.setTitle` e che il glifo `wux-ui-3ds-help` e l’icona `I_CommonIcon_Clock_22.png` compaiano nella barra (PR 25).
 - `ApprovedBy`/`ApprovedDate`: che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS` su Physical Product e Drawing.
 - Che la colonna Miniatura mostri nel widget le stesse immagini di Content Explorer (PR 28).
+- Che le icone del menu delle colonne (`IPClassifyUXUtil/assets/icons/22/`) si carichino nel widget e che `position:sticky` funzioni nel dashboard (PR 29).

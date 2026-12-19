@@ -175,7 +175,14 @@
   "Correzione",
   "Modifica incompatibile",
   "Nessun risultato per «{0}»",
-  "Nessun risultato"
+  "Nessun risultato",
+  "Fissa colonna",
+  "Blocca a sinistra",
+  "Blocca a destra",
+  "Nessun elemento fissato",
+  "Adatta colonna",
+  "Adatta tutte le colonne",
+  "Cancella ordinamento"
  ],
  "help": [
   [
@@ -228,6 +235,7 @@
    "{{Esporta log}} salva in un file JSON le operazioni della sessione; se il download è bloccato, il testo si può copiare. {{Svuota}} toglie tutte le righe. {{Aggiorna}}, nel menu del widget, rilegge gli oggetti.",
    "Puoi trascinare le righe su altri widget, ad esempio 3DPlay o Content Explorer. Se la riga è selezionata, vengono trascinate tutte le righe selezionate. Un clic su una riga la seleziona (in azzurro, come in Content Explorer); Ctrl+clic aggiunge o toglie una riga, Maiusc+clic seleziona un intervallo. Questa selezione non cambia le caselle e diventa la selezione del dashboard: il pannello ENOVIA - Information e gli altri widget che la seguono mostrano quegli oggetti.",
    "La colonna {{Miniatura}} mostra l’anteprima dell’oggetto, come in Content Explorer. Il testo che non entra in una colonna finisce con i puntini e le righe non cambiano altezza: passa il mouse sulla cella per leggerlo intero.",
+   "Clic destro su un’intestazione apre il menu della colonna, come in Content Explorer: {{Fissa colonna}} la tiene visibile a sinistra o a destra mentre scorri in orizzontale ({{Titolo}} è fissata a sinistra finché non scegli {{Nessun elemento fissato}}), {{Adatta colonna}} e {{Adatta tutte le colonne}} allargano o stringono le colonne al loro contenuto, {{Cancella ordinamento}} torna all’ordine di caricamento. Colonne fissate e larghezze vengono ricordate.",
    "Nelle proprietà del widget, {{Contesto corrente}} sceglie il contesto di partenza; le righe vengono rilette con i nuovi ruoli."
   ],
   [
@@ -237,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.19 011/column-menu": "Menu delle colonne come in Content Explorer (clic destro sull’intestazione): Fissa colonna a sinistra o a destra, Adatta colonna, Adatta tutte le colonne e Cancella ordinamento. Il Titolo resta fisso a sinistra mentre scorri in orizzontale.",
   "26.12.19 010/thumbnail": "Colonna Miniatura con l’anteprima di ogni oggetto, come in Content Explorer.",
   "26.12.19 010/one-line": "Le righe non diventano più alte con un watermark lungo: il testo che non entra finisce con i puntini e si legge intero nel tooltip.",
   "26.12.19 007/name": "Il widget si chiama ora Smart Lifecycle.",

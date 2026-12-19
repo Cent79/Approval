@@ -175,7 +175,14 @@
   "Düzeltme",
   "Uyumsuz değişiklik",
   "“{0}” için sonuç yok",
-  "Sonuç yok"
+  "Sonuç yok",
+  "Sütunu Sabitle",
+  "Sola Sabitle",
+  "Sağa Sabitle",
+  "Sabitleme Yok",
+  "Sütunu Sığacak Şekilde Boyutlandır",
+  "Tüm Sütunları Sığacak Şekilde Boyutlandır",
+  "Sıralamayı Temizle"
  ],
  "help": [
   [
@@ -228,6 +235,7 @@
    "{{Esporta log}} oturumdaki işlemleri bir JSON dosyasına kaydeder; indirme engellenirse metin kopyalanabilir. {{Svuota}} tüm satırları kaldırır. Widget menüsündeki {{Aggiorna}} nesneleri yeniden okur.",
    "Satırları 3DPlay veya Content Explorer gibi başka widget'lara sürükleyebilirsiniz. Satır seçiliyse seçili tüm satırlar sürüklenir. Bir satıra tıklamak onu seçer (Content Explorer'daki gibi açık mavi); Ctrl+tıklama satır ekler veya çıkarır, Shift+tıklama bir aralık seçer. Bu seçim onay kutularını değiştirmez ve dashboard seçimi olur: ENOVIA - Information paneli ve onu izleyen diğer widget'lar bu nesneleri gösterir.",
    "{{Miniatura}} sütunu, Content Explorer’da olduğu gibi nesnenin önizlemesini gösterir. Sütuna sığmayan metin üç noktayla biter ve satırların yüksekliği değişmez: tamamını okumak için fareyi hücrenin üzerine getirin.",
+   "Bir başlığa sağ tıklamak, Content Explorer’da olduğu gibi sütun menüsünü açar: {{Fissa colonna}} yatay kaydırırken sütunu solda veya sağda görünür tutar ({{Nessun elemento fissato}} seçilene kadar {{Titolo}} sola sabitlidir), {{Adatta colonna}} ve {{Adatta tutte le colonne}} sütunları içeriğe göre boyutlandırır, {{Cancella ordinamento}} yükleme sırasına döner. Sabitlenen sütunlar ve genişlikler hatırlanır.",
    "Widget özelliklerinde {{Contesto corrente}} başlangıç bağlamını belirler; satırlar yeni rollerle yeniden okunur."
   ],
   [
@@ -237,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.19 011/column-menu": "Content Explorer’daki gibi sütun menüsü (başlığa sağ tıklayın): sütunu sola veya sağa sabitleme, bir veya tüm sütunları içeriğe göre boyutlandırma ve sıralamayı temizleme. Yatay kaydırırken başlık sola sabit kalır.",
   "26.12.19 010/thumbnail": "Content Explorer’da olduğu gibi her nesnenin önizlemesini gösteren Küçük resim sütunu.",
   "26.12.19 010/one-line": "Uzun bir watermark ile satırlar artık uzamıyor: sığmayan metin üç noktayla biter ve tamamı araç ipucunda okunur.",
   "26.12.19 007/name": "Widget'ın adı artık Smart Lifecycle.",

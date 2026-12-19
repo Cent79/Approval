@@ -175,7 +175,14 @@
   "Correção",
   "Alteração incompatível",
   "Nenhum resultado para “{0}”",
-  "Nenhum resultado"
+  "Nenhum resultado",
+  "Fixar coluna",
+  "Fixar à esquerda",
+  "Fixar à direita",
+  "Sem fixação",
+  "Ajustar coluna",
+  "Ajustar todas as colunas",
+  "Limpar ordenação"
  ],
  "help": [
   [
@@ -228,6 +235,7 @@
    "{{Esporta log}} salva as operações da sessão em um arquivo JSON; se o download for bloqueado, o texto pode ser copiado. {{Svuota}} remove todas as linhas. {{Aggiorna}}, no menu do widget, lê os objetos novamente.",
    "Você pode arrastar as linhas para outros widgets, como 3DPlay ou Content Explorer. Se a linha estiver selecionada, todas as linhas selecionadas são arrastadas. Um clique em uma linha a seleciona (em azul-claro, como no Content Explorer); Ctrl+clique adiciona ou remove uma linha e Shift+clique seleciona um intervalo. Essa seleção não altera as caixas de seleção e passa a ser a seleção do dashboard: o painel ENOVIA - Information e os outros widgets que a acompanham mostram esses objetos.",
    "A coluna {{Miniatura}} mostra a pré-visualização do objeto, como no Content Explorer. O texto que não cabe numa coluna termina com reticências e as linhas mantêm a altura: passe o rato sobre a célula para o ler por inteiro.",
+   "Um clique direito num cabeçalho abre o menu da coluna, como no Content Explorer: {{Fissa colonna}} mantém-na visível à esquerda ou à direita ao deslocar na horizontal ({{Titolo}} fica fixada à esquerda até escolher {{Nessun elemento fissato}}), {{Adatta colonna}} e {{Adatta tutte le colonne}} ajustam as colunas ao conteúdo, {{Cancella ordinamento}} volta à ordem de carregamento. As colunas fixadas e as larguras são memorizadas.",
    "Nas propriedades do widget, {{Contesto corrente}} define o contexto de partida; as linhas são lidas novamente com as novas funções."
   ],
   [
@@ -237,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.19 011/column-menu": "Menu das colunas como no Content Explorer (clique direito no cabeçalho): fixar uma coluna à esquerda ou à direita, ajustar uma coluna ou todas ao conteúdo e limpar a ordenação. O título fica fixado à esquerda ao deslocar na horizontal.",
   "26.12.19 010/thumbnail": "Coluna Miniatura com a pré-visualização de cada objeto, como no Content Explorer.",
   "26.12.19 010/one-line": "As linhas já não ficam mais altas com um watermark longo: o texto que não cabe termina com reticências e lê-se por inteiro na dica.",
   "26.12.19 007/name": "O widget agora se chama Smart Lifecycle.",

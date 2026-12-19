@@ -86,6 +86,29 @@ html,body { height:100%;margin:0 }
    anche sotto il mouse. */
 .mw tbody tr.active td,.mw tbody tr.active:hover td { background:#d5e8f2 }
 .mw tbody tr { user-select:none }
+/* Menu delle intestazioni come Content Explorer (wux-menu, misurato il 19/12/2026): bianco, ombra 0 1px 2px #b4b6ba,
+   voci 24px, testo 12px #3d3d3d, icone 22px in una colonna da 44px, voce sotto il mouse #f1f1f1, separatore 1px #e2e4e3,
+   voce scelta #f4f5f6 con barra blu a sinistra. */
+.mw .menu { position:fixed;z-index:20;background:white;box-shadow:0 1px 2px #b4b6ba;border:1px solid #e2e4e3;font:12px/24px Arial,sans-serif;color:#3d3d3d;min-width:160px;user-select:none }
+.mw .menu .item { position:relative;display:flex;align-items:center;height:24px;padding-right:12px;white-space:nowrap;cursor:pointer;outline:0 }
+.mw .menu .item:hover,.mw .menu .item:focus { background:#f1f1f1 }
+.mw .menu .item[aria-disabled] { opacity:.5;cursor:default;background:white }
+.mw .menu .mi { display:inline-flex;align-items:center;justify-content:center;width:44px;height:24px;flex-shrink:0;color:#77797c }
+.mw .menu .mi img { width:22px;height:22px }
+.mw .menu .mi svg { fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round }
+.mw .menu .more { margin-left:auto;padding-left:24px;color:#77797c;font-size:14px }
+.mw .menu .separator { height:1px;background:#e2e4e3 }
+.mw .menu.sub { position:absolute;left:100%;min-width:0 }
+.mw .menu.sub.flip { left:auto;right:100% }
+.mw .menu.sub .item { padding:0 12px;border-left:3px solid transparent }
+.mw .menu.sub .item.selected { background:#f4f5f6;border-left-color:var(--ds-blue) }
+.mw .menu.sub .item.selected:hover,.mw .menu.sub .item.selected:focus { background:#f1f1f1 }
+/* Tabella invisibile per "Adatta colonna": larghezza automatica, celle su una riga. */
+.mw table.probe { position:absolute;left:-10000px;top:0;visibility:hidden;table-layout:auto;width:auto;min-width:0 }
+.mw table.probe select { width:auto }
+/* Nella tabella invisibile ogni cella è la prima: rientro normale, non quello della casella di selezione. */
+.mw table.probe td:first-child { padding:0 7px }
+.mw table.probe td.thumb:first-child { padding:0 1px }
 .mw th:first-child,.mw td:first-child { text-align:center;padding:0 }
 .mw tbody tr[draggable="true"] { cursor:grab }
 .mw td select { height:26px;padding:0 4px;width:100%;vertical-align:middle }
@@ -966,6 +989,25 @@ function dragContent(items, env) {
   };
 }
 
+// Colonne fissate come "Fissa colonna" di Content Explorer: prima quelle bloccate a sinistra (la casella di selezione
+// sempre), poi le altre, poi quelle bloccate a destra, ognuna nell'ordine predefinito. sticky dà la distanza di ogni
+// colonna fissata dal bordo, per position:sticky.
+const defaultPins = { title: "left" };
+function columnLayout(columns, pins) {
+  const side = c => c.fixed ? "left" : pins[c.key] === "left" || pins[c.key] === "right" ? pins[c.key] : "";
+  const rank = c => side(c) === "left" ? 0 : side(c) === "right" ? 2 : 1;
+  const order = columns.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
+  const sticky = [];
+  let offset = 0;
+  order.forEach((c, index) => { if (side(c) === "left") { sticky.push({ key: c.key, index, side: "left", offset }); offset += c.width; } });
+  offset = 0;
+  for (let index = order.length - 1; index >= 0; index--) {
+    const c = order[index];
+    if (side(c) === "right") { sticky.push({ key: c.key, index, side: "right", offset }); offset += c.width; }
+  }
+  return { order, sticky };
+}
+
 // Selezione condivisa con gli altri widget del dashboard (es. ENOVIA - Information), come Content Explorer:
 // PlatformAPI.publish sui topic "DS/PADUtils/PADCommandProxy/select" e "DS/ENO/select" con { metadata, data }.
 // Formato copiato da DS/FolderEditor/xBookDocument._buildSelectData e DS/IPClassifyUtil/PlatformAPIWrapper (19/12/2026).
@@ -1160,7 +1202,7 @@ function mount(host, platform) {
   }
   // Colonne: larghezza ridimensionabile trascinando il bordo dell'intestazione, ordinamento con un clic.
   const statusText = r => t(statuses[r.status][0]);
-  const columns = [
+  const allColumns = [
     { key: "select", width: 34, fixed: true },
     // Prime colonne con nomi, ordine e larghezze di Content Explorer.
     { key: "title", label: "Titolo", width: 155, sort: r => r.plan?.title || r.title },
@@ -1178,27 +1220,55 @@ function mount(host, platform) {
     { key: "outcome", label: "Esito", width: 240, sort: statusText }
   ];
   const sorting = { key: "", up: true };
-  try {
-    const saved = JSON.parse((local ? window.localStorage.getItem("approval.columns") : platform.uwa.getValue("columns")) || "{}");
-    for (const c of columns) if (saved[c.key] >= 40 && saved[c.key] <= 900) c.width = saved[c.key];
-  } catch (e) { /* larghezze predefinite */ }
-  function saveWidths() {
-    const value = JSON.stringify(Object.fromEntries(columns.map(c => [c.key, c.width])));
-    try { if (local) window.localStorage.setItem("approval.columns", value); else platform.uwa.setValue("columns", value); }
-    catch (e) { /* larghezze non salvabili */ }
+  // Larghezze ("columns") e colonne fissate ("pins") ricordate nelle preferenze del widget.
+  const loadValue = (key, name) => JSON.parse((local ? window.localStorage.getItem(key) : platform.uwa.getValue(name)) || "null");
+  function saveValue(key, name, value) {
+    try { if (local) window.localStorage.setItem(key, JSON.stringify(value)); else platform.uwa.setValue(name, JSON.stringify(value)); }
+    catch (e) { /* valore non salvabile */ }
   }
+  try {
+    const saved = loadValue("approval.columns", "columns") || {};
+    for (const c of allColumns) if (saved[c.key] >= 40 && saved[c.key] <= 900) c.width = saved[c.key];
+  } catch (e) { /* larghezze predefinite */ }
+  let pins = { ...defaultPins };
+  try {
+    const saved = loadValue("approval.pins", "pins");
+    if (saved && typeof saved === "object") pins = saved;
+  } catch (e) { /* Titolo fissato a sinistra */ }
+  let columns = allColumns, layout = columnLayout(allColumns, pins);
+  const saveWidths = () => saveValue("approval.columns", "columns", Object.fromEntries(allColumns.map(c => [c.key, c.width])));
   const table = find("table"), colgroup = find("colgroup"), headRow = find("thead tr");
+  // Le colonne fissate restano visibili scorrendo in orizzontale: regole position:sticky per posizione di colonna.
+  const pinStyle = document.createElement("style");
+  app.append(pinStyle);
   function applyWidths() {
     columns.forEach((c, i) => { colgroup.children[i].style.width = c.width + "px"; });
     table.style.width = columns.reduce((sum, c) => sum + c.width, 0) + "px";
+    layout = columnLayout(allColumns, pins);
+    const lastLeft = layout.sticky.filter(x => x.side === "left").pop(), firstRight = layout.sticky.filter(x => x.side === "right").pop();
+    pinStyle.textContent = layout.sticky.map(x => {
+      const cell = ".mw .scroll tr > :nth-child(" + (x.index + 1) + ")";
+      const edge = x === lastLeft ? "right" : x === firstRight ? "left" : "";
+      return cell + " { position:sticky;" + x.side + ":" + x.offset + "px;z-index:1" +
+        (edge ? ";background-image:linear-gradient(to " + edge + ",transparent calc(100% - 1px),#b4b6ba calc(100% - 1px))!important" : "") + " }\n" +
+        ".mw .scroll thead tr > :nth-child(" + (x.index + 1) + ") { z-index:3 }";
+    }).join("\n");
   }
   const all = document.createElement("input");
   all.type = "checkbox";
   all.setAttribute("aria-label", t("Seleziona tutti gli oggetti disponibili"));
-  for (const c of columns) {
+  function buildHeader() {
+    columns = columnLayout(allColumns, pins).order;
+    colgroup.replaceChildren();
+    headRow.replaceChildren();
+    for (const c of columns) addHeader(c);
+    applyWidths();
+  }
+  function addHeader(c) {
     colgroup.append(document.createElement("col"));
     const th = document.createElement("th");
-    if (c.fixed) { th.className = "fixed"; th.append(all); headRow.append(th); continue; }
+    if (c.fixed) { th.className = "fixed"; th.append(all); headRow.append(th); return; }
+    th.oncontextmenu = event => { event.preventDefault(); columnMenu(c, event.clientX, event.clientY); };
     th.title = t(c.label);
     th.append(element("span", t(c.label)));
     if (c.sort) th.append(element("span", "", "arrow"));
@@ -1226,7 +1296,7 @@ function mount(host, platform) {
     th.append(grip);
     headRow.append(th);
   }
-  applyWidths();
+  buildHeader();
   // Collator e formato data creati una volta: localeCompare e Intl.DateTimeFormat per riga costano molto.
   let collator, dateFormat;
   try { collator = new Intl.Collator(language, { numeric: true, sensitivity: "base" }); } catch (e) { collator = undefined; }
@@ -1241,6 +1311,134 @@ function mount(host, platform) {
       return order * sign || a.i - b.i;
     }).map(x => x.r);
   }
+  // Larghezza che mostra per intero intestazione e celle della colonna: copia delle celle in una tabella invisibile
+  // a larghezza automatica (stessi stili della griglia).
+  function fitWidth(c) {
+    const index = columns.indexOf(c), probe = document.createElement("table"), body = document.createElement("tbody");
+    probe.className = "probe";
+    const head = document.createElement("td");
+    head.append(element("span", t(c.label)));
+    if (c.sort) head.append(element("span", "▲", "arrow"));
+    body.append(document.createElement("tr"));
+    body.lastChild.append(head);
+    for (const tr of tbody.children) {
+      const td = tr.children[index];
+      if (!td) continue;
+      body.append(document.createElement("tr"));
+      body.lastChild.append(td.cloneNode(true));
+    }
+    probe.append(body);
+    app.append(probe);
+    const width = Math.ceil(probe.getBoundingClientRect().width) + 2;
+    probe.remove();
+    return Math.max(40, Math.min(900, width));
+  }
+  // Menu delle intestazioni (clic destro) con i comandi e le icone di Content Explorer.
+  let menuIconBase = "", openMenu = null;
+  const menuIcons = {
+    pin: ["I_CommonIcon_Pin_22.png", "M14 3l7 7-3 1-4 4 1 4-2 2-4-4-5 5M8 13l-4-4 2-2 4 1 4-4 1-3"],
+    fit: ["fit_column_size.png", "M4 4v16 M20 4v16 M7 12h10 M10 9l-3 3 3 3 M14 9l3 3-3 3"],
+    fitAll: ["fit_all_columns_size.png", "M3 4v16 M12 4v16 M21 4v16 M5 12h5 M14 12h5 M7 10l-2 2 2 2 M17 10l2 2-2 2"],
+    clearSort: ["I_CommonIcon_ClearView_22.png", "M4 4h16v16H4Z M8 8l8 8 M16 8l-8 8"]
+  };
+  function menuIcon(name) {
+    const span = document.createElement("span");
+    span.className = "mi";
+    if (!menuIconBase) {
+      span.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="' + menuIcons[name][1] + '"/></svg>';
+      return span;
+    }
+    const img = document.createElement("img");
+    img.alt = "";
+    img.onerror = () => { span.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="' + menuIcons[name][1] + '"/></svg>'; };
+    img.src = menuIconBase + menuIcons[name][0];
+    span.append(img);
+    return span;
+  }
+  function closeMenu() {
+    if (!openMenu) return;
+    openMenu.remove();
+    openMenu = null;
+    document.removeEventListener("mousedown", outside, true);
+  }
+  function outside(event) { if (openMenu && !openMenu.contains(event.target)) closeMenu(); }
+  function setPin(c, side) {
+    if (side) pins[c.key] = side; else delete pins[c.key];
+    saveValue("approval.pins", "pins", pins);
+    buildHeader();
+    render();
+  }
+  function fitColumns(list) {
+    for (const c of list) c.width = fitWidth(c);
+    applyWidths();
+    saveWidths();
+  }
+  function columnMenu(c, x, y) {
+    closeMenu();
+    const menu = element("div", "", "menu"), sub = element("div", "", "menu sub");
+    menu.setAttribute("role", "menu");
+    sub.setAttribute("role", "menu");
+    const item = (label, iconName, action, disabled) => {
+      const node = element("div", "", "item");
+      node.setAttribute("role", "menuitem");
+      node.tabIndex = -1;
+      if (iconName) node.append(menuIcon(iconName)); else node.append(element("span", "", "mi"));
+      node.append(element("span", t(label), "label"));
+      if (disabled) node.setAttribute("aria-disabled", "true");
+      else if (action) node.onclick = () => { closeMenu(); action(); };
+      return node;
+    };
+    const pinItem = item("Fissa colonna", "pin");
+    pinItem.classList.add("push");
+    pinItem.setAttribute("aria-haspopup", "menu");
+    pinItem.append(element("span", "›", "more"));
+    const current = pins[c.key] || "";
+    for (const [label, side] of [["Blocca a sinistra", "left"], ["Blocca a destra", "right"], ["Nessun elemento fissato", ""]]) {
+      const node = element("div", t(label), "item radio" + (current === side ? " selected" : ""));
+      node.setAttribute("role", "menuitemradio");
+      node.setAttribute("aria-checked", String(current === side));
+      node.tabIndex = -1;
+      node.onclick = () => { closeMenu(); setPin(c, side); };
+      sub.append(node);
+    }
+    const showSub = () => {
+      if (sub.parentNode) return;
+      menu.append(sub);
+      const box = menu.getBoundingClientRect(), room = document.documentElement.clientWidth - box.right;
+      sub.style.top = pinItem.offsetTop + "px";
+      if (room < sub.offsetWidth && box.left > sub.offsetWidth) sub.classList.add("flip");
+    };
+    pinItem.onmouseenter = showSub;
+    pinItem.onclick = showSub;
+    menu.append(pinItem, element("div", "", "separator"),
+      item("Adatta colonna", "fit", () => fitColumns([c])),
+      item("Adatta tutte le colonne", "fitAll", () => fitColumns(columns.filter(x => !x.fixed))),
+      item("Cancella ordinamento", "clearSort", () => { sorting.key = ""; sorting.up = true; render(); }, !sorting.key));
+    for (const node of menu.children) if (node !== pinItem && node.classList.contains("item"))
+      node.addEventListener("mouseenter", () => sub.remove());
+    menu.onkeydown = event => {
+      const list = [...(sub.parentNode && sub.contains(document.activeElement) ? sub : menu).querySelectorAll(":scope > .item:not([aria-disabled])")];
+      const at = list.indexOf(document.activeElement);
+      if (event.key === "Escape") closeMenu();
+      else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const next = list[(at + (event.key === "ArrowDown" ? 1 : list.length - 1)) % list.length] || list[0];
+        if (next) next.focus();
+      } else if (event.key === "ArrowRight" && document.activeElement === pinItem) { showSub(); sub.querySelector(".item").focus(); }
+      else if (event.key === "ArrowLeft" && sub.contains(document.activeElement)) { sub.remove(); pinItem.focus(); }
+      else if (event.key === "Enter" || event.key === " ") { if (document.activeElement) document.activeElement.click(); }
+      else return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    app.append(menu);
+    const width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+    menu.style.left = Math.max(0, Math.min(x, width - menu.offsetWidth - 2)) + "px";
+    menu.style.top = Math.max(0, Math.min(y, height - menu.offsetHeight - 2)) + "px";
+    openMenu = menu;
+    document.addEventListener("mousedown", outside, true);
+    pinItem.focus();
+  }
+  find(".scroll").addEventListener("scroll", closeMenu);
   setDry(savedDry());
   function notify(text = "") { alert.textContent = text; alert.hidden = !text; }
   const logBox = find(".log"), exportButton = find(".export");
@@ -1649,6 +1847,7 @@ function mount(host, platform) {
     if (!service) return;
     const space = service.url.replace(/\/$/, "");
     iconBase = space + "/snresources/images/icons/";
+    menuIconBase = space + "/webapps/IPClassifyUXUtil/assets/icons/22/";
     useNativeAssets(space);
     me = await credentials(platform.waf, service);
     me.default = me.preferred;
@@ -1913,7 +2112,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
     watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
-    approvalFor, approvalDate, release, guide: () => ({ help, changes }), selectionMessage };
+    approvalFor, approvalDate, release, guide: () => ({ help, changes }), selectionMessage, columnLayout, defaultPins };
 }
 }());
 //]]>
