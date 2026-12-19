@@ -108,6 +108,7 @@
   "Objekty a MaturityWatermark",
   "Přidat",
   "Název",
+  "Miniatura",
   "Revize",
   "Prostor",
   "Role pro operaci",
@@ -226,6 +227,7 @@
    "Další příkazy",
    "{{Esporta log}} uloží operace relace do souboru JSON; pokud je stažení blokováno, lze text zkopírovat. {{Svuota}} odstraní všechny řádky. {{Aggiorna}} v nabídce widgetu objekty znovu načte.",
    "Řádky můžete přetáhnout do jiných widgetů, například 3DPlay nebo Content Explorer. Je-li řádek vybrán, přetáhnou se všechny vybrané řádky. Klepnutím na řádek jej vyberete (světle modře, jako v Content Explorer); Ctrl+klepnutí řádek přidá nebo odebere, Shift+klepnutí vybere rozsah. Tento výběr nemění zaškrtávací políčka a stává se výběrem dashboardu: panel ENOVIA - Information a další widgety, které jej sledují, zobrazí tyto objekty.",
+   "Sloupec {{Miniatura}} zobrazuje náhled objektu jako v Content Explorer. Text, který se do sloupce nevejde, končí třemi tečkami a řádky si zachovají výšku: najeďte myší na buňku a přečtete si ho celý.",
    "Ve vlastnostech widgetu nastavuje {{Contesto corrente}} výchozí kontext; řádky se znovu načtou s novými rolemi."
   ],
   [
@@ -235,6 +237,8 @@
   ]
  ],
  "changes": {
+  "26.12.19 010/thumbnail": "Sloupec Miniatura s náhledem každého objektu jako v Content Explorer.",
+  "26.12.19 010/one-line": "Řádky se už s dlouhým watermarkem nezvětšují: text, který se nevejde, končí třemi tečkami a celý je v popisku.",
   "26.12.19 007/name": "Widget se nyní jmenuje Smart Lifecycle.",
   "26.12.19 007/version": "Verze widgetu je v názvu ve formátu RR.MM.DD následovaném pořadovým číslem sestavení v daném dni.",
   "26.12.19 007/help": "Vestavěná uživatelská příručka v jazyce 3DEXPERIENCE.",

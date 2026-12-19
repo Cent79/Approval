@@ -108,6 +108,7 @@
   "Objetos y MaturityWatermark",
   "Añadir",
   "Título",
+  "Miniatura",
   "Revisión",
   "Espacio",
   "Rol para la operación",
@@ -226,6 +227,7 @@
    "Otros comandos",
    "{{Esporta log}} guarda las operaciones de la sesión en un archivo JSON; si la descarga está bloqueada, el texto se puede copiar. {{Svuota}} quita todas las filas. {{Aggiorna}}, en el menú del widget, vuelve a leer los objetos.",
    "Puede arrastrar las filas a otros widgets, por ejemplo 3DPlay o Content Explorer. Si la fila está seleccionada, se arrastran todas las filas seleccionadas. Un clic en una fila la selecciona (en azul claro, como en Content Explorer); Ctrl+clic añade o quita una fila y Mayús+clic selecciona un intervalo. Esta selección no cambia las casillas y pasa a ser la selección del dashboard: el panel ENOVIA - Information y los demás widgets que la siguen muestran esos objetos.",
+   "La columna {{Miniatura}} muestra la vista previa del objeto, como en Content Explorer. El texto que no cabe en una columna termina con puntos suspensivos y las filas mantienen su altura: pasa el ratón por la celda para leerlo completo.",
    "En las propiedades del widget, {{Contesto corrente}} define el contexto de partida; las filas se vuelven a leer con los nuevos roles."
   ],
   [
@@ -235,6 +237,8 @@
   ]
  ],
  "changes": {
+  "26.12.19 010/thumbnail": "Columna Miniatura con la vista previa de cada objeto, como en Content Explorer.",
+  "26.12.19 010/one-line": "Las filas ya no crecen con un watermark largo: el texto que no cabe termina con puntos suspensivos y se lee completo en la información sobre herramientas.",
   "26.12.19 007/name": "El widget ahora se llama Smart Lifecycle.",
   "26.12.19 007/version": "La versión del widget aparece en el título, con el formato AA.MM.DD seguido del número de compilación del día.",
   "26.12.19 007/help": "Guía del usuario integrada, en el idioma de 3DEXPERIENCE.",

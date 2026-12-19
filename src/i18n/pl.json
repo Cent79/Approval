@@ -108,6 +108,7 @@
   "Obiekty i MaturityWatermark",
   "Dodaj",
   "Tytuł",
+  "Miniatura",
   "Wersja",
   "Przestrzeń",
   "Rola dla operacji",
@@ -226,6 +227,7 @@
    "Inne polecenia",
    "{{Esporta log}} zapisuje operacje sesji w pliku JSON; jeśli pobieranie jest zablokowane, tekst można skopiować. {{Svuota}} usuwa wszystkie wiersze. {{Aggiorna}} w menu widżetu ponownie odczytuje obiekty.",
    "Wiersze można przeciągać do innych widżetów, np. 3DPlay lub Content Explorer. Jeśli wiersz jest zaznaczony, przeciągane są wszystkie zaznaczone wiersze. Kliknięcie wiersza zaznacza go (na jasnoniebiesko, jak w Content Explorer); Ctrl+kliknięcie dodaje lub usuwa wiersz, Shift+kliknięcie zaznacza zakres. To zaznaczenie nie zmienia pól wyboru i staje się zaznaczeniem dashboardu: panel ENOVIA - Information i inne widżety, które je śledzą, pokazują te obiekty.",
+   "Kolumna {{Miniatura}} pokazuje podgląd obiektu, jak w Content Explorer. Tekst, który nie mieści się w kolumnie, kończy się wielokropkiem, a wiersze zachowują wysokość: najedź kursorem na komórkę, aby przeczytać całość.",
    "We właściwościach widżetu {{Contesto corrente}} ustawia kontekst początkowy; wiersze są odczytywane ponownie z nowymi rolami."
   ],
   [
@@ -235,6 +237,8 @@
   ]
  ],
  "changes": {
+  "26.12.19 010/thumbnail": "Kolumna Miniatura z podglądem każdego obiektu, jak w Content Explorer.",
+  "26.12.19 010/one-line": "Wiersze nie stają się już wyższe przy długim watermarku: tekst, który się nie mieści, kończy się wielokropkiem, a całość widać w podpowiedzi.",
   "26.12.19 007/name": "Widżet nazywa się teraz Smart Lifecycle.",
   "26.12.19 007/version": "Wersja widżetu jest w tytule, w formacie RR.MM.DD z numerem kolejnej kompilacji danego dnia.",
   "26.12.19 007/help": "Wbudowany podręcznik użytkownika w języku 3DEXPERIENCE.",

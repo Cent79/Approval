@@ -119,7 +119,11 @@ html,body { height:100%;margin:0 }
 .mw .empty strong { color:var(--ds-text);font-weight:normal }
 .mw footer { margin-top:auto;border-top:1px solid var(--ds-outline-dark);background:var(--ds-header);min-height:28px;color:var(--ds-gray);font-size:11px }
 .mw .demo { color:var(--ds-text);background:var(--ds-yellow);border-radius:4px;font:11px/18px Arial,sans-serif;padding:0 6px }
-.mw .value { white-space:pre-wrap }
+/* Il watermark conserva gli spazi ma non va a capo: le righe restano alte 39px. */
+.mw .value { white-space:pre }
+/* Miniatura di Content Explorer: 48×36 in alto a sinistra della cella (1px), colonna da 100px. */
+.mw td.thumb { padding:0 1px;line-height:0 }
+.mw td .thumb { width:48px;height:36px;vertical-align:middle }
 /* Guida e novità: pannello al posto della griglia, testo 12px come Content Explorer. */
 .mw .bar .tool .wux3ds { font-size:20px;width:22px;height:22px;line-height:22px }
 .mw .docs { flex:1 1 auto;min-height:200px;display:flex;flex-direction:column;border-top:1px solid var(--ds-outline-dark) }
@@ -330,6 +334,7 @@ async function preview(api, id) {
         item.lockedBy = info.reserved && info.reservedBy && api.user && info.reservedBy !== api.user ? info.reservedBy : "";
         item.part = info.part;
         item.typeIcon = info.typeIcon;
+        item.thumbnail = info.thumbnail;
       }
     } catch (e) { /* colonne informative vuote */ }
   }
@@ -650,13 +655,15 @@ function searchInfo(response, id) {
     String(a.name).endsWith(":" + name.replace(/^ds6w:/, ""))).map(a => String(a.value));
   const first = name => values(name)[0];
   const flag = value => value === undefined ? undefined : /^true$/i.test(value);
-  const icon = first("type_icon_url");
+  const platformUrl = value => value && /^https:\/\/[^/]+\.3dexperience\.3ds\.com(:443)?\//i.test(value) ? value : undefined;
   return {
     latest: flag(first("ds6w:isLastRevision")),
     reserved: flag(first("ds6w:reserved")),
     reservedBy: first("ds6w:reservedBy") || "",
     part: values("ds6w:kind").includes("3DPart"),
-    typeIcon: icon && /^https:\/\/[^/]+\.3dexperience\.3ds\.com\//.test(icon) ? icon : undefined
+    typeIcon: platformUrl(first("type_icon_url")),
+    // Miniatura di Content Explorer: URL firmato del servizio DOS (circa 2 ore) o icona grande del tipo.
+    thumbnail: platformUrl(first("preview_url"))
   };
 }
 
@@ -764,7 +771,7 @@ function cloud(waf, service, me, searchUrl) {
     const response = await searchRequest(waf, searchBase, service.platformId, {
       label: "approval", locale: "en", query: ids.map(id => "physicalid:" + id).join(" OR "), nresults: ids.length, start: "0",
       select_predicate: ["ds6w:label", "physicalid", "ds6w:isLastRevision", "ds6w:reserved", "ds6w:reservedBy", "ds6w:kind", "ds6w:type"],
-      select_file: ["icon"], order_by: "desc", order_field: "relevance", source: ["3dspace"], tenant: service.platformId,
+      select_file: ["icon", "thumbnail_2d"], order_by: "desc", order_field: "relevance", source: ["3dspace"], tenant: service.platformId,
       with_indexing_date: false, with_nls: false, with_synthesis: false
     });
     return new Map(ids.map(id => [id, searchInfo(response, id)]));
@@ -1157,6 +1164,7 @@ function mount(host, platform) {
     { key: "select", width: 34, fixed: true },
     // Prime colonne con nomi, ordine e larghezze di Content Explorer.
     { key: "title", label: "Titolo", width: 155, sort: r => r.plan?.title || r.title },
+    { key: "thumbnail", label: "Miniatura", width: 100 },
     { key: "revision", label: "Revisione", width: 73, sort: r => r.plan?.revision || "" },
     { key: "latest", label: "È l’ultima revisione", width: 100, sort: r => r.plan?.latest === true ? 1 : 0 },
     { key: "lock", label: "Blocco", width: 58, sort: r => r.plan?.reservedBy || "" },
@@ -1192,8 +1200,10 @@ function mount(host, platform) {
     const th = document.createElement("th");
     if (c.fixed) { th.className = "fixed"; th.append(all); headRow.append(th); continue; }
     th.title = t(c.label);
-    th.append(element("span", t(c.label)), element("span", "", "arrow"));
-    th.onclick = () => {
+    th.append(element("span", t(c.label)));
+    if (c.sort) th.append(element("span", "", "arrow"));
+    else th.className = "fixed";
+    if (c.sort) th.onclick = () => {
       sorting.up = sorting.key === c.key ? !sorting.up : true;
       sorting.key = c.key;
       render();
@@ -1275,6 +1285,20 @@ function mount(host, platform) {
       if (!parent) return;
       parent.replaceChild(fallback(), img);
       resolveIcons(parent);
+    };
+    return img;
+  }
+  // Miniatura come Content Explorer: 48×36 dall'URL della ricerca 6W; se manca o è scaduto, icona grande del tipo.
+  function thumbnail(kind, plan) {
+    if (!iconBase || !plan) return "";
+    const large = iconBase + "large/" + (plan.part ? "I_3DPart" : typeFiles[kind === "drawing" ? "drawing" : "product"]) + "108x144.png";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.className = "thumb";
+    img.src = plan.thumbnail || large;
+    img.onerror = () => {
+      if (img.src !== large) img.src = large;
+      else img.remove();
     };
     return img;
   }
@@ -1422,7 +1446,7 @@ function mount(host, platform) {
     columns.forEach((c, i) => {
       const arrow = headRow.children[i].querySelector(".arrow");
       if (arrow) arrow.textContent = sorting.key === c.key ? (sorting.up ? "▲" : "▼") : "";
-      if (!c.fixed) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? (sorting.up ? "ascending" : "descending") : "none");
+      if (c.sort) headRow.children[i].setAttribute("aria-sort", sorting.key === c.key ? (sorting.up ? "ascending" : "descending") : "none");
     });
     // Come Content Explorer, il numero di oggetti selezionati è nel titolo del widget.
     const title = baseTitle + (count ? " - " + t("{0} oggetti selezionati", count) : "");
@@ -1463,6 +1487,9 @@ function mount(host, platform) {
       name.append(picture(kind, p), element("span", p?.title || r.title));
       title.append(name);
       title.title = (p?.title || r.title) + "\n" + (kinds[kind]?.label || "") + " · " + r.id;
+      const thumb = cell("thumbnail");
+      thumb.className = "thumb";
+      thumb.append(thumbnail(kind, p));
       const revision = cell("revision");
       revision.textContent = p?.revision || "";
       if (p) revision.className = "link";
@@ -1524,7 +1551,12 @@ function mount(host, platform) {
         notes.push(t("Ultima lettura") + " · " + stateLabel(r.observed.state) + " / " + (r.observed.watermark || t("«vuoto»")));
       const note = notes.filter(Boolean).join(" · ");
       if (note) { outcome.append(element("span", note, "detail")); outcome.title = t(label) + "\n" + note; }
-      for (const c of columns) tr.append(cells[c.key] || document.createElement("td"));
+      // Testo su una riga: ciò che non entra finisce con i puntini e si legge intero nel tooltip.
+      for (const c of columns) {
+        const td = cells[c.key] || document.createElement("td");
+        if (!td.title && c.key !== "target" && td.textContent.trim() && td.textContent !== "—") td.title = td.textContent;
+        tr.append(td);
+      }
       if (p && !locked) {
         if (r.selected && active) groupContent = groupContent || dragText(chosen);
         draggable(tr, r.selected && active ? groupContent : dragText([r]));

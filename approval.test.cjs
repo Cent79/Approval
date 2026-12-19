@@ -206,7 +206,8 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
     if (url.includes("/federated/search"))
       return onComplete({ results: [{ attributes: [{ name: "resourceid", value: id }, { name: "when/ds6w:isLastRevision", value: "false" },
         { name: "what/ds6w:status/ds6w:reserved", value: "TRUE" }, { name: "who/ds6w:responsible/ds6w:reservedBy", value: "Davide Centomo" },
-        { name: "what/ds6w:kind", value: "3DPart" }, { name: "type_icon_url", value: "https://r123-eu1-space.3dexperience.3ds.com/enovia/snresources/images/icons/small/I_3DPart.png" }] }] });
+        { name: "what/ds6w:kind", value: "3DPart" }, { name: "type_icon_url", value: "https://r123-eu1-space.3dexperience.3ds.com/enovia/snresources/images/icons/small/I_3DPart.png" },
+        { name: "preview_url", value: "https://r123-eu1-dos.3dexperience.3ds.com:443/dos/webservices/file/ldvspace2dt/ABC/downloadurl?signature=x&redirect=true" }] }] });
     if (url.includes("changeState")) {
       if (httpStatus) return onFailure({ httpStatus });
       item.state = "RELEASED";
@@ -262,6 +263,9 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
   assert.equal(plan.reservedBy, "Davide Centomo");
   assert.equal(plan.part, true);
   assert.match(plan.typeIcon, /I_3DPart/);
+  // Miniatura di Content Explorer: URL firmato del servizio DOS chiesto con select_file "thumbnail_2d".
+  assert.deepEqual(search.body.select_file, ["icon", "thumbnail_2d"]);
+  assert.match(plan.thumbnail, /^https:\/\/r123-eu1-dos\.3dexperience\.3ds\.com:443\/dos\//);
 });
 
 test("HTTP classification ignores ambiguous errors when considering rollback", async () => {

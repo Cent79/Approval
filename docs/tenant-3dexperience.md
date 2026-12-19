@@ -105,7 +105,7 @@ Letto il 19/12/2026 dal codice di Content Explorer (`webapps/FolderEditor/Folder
 
 ## Miniature (thumbnail) di Content Explorer (verifica del 19/12/2026, sola lettura)
 
-Analisi chiesta dal proprietario il 19/12/2026. Il widget non mostra miniature (PR 10); queste note servono se un giorno si vorrà una colonna come quella di CE.
+Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la colonna Miniatura come CE, con `select_file: ["icon", "thumbnail_2d"]` nella ricerca 6W in batch.
 
 - **CE non costruisce l’URL: lo riceve dalla ricerca federata 6W.** La colonna `ThumbnailColumn` di CE (modulo `DS/FolderEditor`) chiede alla ricerca anche il file `thumbnail`. Con `select_file: ["thumbnail_2d"]` ogni risultato contiene l’attributo `preview_url`; con `select_file: ["icon"]` (quello che il widget chiede oggi) arriva solo `type_icon_url`; senza `select_file` nessuno dei due. Stessa ricerca, stesso corpo: non serve SecurityContext.
 - **Struttura di `preview_url`:**
@@ -121,7 +121,9 @@ Analisi chiesta dal proprietario il 19/12/2026. Il widget non mostra miniature (
   - `clusterid`, `tenant`.
 - L’URL funziona come `src` di un `<img>`: immagine **144×108** (circa 1,4 s la prima volta, 40 ms dopo). Non si può costruire a mano né riusare dopo la scadenza: va chiesto di nuovo alla ricerca.
 - L’icona di tipo resta `type_icon_url` = `{space}/snresources/images/icons/small/I_<tipo>.png` (es. `I_VPMNavDrawing.png`, `I_3DPart.png`); la versione grande è `…/icons/large/I_<tipo>108x144.png`.
-- **Costo per il widget:** aggiungere `"thumbnail_2d"` a `select_file` nella ricerca 6W che `searchInfo` fa già in batch; rinnovare gli URL se il widget resta aperto più di 2 ore.
+- **Verifica del 19/12/2026 (PR 28), ricerca con `select_file: ["icon", "thumbnail_2d"]`:** arrivano sia `type_icon_url` sia `preview_url`. `preview_url` c’è per **ogni** oggetto: per quelli senza miniatura vera è un URL DOS a un’immagine generata (la sfera grigia di CE) oppure direttamente l’icona grande del tipo (`…/icons/large/I_TeamWorkspace108x144.png`). L’host può avere la porta `:443` (`https://oi000670130-eu1-dos.3dexperience.3ds.com:443/dos/…`) e `type_icon_url` l’host in maiuscolo: il widget accetta entrambi.
+- In CE la cella misura 100×38 e l’immagine 48×36 (`wux-tweakers-image-img`), a 1px dal bordo; senza miniatura CE usa `…/icons/large/I_VPMNavProduct108x144.png` (esistono anche `I_VPMNavDrawing108x144.png` e `I_3DPart108x144.png`).
+- **Scadenza:** il widget non rinnova gli URL. Dopo circa 2 ore l’immagine non si carica più e la cella mostra l’icona grande del tipo; Aggiorna rilegge gli oggetti e ottiene URL nuovi.
 
 ## Da verificare ancora sul tenant
 
@@ -132,3 +134,4 @@ Analisi chiesta dal proprietario il 19/12/2026. Il widget non mostra miniature (
 - Released → In Work: il proprietario ha segnalato il 19/12/2026 che il watermark non si aggiornava; manca l’esito o il log della riga.
 - Che 3DDashboard mostri il titolo `Smart Lifecycle <versione>` impostato con `widget.setTitle` e che il glifo `wux-ui-3ds-help` e l’icona `I_CommonIcon_Clock_22.png` compaiano nella barra (PR 25).
 - `ApprovedBy`/`ApprovedDate`: che il PATCH accetti la data `GG/MM/AAAA HH:MM:SS` su Physical Product e Drawing.
+- Che la colonna Miniatura mostri nel widget le stesse immagini di Content Explorer (PR 28).
