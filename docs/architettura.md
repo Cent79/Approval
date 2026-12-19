@@ -7,14 +7,15 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 1. **Lingua.** `english` è un dizionario con chiave la stringa italiana. `setLanguage(value)` sceglie `it` se il valore inizia con "it", altrimenti `en`. `t(testo, ...valori)` traduce e sostituisce `{0}`, `{1}`. Ogni nuova stringa visibile va scritta in italiano dentro `t()` e aggiunta a `english`. `stateLabels` dà le etichette degli stati (Bozza/Draft, In lavorazione/In Work, Congelato/Frozen, Rilasciato/Released, Obsoleto/Obsolete).
 2. **Regole di dominio.**
    - `states` = `PRIVATE, IN_WORK, FROZEN, RELEASED, OBSOLETE`. `normalize` accetta `IN_WORK`, `In Work`, `dslc:MaturityStateInWork`.
-   - `watermarkFor(target)`: il nome tecnico, tranne `RELEASED` che scrive `""`.
-   - Storico dei rilasci: `releaseKeys` (Revision/Approver/ApprovedDate × 01..03), `releaseDate(date)` (formato 3DSpace in UTC), `releaseHistory(history, revision, approver, date)` (scalatura e slot 01), `historyConfirmed` e `historySame` per le verifiche. `api.read` restituisce `history` solo se l’oggetto ha tutti e nove gli attributi; `api.write(id, value, stamp, context, extra)` unisce `extra` al PATCH del watermark; `api.user` è il nome per Approver01.
+   - `watermarkFor(target, kind)`: `3D <stato>` per i Physical Product, `2D <stato>` per i Drawing (trattino basso → spazio), `""` in `RELEASED`.
+   - Approvazione (solo Physical Product): `approvalFor(from, to, user, date)` restituisce `{ ApprovedBy, ApprovedDate }` con utente e data nel promote verso RELEASED, valori vuoti verso PRIVATE/IN_WORK/FROZEN, `undefined` negli altri casi (attributi invariati). `approvalDate(date)` dà `GG/MM/AAAA HH:MM:SS` nell'ora locale. `approvalConfirmed` e `approvalSame` servono alle verifiche. `api.read` restituisce `approval` solo per i Physical Product che hanno i due attributi; `api.write(id, value, stamp, context, extra)` unisce `extra` al PATCH del watermark; `api.user` è il nome per ApprovedBy.
    - `direction(from, to)`: PROMOTE o DEMOTE secondo l’ordine di `states`.
-   - Ruoli: `ownerRole = VPLMProjectAdministrator`. `needsOwner(from)` è vero in uscita da RELEASED o OBSOLETE. `accessFor(me, item, target)` restituisce `{ role, label, required, context, error }`, con `context = ruolo.organizzazione.space` dell’oggetto. `widestContext` (Owner se disponibile, altrimenti il ruolo corrente) serve solo per leggere le transizioni.
+   - Ruoli: `ownerRole = VPLMProjectAdministrator`. `writeRole(me, state)`: ruolo corrente in PRIVATE/IN_WORK/FROZEN, Owner in RELEASED, nessuno in OBSOLETE. `availableRoles(me, item)`: ruolo corrente e Owner, dal più basso, se l'utente li ha nello space. `accessFor(me, item, target, next)` restituisce `{ write: { role, after, state, context }, move: { role, context }, role, label, required, context, error }`: `write` è lo stato (partenza o destinazione, `after` = dopo il cambio) in cui gli attributi sono modificabili con il ruolo più basso, a parità la partenza; `move` è il ruolo più basso con cui `next[ruolo]` (getNextStates per ruolo) contiene la destinazione. `error` spiega quale ruolo manca.
+
 3. **Drop.** `parseDrop(raw, tenant)` accetta il protocollo `3DXContent`, scarta tenant diversi, tipi non supportati e duplicati. `kinds` elenca i tipi accettati: product (`VPMReference`, `dseng:EngItem`, `Physical Product`) e drawing (`Drawing`, `dsdrw:Drawing`).
 4. **Anteprima ed esecuzione.**
-   - `preview(api, id)` legge l’oggetto, aggiunge i dati dell’indice 6W (`api.info`), poi chiama getNextStates e prepara le opzioni (prima i promote, poi i demote dal più vicino).
-   - `execute(api, plan, dryRun, record)` è il cuore. Segue `README.md` → "Regole e gestione dei guasti". Gli esiti possibili sono `DRY_RUN`, `COMPLETED`, `BLOCKED`, `STALE`, `FAILED`, `REVIEW`, `ROLLED_BACK`, `ROLLBACK_FAILED`. Da OBSOLETE usa `changeThenWrite`: prima il cambio di stato, poi il PATCH, e lo stato non viene mai ripristinato.
+   - `preview(api, id)` legge l’oggetto, aggiunge i dati dell’indice 6W (`api.info`), chiama getNextStates con ogni ruolo disponibile (corrente e Owner), salva le liste in `plan.next` e prepara le opzioni (unione; prima i promote, poi i demote dal più vicino).
+   - `execute(api, plan, dryRun, record)` è il cuore. Segue `README.md` → "Regole e gestione dei guasti". Gli esiti possibili sono `DRY_RUN`, `COMPLETED`, `BLOCKED`, `STALE`, `FAILED`, `REVIEW`, `ROLLED_BACK`, `ROLLBACK_FAILED`. Usa `access.write.context` per letture e PATCH e `access.move.context` per getNextStates e changeState. Se `access.write.after` (da OBSOLETE, o da RELEASED verso uno stato di lavoro) usa `changeThenWrite`: prima il cambio di stato, poi il PATCH, e lo stato non viene mai ripristinato.
 5. **Piattaforma.**
    - `discover(compass)` e `currentPlatform` usano solo la piattaforma corrente del dashboard.
    - `transport(waf, service, context)` fa le chiamate WAFData con CSRF, `SecurityContext` e `Accept-Language: en`. Un rifiuto HTTP esplicito diventa un errore con `rejected: true`, che è l’unico caso in cui è ammesso il ripristino.
@@ -43,7 +44,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, releaseHistory, releaseDate`
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate`
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 

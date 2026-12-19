@@ -50,14 +50,17 @@ test("Compass service discovery, Get Me and untrusted host rejection", async () 
 });
 
 function fixture(overrides = {}) {
-  const item = { id, title: "Test", revision: "A", state: "IN_WORK", watermark: "custom", stamp: "1", ...overrides };
-  const calls = [], events = [];
+  const item = { id, title: "Test", revision: "A", state: "IN_WORK", watermark: "custom", stamp: "1",
+    approval: { ApprovedBy: "", ApprovedDate: "" }, ...overrides };
+  const calls = [], events = [], extras = [];
   const api = {
-    async read() { return { ...item, history: item.history && { ...item.history } }; },
+    user: "Davide Centomo",
+    async read() { return { ...item, approval: item.approval && { ...item.approval } }; },
     async nextStates() { return ["PRIVATE", "FROZEN", "RELEASED", "UNKNOWN"]; },
     async write(key, value, stamp, context, extra) {
-      calls.push(extra ? ["PATCH", value, stamp, extra] : ["PATCH", value, stamp]);
-      if (extra) item.history = { ...extra };
+      calls.push(["PATCH", value, stamp]);
+      extras.push(extra);
+      if (extra) item.approval = { ...extra };
       assert.equal(key, id);
       assert.equal(stamp, item.stamp);
       item.watermark = value;
@@ -70,7 +73,7 @@ function fixture(overrides = {}) {
     }
   };
   const plan = { ...item, target: "RELEASED" };
-  return { api, item, plan, calls, events, run: () => execute(api, plan, false, e => events.push(e)) };
+  return { api, item, plan, calls, events, extras, run: () => execute(api, plan, false, e => events.push(e)) };
 }
 const refusal = () => { throw Object.assign(Error("403"), { rejected: true }); };
 const timeout = () => { throw Error("timeout"); };
@@ -100,9 +103,18 @@ test("sample batch isolates failures and covers all five mappings", async () => 
     const plan = await preview(api, key);
     results.push(await execute(api, plan, false));
   }
-  assert.deepEqual(results.map(r => r.status), ["COMPLETED", "COMPLETED", "ROLLED_BACK", "BLOCKED", "COMPLETED", "COMPLETED"]);
-  assert.deepEqual(results.map(r => r.observed.watermark), ["IN_WORK", "FROZEN", "IN_WORK", "FROZEN", "OBSOLETE", ""]);
-  assert.deepEqual(results.map(r => r.observed.kind), ["product", "product", "product", "product", "product", "drawing"]);
+  assert.deepEqual(results.map(r => r.status), ["COMPLETED", "COMPLETED", "ROLLED_BACK", "BLOCKED", "COMPLETED", "COMPLETED",
+    "COMPLETED", "COMPLETED"]);
+  assert.deepEqual(results.map(r => r.observed?.watermark), ["3D IN WORK", "3D FROZEN", "3D IN WORK", undefined, "3D OBSOLETE", "",
+    "", "3D FROZEN"]);
+  // Owner assente nello space Fornitori: l'uscita da RELEASED è bloccata con il motivo.
+  assert.match(results[3].detail, /serve il ruolo Owner nello space Fornitori/);
+  assert.deepEqual(results.map(r => r.observed?.kind), ["product", "product", "product", undefined, "product", "drawing", "product", "product"]);
+  // Approvazione scritta nel promote verso RELEASED, svuotata nel demote verso FROZEN, invariata verso OBSOLETE.
+  assert.equal(results[6].observed.approval.ApprovedBy, "Utente Demo");
+  assert.match(results[6].observed.approval.ApprovedDate, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/);
+  assert.deepEqual(results[7].observed.approval, { ApprovedBy: "", ApprovedDate: "" });
+  assert.equal(results[4].observed.approval.ApprovedBy, "Utente Demo");
   for (const state of ["IN_WORK", "FROZEN"]) {
     const { run, calls } = fixture({ state });
     assert.equal((await run()).status, "COMPLETED");
@@ -118,7 +130,8 @@ test("explicit refusal restores exact previous text using post-write stamp", asy
 });
 
 test("no PATCH if watermark already matches, including refusal", async () => {
-  const { api, run, calls } = fixture({ watermark: "" });
+  const { api, run, calls, plan } = fixture({ watermark: "3D FROZEN" });
+  plan.target = "FROZEN";
   api.promote = refusal;
   assert.equal((await run()).status, "FAILED");
   assert.deepEqual(calls, []);
@@ -152,7 +165,7 @@ test("failed, uncertain and confirmed restore despite transport failure", async 
     api.promote = () => {
       api.write = () => {
         if (status === "ROLLBACK_FAILED") refusal();
-        if (status === "ROLLED_BACK") item.watermark = "custom";
+        if (status === "ROLLED_BACK") Object.assign(item, { watermark: "custom", approval: { ApprovedBy: "", ApprovedDate: "" } });
         timeout();
       };
       refusal();
@@ -182,7 +195,7 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
   const calls = [];
   const item = { id, title: "Test", type: "VPMReference", state: "In Work", revision: "B",
     collabspace: "Team A", organization: "Company",
-    cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "old" } };
+    cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "old", ApprovedBy: "", ApprovedDate: "" } };
   const waf = { authenticatedRequest(url, options) {
     const { method, headers, onComplete, onFailure } = options;
     const endpoint = new URL(url);
@@ -205,7 +218,7 @@ function mockService(httpStatus = 0, nextStates = { results: [{ id, maturityStat
     }
     onComplete({ member: [item] });
   } };
-  return { calls, item, api: cloud(waf, service, me) };
+  return { calls, item, api: cloud(waf, service, { ...me, name: "Davide Centomo" }) };
 }
 
 test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads", async () => {
@@ -217,11 +230,13 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
   const first = calls[0].endpoint;
   assert.equal(first.pathname, "/enovia/resources/v1/modeler/dseng/dseng:EngItem/" + id);
   assert.equal(first.searchParams.get("$mask"), "dsmveng:EngItemMask.Details");
-  // Lettura iniziale con il ruolo corrente, transizioni lette con il ruolo più ampio (Owner),
-  // operazione da IN_WORK eseguita con il ruolo corrente (Leader).
+  // Lettura iniziale con il ruolo corrente, transizioni lette con ogni ruolo candidato (Leader e Owner),
+  // approvazione da IN_WORK scritta e cambio di stato eseguito con il ruolo corrente (Leader).
   assert.equal(plan.access.context, leaderContext);
+  assert.equal(plan.access.write.after, false);
+  assert.equal(plan.access.move.context, leaderContext);
   const contextOf = c => decodeURIComponent(c.headers.SecurityContext);
-  assert.equal(contextOf(calls.find(c => c.endpoint.pathname.endsWith("getNextStates"))), ownerContext);
+  assert.deepEqual(calls.filter(c => c.endpoint.pathname.endsWith("getNextStates")).map(contextOf), [leaderContext, ownerContext, leaderContext]);
   for (const c of calls.filter(c => c.method === "PATCH" || c.endpoint.pathname.endsWith("changeState")))
     assert.equal(contextOf(c), leaderContext);
   const search = calls.find(c => c.endpoint.pathname === "/federated/search");
@@ -233,9 +248,12 @@ test("WAFData contract, session CSRF, exact PATCH, changeState and fresh reads",
   }
   assert.equal(search.endpoint.host, "r123-eu1-fedsearch.3dexperience.3ds.com");
   assert.equal(search.body.query, "physicalid:" + id);
-  assert.deepEqual(calls.filter(c => c.body && c !== search).map(c => c.body), [
-    { data: [{ id }] }, { data: [{ id }] },
-    { cestamp: "1", "dseno:EnterpriseAttributes": { MaturityWatermark: "" } },
+  const bodies = calls.filter(c => c.body && c !== search).map(c => c.body);
+  const date = bodies[3]["dseno:EnterpriseAttributes"].ApprovedDate;
+  assert.match(date, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/);
+  assert.deepEqual(bodies, [
+    { data: [{ id }] }, { data: [{ id }] }, { data: [{ id }] },
+    { cestamp: "1", "dseno:EnterpriseAttributes": { ApprovedBy: "Davide Centomo", ApprovedDate: date, MaturityWatermark: "" } },
     { data: [{ id, nextState: "Released" }] }
   ]);
   assert.equal(calls.at(-1).method, "GET");
@@ -289,19 +307,19 @@ test("server reason from a rejected PATCH is shown, with a hint for unique attri
 });
 
 test("demote writes the target watermark, then changes state", async () => {
-  const { api, plan, run, calls } = fixture({ state: "FROZEN", watermark: "FROZEN" });
+  const { api, plan, run, calls } = fixture({ state: "FROZEN", watermark: "3D FROZEN" });
   api.nextStates = async () => ["RELEASED", "IN_WORK"];
   const options = (await preview(api, id)).options;
   assert.deepEqual(options, ["RELEASED", "IN_WORK"]);
   plan.target = "IN_WORK";
   const events = [];
   assert.equal((await execute(api, plan, false, e => events.push(e))).status, "COMPLETED");
-  assert.deepEqual(calls, [["PATCH", "IN_WORK", "1"], ["POST", "IN_WORK"]]);
+  assert.deepEqual(calls, [["PATCH", "3D IN WORK", "1"], ["POST", "IN_WORK"]]);
   assert.ok(events.some(e => e.event === "DEMOTE"));
 });
 
 test("from OBSOLETE: change state first, then PATCH in the target state with the new stamp", async () => {
-  const fx = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+  const fx = fixture({ state: "OBSOLETE", watermark: "3D OBSOLETE" });
   fx.plan.target = "RELEASED";
   fx.api.nextStates = async () => ["RELEASED"];
   // Scrittura negata finché l'oggetto è OBSOLETE.
@@ -312,7 +330,7 @@ test("from OBSOLETE: change state first, then PATCH in the target state with the
   assert.deepEqual(fx.calls, [["POST", "RELEASED"], ["PATCH", "", "5"]]);
   assert.equal(fx.item.watermark, "");
 
-  const dry = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+  const dry = fixture({ state: "OBSOLETE", watermark: "3D OBSOLETE" });
   dry.plan.target = "RELEASED";
   dry.api.nextStates = async () => ["RELEASED"];
   const preview = await execute(dry.api, dry.plan);
@@ -321,7 +339,7 @@ test("from OBSOLETE: change state first, then PATCH in the target state with the
 });
 
 test("from OBSOLETE: refused change writes nothing, failed PATCH never reverts the state", async () => {
-  const refused = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+  const refused = fixture({ state: "OBSOLETE", watermark: "3D OBSOLETE" });
   refused.plan.target = "RELEASED";
   refused.api.nextStates = async () => ["RELEASED"];
   refused.api.promote = refusal;
@@ -329,7 +347,7 @@ test("from OBSOLETE: refused change writes nothing, failed PATCH never reverts t
   assert.deepEqual(refused.calls, []);
 
   for (const write of [refusal, timeout]) {
-    const fx = fixture({ state: "OBSOLETE", watermark: "OBSOLETE" });
+    const fx = fixture({ state: "OBSOLETE", watermark: "3D OBSOLETE" });
     fx.plan.target = "RELEASED";
     fx.api.nextStates = async () => ["RELEASED"];
     fx.api.write = write;
@@ -373,33 +391,50 @@ test("Drawing: drop type, dsdrw endpoints, dsdrw:EnterpriseAttributes in GET and
   assert.deepEqual(calls.map(c => new URL(c.url).pathname.split("/").at(-2)), ["dseng:EngItem", "dsdrw:Drawing"]);
 });
 
-test("minimum role: current role up to FROZEN, Owner when leaving RELEASED or OBSOLETE", () => {
+test("write state and role: the state where the attributes are writable with the lowest role, source state on a tie", () => {
   const item = { state: "IN_WORK", space: "Team A", organization: "Company" };
-  for (const [state, target, role] of [["PRIVATE", "IN_WORK", "VPLMProjectLeader"], ["IN_WORK", "FROZEN", "VPLMProjectLeader"],
-    ["FROZEN", "RELEASED", "VPLMProjectLeader"], ["FROZEN", "IN_WORK", "VPLMProjectLeader"],
-    ["RELEASED", "OBSOLETE", "VPLMProjectAdministrator"], ["RELEASED", "FROZEN", "VPLMProjectAdministrator"],
-    ["OBSOLETE", "RELEASED", "VPLMProjectAdministrator"]]) {
+  const L = "VPLMProjectLeader", O = "VPLMProjectAdministrator";
+  for (const [state, target, writeRole, after] of [["PRIVATE", "IN_WORK", L, false], ["IN_WORK", "FROZEN", L, false],
+    ["FROZEN", "RELEASED", L, false], ["IN_WORK", "RELEASED", L, false], ["FROZEN", "IN_WORK", L, false],
+    ["RELEASED", "OBSOLETE", O, false], ["RELEASED", "FROZEN", L, true], ["RELEASED", "IN_WORK", L, true],
+    ["OBSOLETE", "RELEASED", O, true], ["OBSOLETE", "FROZEN", L, true]]) {
     const access = accessFor(me, { ...item, state }, target);
-    assert.equal(access.role, role, state + "→" + target);
-    assert.equal(access.context, role + ".Company.Team A");
-    assert.equal(access.error, undefined);
+    const name = state + "→" + target;
+    assert.equal(access.write.role, writeRole, name);
+    assert.equal(access.write.after, after, name);
+    assert.equal(access.write.context, writeRole + ".Company.Team A", name);
+    // Senza informazioni sulle transizioni per ruolo, il cambio di stato usa il ruolo più basso.
+    assert.equal(access.move.role, L, name);
+    assert.equal(access.error, undefined, name);
   }
-  // Owner assente nello space dell'oggetto: operazione bloccata senza chiamate.
+  // Cambio di stato: il ruolo più basso con cui getNextStates offre la destinazione.
+  const both = accessFor(me, { ...item, state: "RELEASED" }, "FROZEN", { [L]: [], [O]: ["FROZEN"] });
+  assert.deepEqual([both.write.role, both.write.after, both.move.role, both.label], [L, true, O, "Leader + Owner"]);
+  assert.match(accessFor(me, { ...item, state: "RELEASED" }, "FROZEN", { [L]: [], [O]: [] }).error, /Nessun ruolo.*Team A/);
+  // Owner assente nello space dell'oggetto: uscita da RELEASED verso OBSOLETE bloccata con il motivo.
   const noOwner = { ...me, couples: new Set([leaderContext, "VPLMProjectLeader.Company.Other"]) };
-  assert.match(accessFor(noOwner, { ...item, state: "RELEASED" }, "OBSOLETE").error, /Owner.*Team A/);
+  assert.match(accessFor(noOwner, { ...item, state: "RELEASED" }, "OBSOLETE").error, /serve il ruolo Owner nello space Team A/);
+  // Senza Owner il demote da RELEASED resta possibile: gli attributi si scrivono in FROZEN con il Leader.
+  const leaderOnly = accessFor(noOwner, { ...item, state: "RELEASED" }, "FROZEN", { [L]: ["FROZEN"] });
+  assert.deepEqual([leaderOnly.write.role, leaderOnly.write.after, leaderOnly.move.role, leaderOnly.error], [L, true, L, undefined]);
   assert.match(accessFor(me, { ...item, space: "Other" }, "FROZEN").error, /Leader.*Other/);
+  // Ruolo corrente Owner: a parità di ruolo si scrive prima del cambio di stato.
+  const owner = { ...me, preferred: { ...me.preferred, role: O } };
+  assert.equal(accessFor(owner, { ...item, state: "RELEASED" }, "FROZEN").write.after, false);
 });
 
-test("operation runs entirely in the object's space with the required role", async () => {
+test("operation runs in the object's space: attributes with the write role, transitions with the move role", async () => {
   const { api, calls, item } = mockService(0, { data: [{ id, nextStates: ["Obsolete", "Frozen"] }] });
   item.state = "Released";
   const plan = await preview(api, id);
   assert.deepEqual(plan.options, ["OBSOLETE", "FROZEN"]);
-  assert.equal(plan.access.context, ownerContext);
+  assert.equal(plan.access.write.context, ownerContext);
+  assert.equal(plan.access.move.context, leaderContext);
   calls.length = 0;
   await execute(api, plan, true);
   assert.ok(calls.length > 0);
-  for (const c of calls) assert.equal(decodeURIComponent(c.headers.SecurityContext), ownerContext);
+  for (const c of calls) assert.equal(decodeURIComponent(c.headers.SecurityContext),
+    c.endpoint.pathname.endsWith("getNextStates") ? leaderContext : ownerContext);
   const blocked = await execute(api, { ...plan, access: accessFor({ ...me, couples: new Set([leaderContext]) }, plan, "OBSOLETE") }, false);
   assert.equal(blocked.status, "BLOCKED");
   assert.match(blocked.detail, /Owner/);
@@ -434,9 +469,10 @@ test("language follows 3DEXPERIENCE: Italian, English, others fall back to Engli
     assert.equal(setLanguage("en"), "en");
     assert.equal(stateLabel("IN_WORK"), "In Work");
     assert.equal(t("Ruolo {0} non assegnato nello space {1}.", "Owner", "Design"), "Role Owner is not assigned in space Design.");
-    assert.match(accessFor({ ...me, couples: new Set([leaderContext]) }, { state: "RELEASED", space: "Team A", organization: "Company" }).error, /not assigned/);
-    const dry = await execute(demo(), { id: "x", target: "FROZEN", access: { error: t("Owner richiesto") } });
-    assert.equal(dry.detail, "Owner required");
+    assert.match(accessFor({ ...me, couples: new Set([leaderContext]) }, { state: "RELEASED", space: "Team A", organization: "Company" },
+      "OBSOLETE").error, /in Released requires role Owner in space Team A/);
+    const dry = await execute(demo(), { id: "x", target: "FROZEN", access: { error: t("Approvazione scritta.") } });
+    assert.equal(dry.detail, "Approval written.");
     assert.equal(setLanguage("fr"), "en");
   } finally { setLanguage("it"); }
 });
@@ -471,62 +507,81 @@ test("6WTags: native categories per loaded row, filter keeps only the subjects r
   assert.deepEqual([...filteredIds({ allfilters: { "ds6w:what/ds6w:status": [{}] }, filteredSubjectList: ["pid://" + id.toLowerCase()] })], [id]);
 });
 
-const emptyHistory = () => ({ Revision01: "", Approver01: "", ApprovedDate01: "", Revision02: "", Approver02: "",
-  ApprovedDate02: "", Revision03: "", Approver03: "", ApprovedDate03: "" });
-
-test("release history: shift when Revision01 differs (empty too), overwrite slot 01 for the same revision", () => {
-  const old = { Revision01: "A", Approver01: "Anna", ApprovedDate01: "1/2/2026 9:00:00 AM",
-    Revision02: "0", Approver02: "Bruno", ApprovedDate02: "1/1/2025 9:00:00 AM",
-    Revision03: "-", Approver03: "Carla", ApprovedDate03: "1/1/2024 9:00:00 AM" };
-  assert.deepEqual(releaseHistory(old, "B", "Davide Centomo", "12/18/2026 10:15:00 PM"), {
-    Revision01: "B", Approver01: "Davide Centomo", ApprovedDate01: "12/18/2026 10:15:00 PM",
-    Revision02: "A", Approver02: "Anna", ApprovedDate02: "1/2/2026 9:00:00 AM",
-    Revision03: "0", Approver03: "Bruno", ApprovedDate03: "1/1/2025 9:00:00 AM" });
-  assert.deepEqual(releaseHistory(old, "A", "Davide Centomo", "d"), { ...old, Approver01: "Davide Centomo", ApprovedDate01: "d" });
-  const first = releaseHistory(emptyHistory(), "A", "Davide Centomo", "d");
-  assert.deepEqual(first, { ...emptyHistory(), Revision01: "A", Approver01: "Davide Centomo", ApprovedDate01: "d" });
-  assert.equal(releaseDate(new Date(Date.UTC(2026, 11, 22, 18, 15, 47))), "12/22/2026 6:15:47 PM");
-  assert.equal(releaseDate(new Date(Date.UTC(2026, 0, 5, 0, 7, 3))), "1/5/2026 12:07:03 AM");
+test("approval values: promote to RELEASED approves, work states clear, OBSOLETE keeps; date as DD/MM/YYYY HH:MM:SS", () => {
+  const { approvalFor, approvalDate, watermarkFor } = mod.exports;
+  for (const from of ["PRIVATE", "IN_WORK", "FROZEN"])
+    assert.deepEqual(approvalFor(from, "RELEASED", "Davide Centomo", "d"), { ApprovedBy: "Davide Centomo", ApprovedDate: "d" });
+  for (const [from, to] of [["RELEASED", "FROZEN"], ["RELEASED", "IN_WORK"], ["OBSOLETE", "PRIVATE"], ["IN_WORK", "FROZEN"]])
+    assert.deepEqual(approvalFor(from, to, "x", "d"), { ApprovedBy: "", ApprovedDate: "" }, from + "→" + to);
+  assert.equal(approvalFor("RELEASED", "OBSOLETE", "x", "d"), undefined);
+  assert.equal(approvalFor("OBSOLETE", "RELEASED", "x", "d"), undefined);
+  assert.equal(approvalDate(new Date(2026, 11, 22, 18, 5, 7)), "22/12/2026 18:05:07");
+  assert.equal(approvalDate(new Date(2026, 0, 5, 0, 7, 3)), "05/01/2026 00:07:03");
+  assert.deepEqual(["PRIVATE", "IN_WORK", "FROZEN", "RELEASED", "OBSOLETE"].map(s => watermarkFor(s, "product")),
+    ["3D PRIVATE", "3D IN WORK", "3D FROZEN", "", "3D OBSOLETE"]);
+  assert.deepEqual(["IN_WORK", "RELEASED"].map(s => watermarkFor(s, "drawing")), ["2D IN WORK", ""]);
 });
 
-test("promote to RELEASED writes the release history in the watermark PATCH, before changeState", async () => {
-  const history = { ...emptyHistory(), Revision01: "0", Approver01: "Anna", ApprovedDate01: "1/2/2026 9:00:00 AM" };
-  const { api, run, calls, item } = fixture({ state: "FROZEN", watermark: "FROZEN", history });
-  api.user = "Davide Centomo";
-  const result = await run();
-  assert.equal(result.status, "COMPLETED");
-  assert.equal(calls.length, 2);
-  assert.deepEqual(calls[1], ["POST", "RELEASED"]);
-  const [, value, , extra] = calls[0];
-  assert.equal(value, "");
-  assert.deepEqual({ ...extra, ApprovedDate01: "" }, { ...emptyHistory(), Revision01: "A", Approver01: "Davide Centomo",
-    Revision02: "0", Approver02: "Anna", ApprovedDate02: "1/2/2026 9:00:00 AM" });
-  assert.match(extra.ApprovedDate01, /^\d{1,2}\/\d{1,2}\/\d{4} \d{1,2}:\d{2}:\d{2} [AP]M$/);
-  assert.equal(item.history.Revision01, "A");
-  // Watermark già corretto: il PATCH parte comunque per lo storico.
-  const again = fixture({ state: "FROZEN", watermark: "", history: emptyHistory() });
-  again.api.user = "Davide Centomo";
+test("promote to RELEASED writes ApprovedBy and ApprovedDate in the watermark PATCH, before changeState", async () => {
+  const { run, calls, extras, item } = fixture({ state: "FROZEN", watermark: "3D FROZEN" });
+  assert.equal((await run()).status, "COMPLETED");
+  assert.deepEqual(calls, [["PATCH", "", "1"], ["POST", "RELEASED"]]);
+  assert.equal(extras[0].ApprovedBy, "Davide Centomo");
+  assert.match(extras[0].ApprovedDate, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/);
+  assert.equal(item.approval.ApprovedBy, "Davide Centomo");
+  // Watermark già corretto: il PATCH parte comunque per l'approvazione.
+  const again = fixture({ state: "FROZEN", watermark: "" });
   assert.equal((await again.run()).status, "COMPLETED");
   assert.equal(again.calls[0][0], "PATCH");
-  // Nessuno storico per gli altri passaggi, per oggetti senza attributi e senza utente blocca.
-  const frozen = fixture({ history: emptyHistory() });
-  frozen.api.user = "Davide Centomo";
-  frozen.plan.target = "FROZEN";
-  assert.equal((await frozen.run()).status, "COMPLETED");
-  assert.equal(frozen.calls[0].length, 3);
-  const nouser = fixture({ history: emptyHistory() });
+  // Senza utente, o senza gli attributi sul Physical Product, l'approvazione è bloccata prima di scrivere.
+  const nouser = fixture();
+  nouser.api.user = "";
   assert.equal((await nouser.run()).status, "BLOCKED");
-  assert.deepEqual(nouser.calls, []);
+  const missing = fixture({ approval: undefined });
+  const outcome = await missing.run();
+  assert.equal(outcome.status, "BLOCKED");
+  assert.match(outcome.detail, /ApprovedBy e ApprovedDate assenti/);
+  assert.deepEqual([...nouser.calls, ...missing.calls], []);
+  // I Drawing gestiscono l'approvazione nativamente: solo il watermark.
+  const drawing = fixture({ kind: "drawing", state: "FROZEN", watermark: "2D FROZEN", approval: undefined });
+  assert.equal((await drawing.run()).status, "COMPLETED");
+  assert.deepEqual(drawing.extras, [undefined]);
 });
 
-test("refused release restores watermark and the previous history", async () => {
-  const history = { ...emptyHistory(), Revision01: "0", Approver01: "Anna", ApprovedDate01: "1/2/2026 9:00:00 AM" };
-  const { api, run, calls, item } = fixture({ history: { ...history } });
-  api.user = "Davide Centomo";
+test("demote from RELEASED clears the approval after the state change, with the write role of the target state", async () => {
+  const fx = fixture({ state: "RELEASED", watermark: "", space: "Team A", organization: "Company",
+    approval: { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" } });
+  fx.plan.target = "FROZEN";
+  fx.plan.access = accessFor(me, fx.plan, "FROZEN");
+  fx.api.nextStates = async () => ["FROZEN", "OBSOLETE"];
+  const contexts = [];
+  const write = fx.api.write, promote = fx.api.promote;
+  fx.api.write = (...args) => { contexts.push(["PATCH", args[3]]); return write(...args); };
+  fx.api.promote = (...args) => { contexts.push(["POST", args[2]]); fx.item.stamp = "5"; return promote(...args); };
+  assert.equal((await fx.run()).status, "COMPLETED");
+  assert.deepEqual(fx.calls, [["POST", "FROZEN"], ["PATCH", "3D FROZEN", "5"]]);
+  assert.deepEqual(fx.extras, [{ ApprovedBy: "", ApprovedDate: "" }]);
+  assert.deepEqual(contexts, [["POST", leaderContext], ["PATCH", leaderContext]]);
+  // Verso OBSOLETE l'approvazione resta: solo il watermark, scritto in RELEASED con l'Owner.
+  const obsolete = fixture({ state: "RELEASED", watermark: "", space: "Team A", organization: "Company",
+    approval: { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" } });
+  obsolete.plan.target = "OBSOLETE";
+  obsolete.plan.access = accessFor(me, obsolete.plan, "OBSOLETE");
+  obsolete.api.nextStates = async () => ["OBSOLETE"];
+  assert.equal((await obsolete.run()).status, "COMPLETED");
+  assert.deepEqual(obsolete.calls, [["PATCH", "3D OBSOLETE", "1"], ["POST", "OBSOLETE"]]);
+  assert.deepEqual(obsolete.extras, [undefined]);
+  assert.equal(obsolete.plan.access.write.context, ownerContext);
+});
+
+test("refused approval restores watermark and the previous approval values", async () => {
+  const approval = { ApprovedBy: "Anna", ApprovedDate: "01/02/2026 09:00:00" };
+  const { api, run, calls, extras, item } = fixture({ approval: { ...approval } });
   api.promote = refusal;
   assert.equal((await run()).status, "ROLLED_BACK");
-  assert.deepEqual(calls[1], ["PATCH", "custom", "2", history]);
-  assert.deepEqual(item.history, history);
+  assert.deepEqual(calls[1], ["PATCH", "custom", "2"]);
+  assert.deepEqual(extras[1], approval);
+  assert.deepEqual(item.approval, approval);
 });
 
 test("loading in batch: one getNextStates and one 6W search for objects read together, single calls if the batch is refused", async () => {
@@ -554,16 +609,17 @@ test("loading in batch: one getNextStates and one 6W search for objects read tog
   const plans = await Promise.all([preview(api, id), preview(api, second)]);
   assert.deepEqual(plans.map(p => p.options), [["FROZEN"], ["FROZEN"]]);
   assert.deepEqual(plans.map(p => p.latest), [true, true]);
+  // Una chiamata per ruolo candidato (Leader e Owner), con entrambi gli oggetti.
   const next = calls.filter(c => c.url.includes("getNextStates"));
-  assert.equal(next.length, 1);
-  assert.deepEqual(next[0].body, { data: [{ id }, { id: second }] });
+  assert.equal(next.length, 2);
+  for (const c of next) assert.deepEqual(c.body, { data: [{ id }, { id: second }] });
   const search = calls.filter(c => c.url.includes("/federated/search"));
   assert.equal(search.length, 1);
   assert.equal(search[0].body.query, "physicalid:" + id + " OR physicalid:" + second);
   const refused = make(true);
   const again = await Promise.all([preview(refused.api, id), preview(refused.api, second)]);
   assert.deepEqual(again.map(p => p.options), [["FROZEN"], ["FROZEN"]]);
-  assert.deepEqual(refused.calls.filter(c => c.url.includes("getNextStates")).map(c => c.body.data.length), [2, 1, 1]);
+  assert.deepEqual(refused.calls.filter(c => c.url.includes("getNextStates")).map(c => c.body.data.length).sort(), [1, 1, 1, 1, 2, 2]);
 });
 
 test("execution verified from PATCH and changeState responses: no reads after writing", async () => {
@@ -627,7 +683,7 @@ test("batch execution: one bulkupdate and one changeState for objects with the s
   const writes = svc.calls.filter(c => c.name === "bulkupdate");
   assert.equal(writes.length, 1);
   assert.deepEqual(writes[0].body.map(b => [b.id, b.cestamp, b["dseno:EnterpriseAttributes"].MaturityWatermark]),
-    svc.ids.map(key => [key, "1", "FROZEN"]));
+    svc.ids.map(key => [key, "1", "3D FROZEN"]));
   const changes = svc.calls.filter(c => c.name === "changeState");
   assert.equal(changes.length, 1);
   assert.deepEqual(changes[0].body.data.map(d => d.id), svc.ids);
