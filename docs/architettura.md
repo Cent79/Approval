@@ -21,6 +21,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
    - `discover(compass)` e `currentPlatform` usano solo la piattaforma corrente del dashboard.
    - `transport(waf, service, context)` fa le chiamate WAFData con CSRF, `SecurityContext` e `Accept-Language: en`. Un rifiuto HTTP esplicito diventa un errore con `rejected: true`, che è l’unico caso in cui è ammesso il ripristino.
    - `credentials(waf, service)` restituisce `{ preferred, couples, contexts }`, letti da Get Me.
+   - `onPremise(service)`, `serviceBase` e `trustedUrls` distinguono Public Cloud (host `*.3dexperience.3ds.com`, porta standard) e On Premise (host e porta liberi in https; icone e miniature solo dagli host di 3DSpace/3DSearch o dal loro dominio). `discoverSearch` chiede a Compass l’URL di 3DSearch solo On Premise.
    - `searchService`, `searchRequest` e `searchInfo` gestiscono la ricerca federata 6W (`searchInfo` restituisce anche `typeIcon` e `thumbnail`, cioè `preview_url`).
    - `cloud(waf, service, me, searchUrl)` è l’API reale: `read`, `info`, `nextStates`, `write`, `promote`, `me`.
    - `demo()` è l’API finta usata aprendo `index.html` fuori dalla piattaforma.
@@ -53,7 +54,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide, selectionMessage, columnLayout, defaultPins` (`guide()` restituisce `{ help, changes }` della lingua corrente)
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, discoverSearch, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide, selectionMessage, columnLayout, defaultPins` (`guide()` restituisce `{ help, changes }` della lingua corrente)
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 

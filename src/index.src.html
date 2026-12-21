@@ -578,11 +578,38 @@ function serverReason(response) {
   return "Server: " + text.replace(/\s+/g, " ").slice(0, 300);
 }
 
+// Public Cloud: 3DSpace su *.3dexperience.3ds.com, porta standard. On Premise (3DSpace su un server dell'azienda,
+// es. https://plm.azienda.it/3dspace) la piattaforma è una sola, di solito "OnPremise", e il parametro tenant
+// viene ignorato dal server: host e porta li decide l'azienda. L'URL arriva sempre da Compass.
+const cloudHost = host => /\.3dexperience\.3ds\.com$/i.test(host);
+const onPremise = service => {
+  if (service?.platformId === "OnPremise") return true;
+  try { return !!service?.url && !cloudHost(new URL(service.url).hostname); } catch { return false; }
+};
+function serviceBase(raw, service, message) {
+  const base = new URL(raw);
+  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash ||
+      !onPremise(service) && (!cloudHost(base.hostname) || base.port))
+    throw Error(message);
+  return base;
+}
+// URL restituiti dall'indice (icone, miniature): Cloud sui servizi 3ds.com, On Premise sui server dell'azienda
+// (stesso host di 3DSpace o 3DSearch, o stesso dominio, es. 3ddashboard.azienda.it e 3dspace.azienda.it).
+function trustedUrls(service, searchBase) {
+  if (!onPremise(service)) return value => /^https:\/\/[^/]+\.3dexperience\.3ds\.com(:443)?\//i.test(value);
+  const hosts = [service.url, searchBase].map(u => new URL(u).hostname.toLowerCase());
+  const domains = hosts.map(h => h.split(".").slice(1).join(".")).filter(d => d.includes("."));
+  return value => {
+    if (!/^https:\/\//i.test(value)) return false;
+    let host;
+    try { host = new URL(value).hostname.toLowerCase(); } catch { return false; }
+    return hosts.includes(host) || domains.some(d => host.endsWith("." + d));
+  };
+}
+
 function transport(waf, service, context) {
-  const base = new URL(service.url);
-  if (base.protocol !== "https:" || !base.hostname.endsWith(".3dexperience.3ds.com") ||
-      base.username || base.password || base.port || base.search || base.hash || !service.platformId)
-    throw Error(t("URL 3DSpace Cloud non valida."));
+  if (!service?.platformId) throw Error(t("URL 3DSpace non valida."));
+  const base = serviceBase(service.url, service, t("URL 3DSpace non valida."));
   const root = base.href.replace(/\/$/, "") + "/resources/";
   let csrf;
   async function request(path, method = "GET", body, override) {
@@ -652,12 +679,27 @@ async function credentials(waf, service) {
   return { preferred, couples, contexts, name };
 }
 
-// Servizio 3DSearch federato: da Compass, altrimenti dal nome host di 3DSpace ("-space." → "-fedsearch.").
+// Servizio 3DSearch federato. Cloud: dal nome host di 3DSpace ("-space." → "-fedsearch.", "/enovia" → "/federated").
+// On Premise: l'URL dato da Compass (service.searchUrl), altrimenti "/federated" sullo stesso server di 3DSpace.
 function searchService(service, url) {
-  const candidate = url || service.url.replace(/-space\./, "-fedsearch.").replace(/\/enovia\/?$/, "/federated");
-  const parsed = new URL(candidate);
-  if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".3dexperience.3ds.com")) throw Error(t("URL 3DSearch non valida."));
-  return parsed.href.replace(/\/$/, "");
+  const candidate = url || service.searchUrl || (onPremise(service) ? new URL(service.url).origin + "/federated" :
+    service.url.replace(/-space\./, "-fedsearch.").replace(/\/enovia\/?$/, "/federated"));
+  return serviceBase(candidate, service, t("URL 3DSearch non valida.")).href.replace(/\/$/, "");
+}
+// On Premise chiede a Compass l'URL di 3DSearch; se non risponde entro 10 s si usa quello predefinito.
+function discoverSearch(compass, service) {
+  if (!onPremise(service)) return Promise.resolve(undefined);
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(undefined), 10000);
+    const done = data => {
+      clearTimeout(timer);
+      const list = Array.isArray(data) ? data.filter(s => s?.platformId === service.platformId).map(s => s.url) : [data];
+      resolve(list.find(u => typeof u === "string" && u) || undefined);
+    };
+    try {
+      compass.getServiceUrl({ serviceName: "3DSearch", platformId: service.platformId, onComplete: done, onFailure: () => done() });
+    } catch { done(); }
+  });
 }
 function searchRequest(waf, base, tenant, body) {
   return new Promise((resolve, reject) => {
@@ -670,7 +712,7 @@ function searchRequest(waf, base, tenant, body) {
   });
 }
 // Attributi 6W restituiti con il percorso completo (es. "who/ds6w:responsible/ds6w:reservedBy").
-function searchInfo(response, id) {
+function searchInfo(response, id, trusted = trustedUrls({})) {
   const result = (response?.results || []).find(r => (r.attributes || []).some(a =>
     (a.name === "resourceid" || a.name === "physicalid") && String(a.value).toUpperCase() === id));
   if (!result) return undefined;
@@ -678,7 +720,7 @@ function searchInfo(response, id) {
     String(a.name).endsWith(":" + name.replace(/^ds6w:/, ""))).map(a => String(a.value));
   const first = name => values(name)[0];
   const flag = value => value === undefined ? undefined : /^true$/i.test(value);
-  const platformUrl = value => value && /^https:\/\/[^/]+\.3dexperience\.3ds\.com(:443)?\//i.test(value) ? value : undefined;
+  const platformUrl = value => value && trusted(value) ? value : undefined;
   return {
     latest: flag(first("ds6w:isLastRevision")),
     reserved: flag(first("ds6w:reserved")),
@@ -718,7 +760,8 @@ function batcher(send, max, window) {
 }
 const uniqueIds = items => items.map(i => i.id).filter((v, i, a) => a.indexOf(v) === i);
 function cloud(waf, service, me, searchUrl) {
-  const searchBase = searchService(service, searchUrl);
+  serviceBase(service.url, service, t("URL 3DSpace non valida."));
+  const searchBase = searchService(service, searchUrl), trusted = trustedUrls(service, searchBase);
   if (!me?.preferred?.role) throw Error(t("Credenziali dell’utente non disponibili."));
   const current = [me.preferred.role, me.preferred.organization, me.preferred.space].join(".");
   // Senza ruolo specifico si legge con le credenziali correnti.
@@ -758,7 +801,13 @@ function cloud(waf, service, me, searchUrl) {
     const model = models[kind];
     if (!model.valid(m)) throw Error(t("Il riferimento non è un Physical Product (VPMReference)."));
     const watermark = m[model.attributes]?.[attribute];
-    if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
+    if (typeof watermark !== "string") {
+      // Diagnosi (On Premise i nomi possono essere diversi): chiavi di attributi presenti nella risposta.
+      const groups = Object.keys(m).filter(k => /attributes/i.test(k) && m[k] && typeof m[k] === "object");
+      const found = groups.map(k => k + ": " + (Object.keys(m[k]).join(", ") || "—")).join(" · ");
+      throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute) +
+        " [" + (found || Object.keys(m).join(", ")).slice(0, 600) + "]");
+    }
     const state = technical(m.state);
     if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
     // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (dseno: o dsdrw:EnterpriseAttributes).
@@ -797,7 +846,7 @@ function cloud(waf, service, me, searchUrl) {
       select_file: ["icon", "thumbnail_2d"], order_by: "desc", order_field: "relevance", source: ["3dspace"], tenant: service.platformId,
       with_indexing_date: false, with_nls: false, with_synthesis: false
     });
-    return new Map(ids.map(id => [id, searchInfo(response, id)]));
+    return new Map(ids.map(id => [id, searchInfo(response, id, trusted)]));
   }, 50, 40);
   // getNextStates con più oggetti in data[] (verificato sul tenant; un oggetto non valido fa rifiutare tutta la chiamata).
   const nextBatch = batcher(async (context, items) => {
@@ -1849,6 +1898,7 @@ function mount(host, platform) {
     iconBase = space + "/snresources/images/icons/";
     menuIconBase = space + "/webapps/IPClassifyUXUtil/assets/icons/22/";
     useNativeAssets(space);
+    if (onPremise(service) && !service.searchUrl) service.searchUrl = await discoverSearch(platform.compass, service);
     me = await credentials(platform.waf, service);
     me.default = me.preferred;
     currentService = service;
@@ -2110,7 +2160,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
     mount(document.body, null);
   });
 } else if (typeof module !== "undefined") {
-  module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform,
+  module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, discoverSearch,
     watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
     approvalFor, approvalDate, release, guide: () => ({ help, changes }), selectionMessage, columnLayout, defaultPins };
 }

@@ -65,7 +65,7 @@
   "3DSpace über Compass nicht verfügbar.",
   "Aktuelle Plattform über Compass nicht verfügbar.",
   "Der Server lehnt den Wert ab, weil das Attribut als eindeutig definiert ist und ein anderes Objekt bereits denselben Wert hat. Entfernen Sie die Eindeutigkeitsbedingung des Attributs im Datenmodell.",
-  "3DSpace Cloud-URL ungültig.",
+  "3DSpace-URL ungültig.",
   "CSRF-Token fehlt.",
   "Zeitlimit überschritten.",
   "3DPassport-Sitzung ungültig.",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "Das Widget funktioniert auch mit 3DEXPERIENCE On Premise: Es akzeptiert das 3DSpace des Unternehmens (beliebiger HTTPS-Host und Port) und findet 3DSearch über Compass.",
   "26.12.19 011/column-menu": "Spaltenmenü wie in Content Explorer (Rechtsklick auf die Überschrift): Spalte links oder rechts fixieren, Größe einer oder aller Spalten anpassen, Sortierung löschen. Der Titel bleibt beim horizontalen Blättern links fixiert.",
   "26.12.19 010/thumbnail": "Spalte Miniaturansicht mit einer Vorschau jedes Objekts wie in Content Explorer.",
   "26.12.19 010/one-line": "Zeilen werden bei einem langen Watermark nicht mehr höher: Text, der nicht passt, endet mit Auslassungspunkten und ist im Tooltip vollständig lesbar.",

@@ -65,7 +65,7 @@
   "无法通过 Compass 访问 3DSpace。",
   "无法通过 Compass 访问当前平台。",
   "服务器拒绝该值，因为该属性被定义为唯一，且另一个对象已具有相同的值。请在数据模型中删除该属性的唯一性约束。",
-  "3DSpace Cloud URL 无效。",
+  "3DSpace URL 无效。",
   "缺少 CSRF 令牌。",
   "已超时。",
   "3DPassport 会话无效。",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "该小组件也可在 3DEXPERIENCE On Premise 上使用:接受企业的 3DSpace(任意 HTTPS 主机和端口),并通过 Compass 查找 3DSearch。",
   "26.12.19 011/column-menu": "与 Content Explorer 相同的列菜单（右键单击列标题）：将列固定至左侧或右侧、按内容调整当前列或所有列的宽度、清除排序。水平滚动时标题列固定在左侧。",
   "26.12.19 010/thumbnail": "新增缩略图列，与 Content Explorer 一样显示每个对象的预览。",
   "26.12.19 010/one-line": "水印 (watermark) 较长时行不再变高：放不下的文本以省略号结尾，可在工具提示中查看完整内容。",

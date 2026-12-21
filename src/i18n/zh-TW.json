@@ -65,7 +65,7 @@
   "無法透過 Compass 存取 3DSpace。",
   "無法透過 Compass 存取目前平台。",
   "伺服器拒絕該值，因為該屬性被定義為唯一，且另一個物件已有相同的值。請在資料模型中移除該屬性的唯一性限制。",
-  "3DSpace Cloud URL 無效。",
+  "3DSpace URL 無效。",
   "缺少 CSRF 權杖。",
   "已逾時。",
   "3DPassport 工作階段無效。",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "此小工具也可在 3DEXPERIENCE On Premise 上使用:接受企業的 3DSpace(任何 HTTPS 主機與連接埠),並透過 Compass 尋找 3DSearch。",
   "26.12.19 011/column-menu": "與 Content Explorer 相同的欄選單（在欄標題上按右鍵）：將欄釘選至左側或右側、依內容調整單一或全部欄寬、清除排序。水平捲動時標題欄釘選在左側。",
   "26.12.19 010/thumbnail": "新增縮圖欄，與 Content Explorer 一樣顯示每個物件的預覽。",
   "26.12.19 010/one-line": "浮水印 (watermark) 較長時列不再變高：放不下的文字以省略號結尾，可在工具提示中查看完整內容。",

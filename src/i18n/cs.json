@@ -65,7 +65,7 @@
   "3DSpace není přes Compass k dispozici.",
   "Aktuální platforma není přes Compass k dispozici.",
   "Server odmítá hodnotu, protože atribut je definován jako jedinečný a jiný objekt už má stejnou hodnotu. Odstraňte z atributu v datovém modelu omezení jedinečnosti.",
-  "Neplatná adresa URL 3DSpace Cloud.",
+  "Neplatná adresa URL 3DSpace.",
   "Chybí token CSRF.",
   "vypršel časový limit.",
   "Neplatná relace 3DPassport.",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "Widget funguje také v 3DEXPERIENCE On Premise: přijme 3DSpace společnosti (libovolný hostitel a port HTTPS) a 3DSearch najde přes Compass.",
   "26.12.19 011/column-menu": "Nabídka sloupců jako v Content Explorer (pravé tlačítko na záhlaví): připnutí sloupce vlevo nebo vpravo, přizpůsobení šířky jednoho nebo všech sloupců obsahu a zrušení řazení. Název zůstává při vodorovném posouvání připnutý vlevo.",
   "26.12.19 010/thumbnail": "Sloupec Miniatura s náhledem každého objektu jako v Content Explorer.",
   "26.12.19 010/one-line": "Řádky se už s dlouhým watermarkem nezvětšují: text, který se nevejde, končí třemi tečkami a celý je v popisku.",
