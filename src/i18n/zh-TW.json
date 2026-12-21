@@ -182,7 +182,15 @@
   "無釘選",
   "將欄調整至適當大小",
   "將全部欄調整至適當大小",
-  "清除排序"
+  "清除排序",
+  "測試外部服務",
+  "僅讀取公開服務：不會傳送任何平台資料。",
+  "直接 (httpbin.org)",
+  "3DDashboard 代理 (Frankfurter)",
+  "{0}：{1} 毫秒內成功。",
+  "{0}：{1} 毫秒後失敗。{2}",
+  "測試進行中…",
+  "本機示範中無法使用測試。"
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "在小工具屬性中，{{Contesto corrente}} 設定起始內容；各列會以新角色重新讀取。"
   ],
   [
+   "測試外部服務",
+   "{{Prova servizi esterni}} 會開啟一個面板，內含兩項針對公開服務的唯讀測試。{{Diretta (httpbin.org)}} 從瀏覽器直接呼叫 httpbin.org：只有服務允許 CORS 時才會成功。{{Proxy 3DDashboard (Frankfurter)}} 透過 3DDashboard 代理從 Frankfurter 讀取歐洲央行匯率，這是不支援 CORS 之服務的途徑。面板會顯示結果、耗時與回應；結果也會記錄在 {{Esporta log}} 中。"
+  ],
+  [
    "指南和新功能",
    "{{Guida}} 開啟本指南；{{Novità delle versioni}} 列出每個版本的改善、修正和不相容的變更。搜尋方塊會同時篩選兩者。再按一次該按鈕或按 Esc 即可返回表格。",
    "如果更新後小工具的行為與先前相同，請重新載入儀表板：平台會長時間保留舊版本。請將標題中的版本與新功能中的最新版本比較。"
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "新命令「測試外部服務」：檢查對 httpbin.org 的直接呼叫，以及透過 3DDashboard 代理對 Frankfurter（歐洲央行匯率）的呼叫，並顯示結果、耗時與回應。",
   "26.12.21 001/onpremise": "此小工具也可在 3DEXPERIENCE On Premise 上使用:接受企業的 3DSpace(任何 HTTPS 主機與連接埠),並透過 Compass 尋找 3DSearch。",
   "26.12.19 011/column-menu": "與 Content Explorer 相同的欄選單（在欄標題上按右鍵）：將欄釘選至左側或右側、依內容調整單一或全部欄寬、清除排序。水平捲動時標題欄釘選在左側。",
   "26.12.19 010/thumbnail": "新增縮圖欄，與 Content Explorer 一樣顯示每個物件的預覽。",

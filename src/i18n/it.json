@@ -182,7 +182,15 @@
   "Nessun elemento fissato",
   "Adatta colonna",
   "Adatta tutte le colonne",
-  "Cancella ordinamento"
+  "Cancella ordinamento",
+  "Prova servizi esterni",
+  "Solo letture verso servizi pubblici: nessun dato della piattaforma viene inviato.",
+  "Diretta (httpbin.org)",
+  "Proxy 3DDashboard (Frankfurter)",
+  "{0}: riuscita in {1} ms.",
+  "{0}: non riuscita dopo {1} ms. {2}",
+  "Prova in corso…",
+  "Prova non disponibile nella demo locale."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "Nelle proprietà del widget, {{Contesto corrente}} sceglie il contesto di partenza; le righe vengono rilette con i nuovi ruoli."
   ],
   [
+   "Prova dei servizi esterni",
+   "{{Prova servizi esterni}} apre un riquadro con due prove di sola lettura verso servizi pubblici. {{Diretta (httpbin.org)}} chiama httpbin.org direttamente dal browser: riesce solo se il servizio consente CORS. {{Proxy 3DDashboard (Frankfurter)}} legge i cambi della BCE da Frankfurter tramite il proxy di 3DDashboard, la strada per i servizi senza CORS. Il riquadro mostra esito, tempo e risposta; l’esito finisce anche in {{Esporta log}}."
+  ],
+  [
    "Guida e novità",
    "{{Guida}} apre questa guida; {{Novità delle versioni}} elenca miglioramenti, correzioni e modifiche incompatibili di ogni versione. La casella di ricerca filtra entrambe. Premi di nuovo il pulsante o Esc per tornare alla griglia.",
    "Se dopo un aggiornamento il widget si comporta come prima, ricarica il dashboard: la piattaforma conserva a lungo la versione precedente. Confronta la versione nel titolo con la più recente delle novità."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Nuovo comando Prova servizi esterni: verifica la chiamata diretta a httpbin.org e quella tramite il proxy di 3DDashboard a Frankfurter (cambi BCE), mostrando esito, tempo e risposta.",
   "26.12.21 001/onpremise": "Il widget funziona anche su 3DEXPERIENCE On Premise: accetta il 3DSpace dell’azienda (qualsiasi host e porta in https) e cerca 3DSearch tramite Compass.",
   "26.12.19 011/column-menu": "Menu delle colonne come in Content Explorer (clic destro sull’intestazione): Fissa colonna a sinistra o a destra, Adatta colonna, Adatta tutte le colonne e Cancella ordinamento. Il Titolo resta fisso a sinistra mentre scorri in orizzontale.",
   "26.12.19 010/thumbnail": "Colonna Miniatura con l’anteprima di ogni oggetto, come in Content Explorer.",

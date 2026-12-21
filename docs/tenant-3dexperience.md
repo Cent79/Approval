@@ -141,6 +141,7 @@ Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la 
 
 ## Da verificare ancora sul tenant
 
+- Prova dei servizi esterni (21/12/2026): se dal dashboard riescono la chiamata diretta a httpbin.org (CORS, `WAFData.request`) e quella a Frankfurter tramite `WAFData.proxifiedRequest`, e quali header arrivano a httpbin. Su On Premise il proxy di 3DDashboard può essere limitato dall’amministratore o dal firewall.
 - Il cambio di contesto dalle opzioni (`endEdit`) che rilegge le righe.
 - Se 3DDashboard rispetta `readonly`/`disabled` sulla preferenza Piattaforma.
 - Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente (il proprietario collauda con il widget).

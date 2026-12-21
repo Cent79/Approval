@@ -182,7 +182,15 @@
   "Sabitleme Yok",
   "Sütunu Sığacak Şekilde Boyutlandır",
   "Tüm Sütunları Sığacak Şekilde Boyutlandır",
-  "Sıralamayı Temizle"
+  "Sıralamayı Temizle",
+  "Harici hizmetleri test et",
+  "Genel hizmetlere yalnızca okuma: platform verisi gönderilmez.",
+  "Doğrudan (httpbin.org)",
+  "3DDashboard proxy (Frankfurter)",
+  "{0}: {1} ms içinde başarılı.",
+  "{0}: {1} ms sonra başarısız. {2}",
+  "Test sürüyor…",
+  "Test yerel demoda kullanılamaz."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "Widget özelliklerinde {{Contesto corrente}} başlangıç bağlamını belirler; satırlar yeni rollerle yeniden okunur."
   ],
   [
+   "Harici hizmetleri test etme",
+   "{{Prova servizi esterni}}, genel hizmetlere yönelik iki salt okunur test içeren bir panel açar. {{Diretta (httpbin.org)}}, httpbin.org’u doğrudan tarayıcıdan çağırır: yalnızca hizmet CORS’a izin veriyorsa başarılı olur. {{Proxy 3DDashboard (Frankfurter)}}, ECB döviz kurlarını 3DDashboard proxy üzerinden Frankfurter’dan okur; bu, CORS olmayan hizmetler için yoldur. Panel sonucu, süreyi ve yanıtı gösterir; sonuç {{Esporta log}} içine de eklenir."
+  ],
+  [
    "Kılavuz ve yenilikler",
    "{{Guida}} bu kılavuzu açar; {{Novità delle versioni}} her sürümün iyileştirmelerini, düzeltmelerini ve uyumsuz değişikliklerini listeler. Arama kutusu ikisini de filtreler. Tabloya dönmek için düğmeye yeniden veya Esc tuşuna basın.",
    "Bir güncellemeden sonra widget eskisi gibi davranıyorsa dashboard'u yeniden yükleyin: platform önceki sürümü uzun süre saklar. Başlıktaki sürümü yeniliklerdeki en son sürümle karşılaştırın."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Yeni Harici hizmetleri test et komutu: httpbin.org’a doğrudan çağrıyı ve 3DDashboard proxy üzerinden Frankfurter’a (ECB kurları) çağrıyı sonuç, süre ve yanıtla birlikte denetler.",
   "26.12.21 001/onpremise": "Widget 3DEXPERIENCE On Premise üzerinde de çalışır: şirketin 3DSpace sunucusunu (herhangi bir HTTPS ana bilgisayarı ve bağlantı noktası) kabul eder ve 3DSearch’ü Compass üzerinden bulur.",
   "26.12.19 011/column-menu": "Content Explorer’daki gibi sütun menüsü (başlığa sağ tıklayın): sütunu sola veya sağa sabitleme, bir veya tüm sütunları içeriğe göre boyutlandırma ve sıralamayı temizleme. Yatay kaydırırken başlık sola sabit kalır.",
   "26.12.19 010/thumbnail": "Content Explorer’da olduğu gibi her nesnenin önizlemesini gösteren Küçük resim sütunu.",

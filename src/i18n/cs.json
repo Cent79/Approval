@@ -182,7 +182,15 @@
   "Nepřipínat",
   "Přizpůsobit velikost sloupce",
   "Přizpůsobit velikost všech sloupců",
-  "Zrušit řazení"
+  "Zrušit řazení",
+  "Otestovat externí služby",
+  "Pouze čtení z veřejných služeb: žádná data platformy se neodesílají.",
+  "Přímo (httpbin.org)",
+  "Proxy 3DDashboard (Frankfurter)",
+  "{0}: úspěch za {1} ms.",
+  "{0}: selhání po {1} ms. {2}",
+  "Test probíhá…",
+  "Test není v místní ukázce k dispozici."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "Ve vlastnostech widgetu nastavuje {{Contesto corrente}} výchozí kontext; řádky se znovu načtou s novými rolemi."
   ],
   [
+   "Testování externích služeb",
+   "{{Prova servizi esterni}} otevře panel se dvěma testy pouze pro čtení vůči veřejným službám. {{Diretta (httpbin.org)}} volá httpbin.org přímo z prohlížeče: uspěje jen tehdy, když služba povoluje CORS. {{Proxy 3DDashboard (Frankfurter)}} čte kurzy ECB ze služby Frankfurter přes proxy 3DDashboard, cestou pro služby bez CORS. Panel ukazuje výsledek, čas a odpověď; výsledek je také v {{Esporta log}}."
+  ],
+  [
    "Příručka a novinky",
    "{{Guida}} otevře tuto příručku; {{Novità delle versioni}} uvádí vylepšení, opravy a nekompatibilní změny každé verze. Pole hledání filtruje obojí. Opětovným stisknutím tlačítka nebo klávesou Esc se vrátíte k tabulce.",
    "Pokud se widget po aktualizaci chová jako dříve, znovu načtěte dashboard: platforma dlouho uchovává předchozí verzi. Porovnejte verzi v názvu s nejnovější verzí v novinkách."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Nový příkaz Otestovat externí služby: ověří přímé volání httpbin.org a volání služby Frankfurter (kurzy ECB) přes proxy 3DDashboard a zobrazí výsledek, čas a odpověď.",
   "26.12.21 001/onpremise": "Widget funguje také v 3DEXPERIENCE On Premise: přijme 3DSpace společnosti (libovolný hostitel a port HTTPS) a 3DSearch najde přes Compass.",
   "26.12.19 011/column-menu": "Nabídka sloupců jako v Content Explorer (pravé tlačítko na záhlaví): připnutí sloupce vlevo nebo vpravo, přizpůsobení šířky jednoho nebo všech sloupců obsahu a zrušení řazení. Název zůstává při vodorovném posouvání připnutý vlevo.",
   "26.12.19 010/thumbnail": "Sloupec Miniatura s náhledem každého objektu jako v Content Explorer.",
