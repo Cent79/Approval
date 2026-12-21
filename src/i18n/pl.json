@@ -65,7 +65,7 @@
   "3DSpace niedostępny przez Compass.",
   "Bieżąca platforma niedostępna przez Compass.",
   "Serwer odrzuca wartość, ponieważ atrybut jest zdefiniowany jako unikatowy, a inny obiekt ma już tę samą wartość. Usuń ograniczenie unikatowości atrybutu w modelu danych.",
-  "Nieprawidłowy adres URL 3DSpace Cloud.",
+  "Nieprawidłowy adres URL 3DSpace.",
   "Brak tokenu CSRF.",
   "przekroczono limit czasu.",
   "Nieprawidłowa sesja 3DPassport.",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "Widżet działa także w 3DEXPERIENCE On Premise: akceptuje 3DSpace firmy (dowolny host i port HTTPS) i znajduje 3DSearch przez Compass.",
   "26.12.19 011/column-menu": "Menu kolumn jak w Content Explorer (prawy przycisk na nagłówku): przypinanie kolumny po lewej lub prawej, dopasowanie rozmiaru jednej lub wszystkich kolumn i czyszczenie sortowania. Tytuł pozostaje przypięty po lewej podczas przewijania w poziomie.",
   "26.12.19 010/thumbnail": "Kolumna Miniatura z podglądem każdego obiektu, jak w Content Explorer.",
   "26.12.19 010/one-line": "Wiersze nie stają się już wyższe przy długim watermarku: tekst, który się nie mieści, kończy się wielokropkiem, a całość widać w podpowiedzi.",

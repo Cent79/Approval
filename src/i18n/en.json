@@ -65,7 +65,7 @@
   "3DSpace not available through Compass.",
   "Current platform not available through Compass.",
   "The server refuses the value because the attribute is defined as unique and another object already has the same value. Remove the uniqueness constraint from the attribute in the data model.",
-  "3DSpace Cloud URL not valid.",
+  "3DSpace URL not valid.",
   "CSRF token missing.",
   "timed out.",
   "3DPassport session not valid.",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "The widget also works on 3DEXPERIENCE On Premise: it accepts the company 3DSpace (any HTTPS host and port) and finds 3DSearch through Compass.",
   "26.12.19 011/column-menu": "Column menu as in Content Explorer (right-click the header): pin a column to the left or right, Size Column to Fit, Size All Columns to Fit and Clear Sort. The Title stays pinned to the left while you scroll horizontally.",
   "26.12.19 010/thumbnail": "Thumbnail column with a preview of each object, as in Content Explorer.",
   "26.12.19 010/one-line": "Rows no longer grow taller with a long watermark: text that does not fit ends with an ellipsis and can be read in full in the tooltip.",

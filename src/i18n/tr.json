@@ -65,7 +65,7 @@
   "3DSpace, Compass üzerinden kullanılamıyor.",
   "Geçerli platform Compass üzerinden kullanılamıyor.",
   "Öznitelik benzersiz olarak tanımlandığı ve başka bir nesne aynı değere sahip olduğu için sunucu değeri reddediyor. Veri modelinde öznitelikten benzersizlik kısıtlamasını kaldırın.",
-  "Geçersiz 3DSpace Cloud URL'si.",
+  "Geçersiz 3DSpace URL'si.",
   "CSRF belirteci eksik.",
   "zaman aşımına uğradı.",
   "Geçersiz 3DPassport oturumu.",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "Widget 3DEXPERIENCE On Premise üzerinde de çalışır: şirketin 3DSpace sunucusunu (herhangi bir HTTPS ana bilgisayarı ve bağlantı noktası) kabul eder ve 3DSearch’ü Compass üzerinden bulur.",
   "26.12.19 011/column-menu": "Content Explorer’daki gibi sütun menüsü (başlığa sağ tıklayın): sütunu sola veya sağa sabitleme, bir veya tüm sütunları içeriğe göre boyutlandırma ve sıralamayı temizleme. Yatay kaydırırken başlık sola sabit kalır.",
   "26.12.19 010/thumbnail": "Content Explorer’da olduğu gibi her nesnenin önizlemesini gösteren Küçük resim sütunu.",
   "26.12.19 010/one-line": "Uzun bir watermark ile satırlar artık uzamıyor: sığmayan metin üç noktayla biter ve tamamı araç ipucunda okunur.",

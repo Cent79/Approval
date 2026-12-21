@@ -2,6 +2,14 @@
 
 I dati sono stati verificati sul tenant di staging **OI000670130**, 3DSpace `https://oi000670130-eu1-space.3dexperience.3ds.com/enovia`, nel dicembre 2026, con sole letture. Le credenziali preferite dell’utente di prova sono VPLMProjectAdministrator (Owner) · Company Name · Design. Per le prove di lettura si possono usare il Drawing BL002-2 (id `2486AD87377F2B006B11FB0600003745`, riservato da Davide) e il prodotto BL002 (3DPart, riservato).
 
+## On Premise (21/12/2026)
+
+- Il proprietario ha caricato il widget (versione 26.12.19 011) su un ambiente On Premise di prova (`https://qas26x-3ddashboard.cappellotto.com/3ddashboard`): Compass restituisce il 3DSpace, ma il widget si fermava con *URL 3DSpace Cloud non valida.* perché accettava solo host `*.3dexperience.3ds.com` senza porta.
+- Dalla versione 26.12.21 001 un 3DSpace fuori da `.3dexperience.3ds.com`, o con piattaforma `OnPremise`, è trattato come On Premise (`onPremise()` nel sorgente): https obbligatorio, host e porta liberi. Secondo la documentazione 3DSpace On Premise c’è un solo tenant, `OnPremise`, e il parametro `tenant` viene ignorato dal server: il widget lo invia comunque.
+- 3DSearch: On Premise l’URL si chiede a Compass (`getServiceUrl({ serviceName: "3DSearch", platformId })`, attesa massima 10 s); se non risponde si usa `https://<host di 3DSpace>/federated`. Se la ricerca non funziona le colonne dell’indice restano vuote, come sul Cloud.
+- Icone e miniature dell’indice sono accettate solo dagli host di 3DSpace e 3DSearch o dal loro dominio (es. `*.cappellotto.com`).
+- **Non ancora verificato On Premise:** release e FD dei servizi dseng, dsdrw, dslc (`bulkupdate` compreso); chiavi degli attributi di impresa e nomi DB (On Premise possono venire da TXO o Specialization); URL di 3DSearch; risorse `webapps` e `snresources` usate per le icone.
+
 ## Caricamento del widget (Additional App)
 
 - **Rhino 1.7R3 ed ES3.** 3DDashboard compila lo script lato server con Rhino 1.7R3. Qualsiasi sintassi oltre ES3 produce `WidgetCompilerException: Compilation produced N syntax errors` e il messaggio *This Web App cannot be loaded right now*. Si è visto anche con getter/setter negli object literal. Per questo esistono `build.cjs` e il test ES3.

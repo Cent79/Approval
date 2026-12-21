@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
 const mod = {};
 new Function("module", script)(mod);
-const { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, releaseHistory, releaseDate } = mod.exports;
+const { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, discoverSearch, searchService, releaseHistory, releaseDate } = mod.exports;
 
 const id = "ABCDEF0123456789ABCDEF0123456789";
 const service = { platformId: "R123", url: "https://r123-eu1-space.3dexperience.3ds.com/enovia" };
@@ -46,7 +46,44 @@ test("Compass service discovery, Get Me and untrusted host rejection", async () 
   // Contesti impersonabili per le opzioni del widget: senza duplicati, ordinati per space e ruolo.
   assert.deepEqual(found.contexts.map(c => c.role), ["VPLMProjectAdministrator", "VPLMProjectLeader"]);
   await assert.rejects(credentials({ authenticatedRequest(url, o) { o.onComplete({ collabspaces: [] }); } }, service), /preferite/);
-  assert.throws(() => cloud({}, { ...service, url: service.url.replace(".com/", ".com.example/") }, me));
+  // Cloud: solo https e porta standard; altrimenti l'URL è rifiutato.
+  assert.throws(() => cloud({}, { ...service, url: service.url.replace(".com/", ".com:8443/") }, me), /URL 3DSpace/);
+  assert.throws(() => cloud({}, { ...service, url: service.url.replace("https:", "http:") }, me), /URL 3DSpace/);
+});
+
+test("On Premise: 3DSpace on the company server, 3DSearch from Compass or on the same server", async () => {
+  const onPrem = { platformId: "OnPremise", url: "https://qas-3dspace.azienda.it/3dspace" };
+  const calls = [];
+  const waf = { authenticatedRequest(url, options) {
+    calls.push(url);
+    if (url.includes("/federated/search")) return options.onComplete({ results: [{ attributes: [
+      { name: "physicalid", value: id }, { name: "type_icon_url", value: "https://qas-3dspace.azienda.it/3dspace/snresources/images/icons/small/I_3DPart.png" },
+      { name: "preview_url", value: "https://evil.example.com/x.png" }] }] });
+    options.onComplete({ member: [{ id, type: "VPMReference", title: "T", revision: "A", state: "IN_WORK", cestamp: "1",
+      "dseno:EnterpriseAttributes": { MaturityWatermark: "" } }] });
+  } };
+  const api = cloud(waf, onPrem, me);
+  await api.read(id);
+  const plan = await api.info(id);
+  // Icona dal server 3DSpace accettata, miniatura da un host esterno scartata.
+  assert.match(plan.typeIcon, /^https:\/\/qas-3dspace\.azienda\.it\//);
+  assert.equal(plan.thumbnail, undefined);
+  assert.ok(calls.some(u => u.startsWith("https://qas-3dspace.azienda.it/federated/search?tenant=OnPremise")));
+  assert.ok(calls[0].startsWith("https://qas-3dspace.azienda.it/3dspace/resources/v1/modeler/dseng/dseng:EngItem/" + id));
+  assert.match(calls[0], /tenant=OnPremise/);
+  assert.equal(searchService(onPrem), "https://qas-3dspace.azienda.it/federated");
+  assert.equal(searchService({ ...onPrem, searchUrl: "https://qas-3dsearch.azienda.it/federated/" }), "https://qas-3dsearch.azienda.it/federated");
+  // Porta non standard ammessa On Premise; http mai.
+  assert.equal(searchService({ ...onPrem, url: "https://plm:444/3dspace" }), "https://plm:444/federated");
+  assert.throws(() => cloud(waf, { ...onPrem, url: "http://qas-3dspace.azienda.it/3dspace" }, me), /URL 3DSpace/);
+  // Host fuori da 3dexperience.3ds.com: On Premise anche se la piattaforma ha un altro nome.
+  assert.doesNotThrow(() => cloud(waf, { platformId: "QAS", url: "https://qas-3dspace.azienda.it/3dspace" }, me));
+  // URL di 3DSearch da Compass solo On Premise, con la piattaforma corrente.
+  const compass = { getServiceUrl(o) { assert.equal(o.serviceName, "3DSearch");
+    o.onComplete([{ platformId: "OnPremise", url: "https://qas-3dsearch.azienda.it/federated" }]); } };
+  assert.equal(await discoverSearch(compass, onPrem), "https://qas-3dsearch.azienda.it/federated");
+  assert.equal(await discoverSearch({ getServiceUrl(o) { o.onFailure(); } }, onPrem), undefined);
+  assert.equal(await discoverSearch(compass, service), undefined);
 });
 
 function fixture(overrides = {}) {

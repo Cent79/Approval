@@ -1,4 +1,5 @@
 [
+ {"version":"26.12.21 001","date":"2026-12-21","items":[{"id":"onpremise","type":"enhancement"}]},
  {"version":"26.12.19 011","date":"2026-12-19","pr":29,"items":[{"id":"column-menu","type":"enhancement"}]},
  {"version":"26.12.19 010","date":"2026-12-19","pr":28,"items":[{"id":"thumbnail","type":"enhancement"},{"id":"one-line","type":"fix"}]},
  {"version":"26.12.19 009","date":"2026-12-19","pr":27,"items":[{"id":"information-panel","type":"enhancement"}]},

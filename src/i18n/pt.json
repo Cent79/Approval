@@ -65,7 +65,7 @@
   "3DSpace não disponível via Compass.",
   "Plataforma atual não disponível via Compass.",
   "O servidor recusa o valor porque o atributo está definido como único e outro objeto já tem o mesmo valor. Remova a restrição de unicidade do atributo no modelo de dados.",
-  "URL do 3DSpace Cloud inválida.",
+  "URL do 3DSpace inválida.",
   "Token CSRF ausente.",
   "tempo limite excedido.",
   "Sessão 3DPassport inválida.",
@@ -245,6 +245,7 @@
   ]
  ],
  "changes": {
+  "26.12.21 001/onpremise": "O widget também funciona no 3DEXPERIENCE On Premise: aceita o 3DSpace da empresa (qualquer host e porta HTTPS) e encontra o 3DSearch pelo Compass.",
   "26.12.19 011/column-menu": "Menu das colunas como no Content Explorer (clique direito no cabeçalho): fixar uma coluna à esquerda ou à direita, ajustar uma coluna ou todas ao conteúdo e limpar a ordenação. O título fica fixado à esquerda ao deslocar na horizontal.",
   "26.12.19 010/thumbnail": "Coluna Miniatura com a pré-visualização de cada objeto, como no Content Explorer.",
   "26.12.19 010/one-line": "As linhas já não ficam mais altas com um watermark longo: o texto que não cabe termina com reticências e lê-se por inteiro na dica.",

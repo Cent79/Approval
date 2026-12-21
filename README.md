@@ -6,7 +6,7 @@ Widget UWA per 3DDashboard (fino alla PR 24 si chiamava "Approval · Maturity Wa
 
 **`index.html` è generato, non va modificato a mano.** 3DDashboard compila lo script del widget con Rhino 1.7R3 (`org.mozilla.javascript`), che accetta solo JavaScript ES3: niente sintassi moderna (async/await, `?.`, arrow function, template literal, spread) e niente parole riservate come nomi di proprietà (`x.return`, `x.catch`). In questi casi il widget non si carica: compare *This Web App cannot be loaded right now* e la piattaforma registra `WidgetCompilerException: Compilation produced N syntax errors`. Il sorgente leggibile è `src/index.src.html`. Dopo ogni modifica eseguire `npm install` (una volta) e `npm run build`: `build.cjs` converte lo script con Babel, lo verifica con un parser ES3 e scrive `index.html`. Un test controlla che `index.html` non contenga sintassi rifiutata da Rhino 1.7R3.
 
-**Destinazione prevista** 3DEXPERIENCE Public Cloud R2027x. Il collaudo eseguito è locale, con servizi simulati. La guida 3DSpace disponibile nel progetto fa riferimento a R2026x-FD04. Prima dell’uso in produzione verificare sul tenant di prova lo schema Lifecycle, il nome DB dell’attributo e le autorizzazioni della policy.
+**Destinazione prevista** 3DEXPERIENCE Public Cloud R2027x e 3DEXPERIENCE On Premise (dalla versione 26.12.21 001: il 3DSpace dell’azienda è accettato su qualsiasi host e porta https, 3DSearch viene chiesto a Compass). Il collaudo eseguito è locale, con servizi simulati. La guida 3DSpace disponibile nel progetto fa riferimento a R2026x-FD04. Prima dell’uso in produzione verificare sul tenant di prova lo schema Lifecycle, il nome DB dell’attributo e le autorizzazioni della policy.
 
 ## Installazione e utilizzo
 
