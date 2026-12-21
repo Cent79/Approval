@@ -139,9 +139,16 @@ Analisi chiesta dal proprietario il 19/12/2026. Dalla PR 28 il widget mostra la 
 - Il titolo `Smart Lifecycle <versione>` di `widget.setTitle` compare nel dashboard (visto con 26.12.19 009 e 010), così come le icone di CE nella barra, il glifo della Guida e l’orologio delle Novità.
 - Colonna Miniatura (PR 28): il proprietario conferma che le miniature compaiono correttamente nel widget.
 
+## Servizi esterni (verifica del 21/12/2026, sola lettura, versione 26.12.21 002)
+
+Provati dal proprietario sul tenant di staging `OI000670130` (Edge 159, Windows):
+
+- **Diretta, `WAFData.request` → `https://httpbin.org/get`**: riuscita in 439 ms. Il servizio riceve `Origin` e `Referer` = `https://oi000670130-eu1-ifwe.3dexperience.3ds.com` (è l’origine da autorizzare nel CORS di un sistema aziendale), `Sec-Fetch-Mode: cors`, `Accept: application/json` e la lingua del browser. Non arrivano cookie né token della piattaforma: un sistema esterno richiede una sua autenticazione. WAFData aggiunge all’URL il parametro `xrequestedwith=xmlhttprequest`. L’IP di uscita è quello del PC dell’utente, quindi la chiamata diretta raggiunge anche sistemi della rete aziendale o in VPN.
+- **Proxy, `WAFData.proxifiedRequest` (`proxy: "ajax"`) → `https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,GBP,CHF`**: riuscita in 143 ms, risposta JSON già convertita (`{ amount, base, date, rates }`). La chiamata parte dai server di 3DDashboard, quindi raggiunge solo servizi pubblici su Internet, non la rete interna.
+
 ## Da verificare ancora sul tenant
 
-- Prova dei servizi esterni (21/12/2026): se dal dashboard riescono la chiamata diretta a httpbin.org (CORS, `WAFData.request`) e quella a Frankfurter tramite `WAFData.proxifiedRequest`, e quali header arrivano a httpbin. Su On Premise il proxy di 3DDashboard può essere limitato dall’amministratore o dal firewall.
+- Su On Premise il proxy di 3DDashboard può essere limitato dall’amministratore o dal firewall: le prove dei servizi esterni non sono ancora state eseguite lì.
 - Il cambio di contesto dalle opzioni (`endEdit`) che rilegge le righe.
 - Se 3DDashboard rispetta `readonly`/`disabled` sulla preferenza Piattaforma.
 - Le scritture reali, cioè promote e demote di Physical Product e Drawing e la partenza da OBSOLETE: non sono mai state eseguite da un agente (il proprietario collauda con il widget).
