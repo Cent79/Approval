@@ -24,6 +24,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
    - `onPremise(service)`, `serviceBase` e `trustedUrls` distinguono Public Cloud (host `*.3dexperience.3ds.com`, porta standard) e On Premise (host e porta liberi in https; icone e miniature solo dagli host di 3DSpace/3DSearch o dal loro dominio). `discoverSearch` chiede a Compass l’URL di 3DSearch solo On Premise.
    - `searchService`, `searchRequest` e `searchInfo` gestiscono la ricerca federata 6W (`searchInfo` restituisce anche `typeIcon` e `thumbnail`, cioè `preview_url`).
    - `cloud(waf, service, me, searchUrl)` è l’API reale: `read`, `info`, `nextStates`, `write`, `promote`, `me`.
+   - `probe(waf, kind, now)` e `probes` (PR prova servizi esterni): `direct` → `waf.request` verso httpbin.org (CORS dal browser), `proxy` → `waf.proxifiedRequest` con `proxy: "ajax"`, `cache: -1`, `timeout: 25000` verso Frankfurter. Restituisce sempre `{ kind, label, url, ok, ms, data, detail }` (mai una promessa rifiutata: errori, timeout ed eccezioni diventano `ok: false`). In `mount` il pulsante `.tool.probes` apre il riquadro `.probe`; ogni prova disabilita i due pulsanti finché non termina e registra l’esito con `record`.
    - `demo()` è l’API finta usata aprendo `index.html` fuori dalla piattaforma.
 6. **Integrazioni di piattaforma.**
    - `subjectTags(rows)` e `filteredIds(event)` gestiscono i 6WTags.
@@ -54,7 +55,7 @@ Tutto il widget sta in `src/index.src.html`: XML UWA (`<widget:preferences>` non
 
 In fondo allo script, se esiste `module`, vengono esportate:
 
-`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, discoverSearch, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, guide, selectionMessage, columnLayout, defaultPins` (`guide()` restituisce `{ help, changes }` della lingua corrente)
+`execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, discoverSearch, watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService, approvalFor, approvalDate, release, probe, probes, guide, selectionMessage, columnLayout, defaultPins` (`guide()` restituisce `{ help, changes }` della lingua corrente)
 
 `approval.test.cjs` carica `index.html`, cioè il file generato, quindi i test girano sul codice ES5 reale. I mock simulano dseng, dsdrw, dslc, Get Me, CSRF e `/federated/search`. Uno dei test verifica con acorn che `index.html` sia ES3.
 

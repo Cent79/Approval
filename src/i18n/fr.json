@@ -182,7 +182,15 @@
   "Pas d'ancrage",
   "Adapter la taille de la colonne",
   "Adapter la taille de toutes les colonnes",
-  "Annuler le tri"
+  "Annuler le tri",
+  "Tester les services externes",
+  "Lectures seules vers des services publics : aucune donnée de la plateforme n’est envoyée.",
+  "Direct (httpbin.org)",
+  "Proxy 3DDashboard (Frankfurter)",
+  "{0} : réussi en {1} ms.",
+  "{0} : échec après {1} ms. {2}",
+  "Test en cours…",
+  "Test non disponible dans la démo locale."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "Dans les propriétés du widget, {{Contesto corrente}} définit le contexte de départ ; les lignes sont relues avec les nouveaux rôles."
   ],
   [
+   "Tester les services externes",
+   "{{Prova servizi esterni}} ouvre un panneau avec deux tests en lecture seule vers des services publics. {{Diretta (httpbin.org)}} appelle httpbin.org directement depuis le navigateur : il ne réussit que si le service autorise CORS. {{Proxy 3DDashboard (Frankfurter)}} lit les taux de change de la BCE sur Frankfurter via le proxy 3DDashboard, la voie pour les services sans CORS. Le panneau affiche le résultat, la durée et la réponse ; le résultat figure aussi dans {{Esporta log}}."
+  ],
+  [
    "Guide et nouveautés",
    "{{Guida}} ouvre ce guide ; {{Novità delle versioni}} liste les améliorations, corrections et modifications incompatibles de chaque version. Le champ de recherche filtre les deux. Appuyez de nouveau sur le bouton ou sur Échap pour revenir à la grille.",
    "Si le widget se comporte comme avant après une mise à jour, rechargez le dashboard : la plateforme conserve longtemps la version précédente. Comparez la version du titre avec la plus récente des nouveautés."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Nouvelle commande Tester les services externes : vérifie un appel direct à httpbin.org et un appel via le proxy 3DDashboard à Frankfurter (taux BCE), avec résultat, durée et réponse.",
   "26.12.21 001/onpremise": "Le widget fonctionne aussi sur 3DEXPERIENCE On Premise : il accepte le 3DSpace de l’entreprise (tout hôte et port HTTPS) et trouve 3DSearch via Compass.",
   "26.12.19 011/column-menu": "Menu des colonnes comme dans Content Explorer (clic droit sur l’en-tête) : ancrer une colonne à gauche ou à droite, adapter la taille d’une colonne ou de toutes, annuler le tri. Le titre reste ancré à gauche pendant le défilement horizontal.",
   "26.12.19 010/thumbnail": "Colonne Miniature avec l’aperçu de chaque objet, comme dans Content Explorer.",

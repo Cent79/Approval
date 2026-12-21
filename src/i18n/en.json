@@ -182,7 +182,15 @@
   "No Pin",
   "Size Column to Fit",
   "Size All Columns to Fit",
-  "Clear Sort"
+  "Clear Sort",
+  "Test external services",
+  "Read-only calls to public services: no platform data is sent.",
+  "Direct (httpbin.org)",
+  "3DDashboard proxy (Frankfurter)",
+  "{0}: succeeded in {1} ms.",
+  "{0}: failed after {1} ms. {2}",
+  "Test in progress…",
+  "Test not available in the local demo."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "In the widget properties, {{Contesto corrente}} sets the starting context; the rows are read again with the new roles."
   ],
   [
+   "Testing external services",
+   "{{Prova servizi esterni}} opens a panel with two read-only tests against public services. {{Diretta (httpbin.org)}} calls httpbin.org directly from the browser: it succeeds only if the service allows CORS. {{Proxy 3DDashboard (Frankfurter)}} reads ECB exchange rates from Frankfurter through the 3DDashboard proxy, the route for services without CORS. The panel shows the outcome, time and response; the outcome is also included in {{Esporta log}}."
+  ],
+  [
    "Guide and release notes",
    "{{Guida}} opens this guide; {{Novità delle versioni}} lists the enhancements, fixes and breaking changes of each version. The search box filters both. Press the button again or Esc to go back to the grid.",
    "If the widget still behaves as before after an update, reload the dashboard: the platform keeps the previous version for a long time. Compare the version in the title with the latest one in the release notes."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "New Test external services command: checks a direct call to httpbin.org and a call through the 3DDashboard proxy to Frankfurter (ECB rates), showing outcome, time and response.",
   "26.12.21 001/onpremise": "The widget also works on 3DEXPERIENCE On Premise: it accepts the company 3DSpace (any HTTPS host and port) and finds 3DSearch through Compass.",
   "26.12.19 011/column-menu": "Column menu as in Content Explorer (right-click the header): pin a column to the left or right, Size Column to Fit, Size All Columns to Fit and Clear Sort. The Title stays pinned to the left while you scroll horizontally.",
   "26.12.19 010/thumbnail": "Thumbnail column with a preview of each object, as in Content Explorer.",

@@ -849,7 +849,7 @@ test("guide and release notes in every language, with state and command names of
   for (const lang of ["it", "en", "fr", "de", "es", "ja", "ko", "pt", "ru", "zh", "zh-TW", "cs", "pl", "tr"]) {
     setLanguage(lang);
     const { help, changes } = guide();
-    assert.equal(help.length, 10, lang);
+    assert.equal(help.length, 11, lang);
     for (const id of ids) assert.ok(changes[id], lang + " " + id);
     assert.ok(help.flat().some(text => text.includes("[[RELEASED]]")), lang);
     assert.notEqual(stateLabel("RELEASED"), "RELEASED", lang);
@@ -888,4 +888,35 @@ test("pinned columns as in Content Explorer: Title pinned left by default, left 
   layout = columnLayout(columns, {});
   assert.deepEqual(layout.sticky.map(x => x.key), ["select"]);
   assert.deepEqual(keys(layout), columns.map(c => c.key));
+});
+
+test("external service probes: direct call via WAFData.request, proxied call via proxifiedRequest, failures reported", async () => {
+  const { probe, probes } = mod.exports;
+  const calls = [];
+  let clock = 1000;
+  const now = () => (clock += 50);
+  const waf = {
+    request(url, options) { calls.push(["request", url, options]); options.onComplete({ url }); },
+    proxifiedRequest(url, options) { calls.push(["proxy", url, options]); options.onFailure(Error("NetworkError 502"), { error: { code: 502 } }); }
+  };
+  const direct = await probe(waf, "direct", now);
+  assert.equal(direct.ok, true);
+  assert.equal(direct.ms, 50);
+  assert.deepEqual(direct.data, { url: probes.direct.url });
+  assert.equal(calls[0][0], "request");
+  assert.match(calls[0][1], /^https:\/\/httpbin\.org\/get/);
+  assert.equal(calls[0][2].method, "GET");
+  assert.equal(calls[0][2].proxy, undefined);
+  const proxied = await probe(waf, "proxy", now);
+  assert.equal(proxied.ok, false);
+  assert.match(proxied.detail, /502/);
+  assert.equal(calls[1][0], "proxy");
+  assert.match(calls[1][1], /^https:\/\/api\.frankfurter\.dev\/v1\/latest/);
+  assert.equal(calls[1][2].proxy, "ajax");
+  assert.ok(calls[1][2].timeout <= 25000);
+  // Timeout e eccezioni diventano esiti non riusciti, mai promesse rifiutate.
+  const late = await probe({ request(url, options) { options.onTimeout(); options.onComplete({}); } }, "direct", now);
+  assert.equal(late.ok, false);
+  const broken = await probe({}, "proxy", now);
+  assert.equal(broken.ok, false);
 });

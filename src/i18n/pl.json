@@ -182,7 +182,15 @@
   "Nie przypinaj",
   "Dopasuj rozmiar kolumny",
   "Dopasuj rozmiar wszystkich kolumn",
-  "Wyczyścić sortowanie"
+  "Wyczyścić sortowanie",
+  "Testuj usługi zewnętrzne",
+  "Tylko odczyt z usług publicznych: żadne dane platformy nie są wysyłane.",
+  "Bezpośrednio (httpbin.org)",
+  "Proxy 3DDashboard (Frankfurter)",
+  "{0}: powodzenie w {1} ms.",
+  "{0}: niepowodzenie po {1} ms. {2}",
+  "Test w toku…",
+  "Test niedostępny w lokalnej wersji demonstracyjnej."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "We właściwościach widżetu {{Contesto corrente}} ustawia kontekst początkowy; wiersze są odczytywane ponownie z nowymi rolami."
   ],
   [
+   "Testowanie usług zewnętrznych",
+   "{{Prova servizi esterni}} otwiera panel z dwoma testami tylko do odczytu na usługach publicznych. {{Diretta (httpbin.org)}} wywołuje httpbin.org bezpośrednio z przeglądarki: działa tylko, jeśli usługa zezwala na CORS. {{Proxy 3DDashboard (Frankfurter)}} odczytuje kursy EBC z Frankfurter przez proxy 3DDashboard, drogę dla usług bez CORS. Panel pokazuje wynik, czas i odpowiedź; wynik trafia też do {{Esporta log}}."
+  ],
+  [
    "Podręcznik i nowości",
    "{{Guida}} otwiera ten podręcznik; {{Novità delle versioni}} wymienia ulepszenia, poprawki i zmiany niezgodne każdej wersji. Pole wyszukiwania filtruje oba. Naciśnij ponownie przycisk lub Esc, aby wrócić do tabeli.",
    "Jeśli po aktualizacji widżet działa jak wcześniej, odśwież dashboard: platforma długo przechowuje poprzednią wersję. Porównaj wersję w tytule z najnowszą w nowościach."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Nowe polecenie Testuj usługi zewnętrzne: sprawdza bezpośrednie wywołanie httpbin.org oraz wywołanie Frankfurter (kursy EBC) przez proxy 3DDashboard, pokazując wynik, czas i odpowiedź.",
   "26.12.21 001/onpremise": "Widżet działa także w 3DEXPERIENCE On Premise: akceptuje 3DSpace firmy (dowolny host i port HTTPS) i znajduje 3DSearch przez Compass.",
   "26.12.19 011/column-menu": "Menu kolumn jak w Content Explorer (prawy przycisk na nagłówku): przypinanie kolumny po lewej lub prawej, dopasowanie rozmiaru jednej lub wszystkich kolumn i czyszczenie sortowania. Tytuł pozostaje przypięty po lewej podczas przewijania w poziomie.",
   "26.12.19 010/thumbnail": "Kolumna Miniatura z podglądem każdego obiektu, jak w Content Explorer.",

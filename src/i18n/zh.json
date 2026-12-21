@@ -182,7 +182,15 @@
   "不固定",
   "使当前列适屏显示",
   "使所有列适屏显示",
-  "清除排序"
+  "清除排序",
+  "测试外部服务",
+  "仅读取公共服务：不会发送任何平台数据。",
+  "直接 (httpbin.org)",
+  "3DDashboard 代理 (Frankfurter)",
+  "{0}：{1} 毫秒内成功。",
+  "{0}：{1} 毫秒后失败。{2}",
+  "正在测试…",
+  "本地演示中无法使用测试。"
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "在小组件属性中，{{Contesto corrente}} 设置初始上下文；各行会使用新角色重新读取。"
   ],
   [
+   "测试外部服务",
+   "{{Prova servizi esterni}} 打开一个面板，其中包含两个针对公共服务的只读测试。{{Diretta (httpbin.org)}} 从浏览器直接调用 httpbin.org：仅当服务允许 CORS 时才会成功。{{Proxy 3DDashboard (Frankfurter)}} 通过 3DDashboard 代理从 Frankfurter 读取欧洲央行汇率，这是不支持 CORS 的服务的途径。面板显示结果、耗时和响应；结果也会记录在 {{Esporta log}} 中。"
+  ],
+  [
    "指南和新功能",
    "{{Guida}} 打开本指南；{{Novità delle versioni}} 列出每个版本的改进、修复和不兼容的更改。搜索框同时过滤两者。再次按该按钮或按 Esc 返回表格。",
    "如果更新后小组件的行为与之前相同，请重新加载仪表板：平台会长时间保留旧版本。请将标题中的版本与新功能中的最新版本进行比较。"
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "新命令“测试外部服务”：检查对 httpbin.org 的直接调用以及通过 3DDashboard 代理对 Frankfurter（欧洲央行汇率）的调用，并显示结果、耗时和响应。",
   "26.12.21 001/onpremise": "该小组件也可在 3DEXPERIENCE On Premise 上使用:接受企业的 3DSpace(任意 HTTPS 主机和端口),并通过 Compass 查找 3DSearch。",
   "26.12.19 011/column-menu": "与 Content Explorer 相同的列菜单（右键单击列标题）：将列固定至左侧或右侧、按内容调整当前列或所有列的宽度、清除排序。水平滚动时标题列固定在左侧。",
   "26.12.19 010/thumbnail": "新增缩略图列，与 Content Explorer 一样显示每个对象的预览。",

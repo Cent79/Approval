@@ -182,7 +182,15 @@
   "Sin anclar",
   "Tamaño de columna que desea ajustar",
   "Tamaño de todas las columnas que desea ajustar",
-  "Borrar orden"
+  "Borrar orden",
+  "Probar servicios externos",
+  "Solo lecturas a servicios públicos: no se envía ningún dato de la plataforma.",
+  "Directa (httpbin.org)",
+  "Proxy de 3DDashboard (Frankfurter)",
+  "{0}: correcta en {1} ms.",
+  "{0}: fallida tras {1} ms. {2}",
+  "Prueba en curso…",
+  "Prueba no disponible en la demo local."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "En las propiedades del widget, {{Contesto corrente}} define el contexto de partida; las filas se vuelven a leer con los nuevos roles."
   ],
   [
+   "Probar servicios externos",
+   "{{Prova servizi esterni}} abre un panel con dos pruebas de solo lectura a servicios públicos. {{Diretta (httpbin.org)}} llama a httpbin.org directamente desde el navegador: funciona solo si el servicio permite CORS. {{Proxy 3DDashboard (Frankfurter)}} lee los tipos de cambio del BCE de Frankfurter a través del proxy de 3DDashboard, la vía para servicios sin CORS. El panel muestra el resultado, el tiempo y la respuesta; el resultado también se incluye en {{Esporta log}}."
+  ],
+  [
    "Guía y novedades",
    "{{Guida}} abre esta guía; {{Novità delle versioni}} enumera las mejoras, correcciones y cambios incompatibles de cada versión. El cuadro de búsqueda filtra ambas. Pulse de nuevo el botón o Esc para volver a la tabla.",
    "Si tras una actualización el widget se comporta como antes, vuelva a cargar el dashboard: la plataforma conserva durante mucho tiempo la versión anterior. Compare la versión del título con la más reciente de las novedades."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Nuevo comando Probar servicios externos: comprueba una llamada directa a httpbin.org y una llamada a través del proxy de 3DDashboard a Frankfurter (tipos del BCE), con resultado, tiempo y respuesta.",
   "26.12.21 001/onpremise": "El widget también funciona en 3DEXPERIENCE On Premise: acepta el 3DSpace de la empresa (cualquier host y puerto HTTPS) y encuentra 3DSearch mediante Compass.",
   "26.12.19 011/column-menu": "Menú de columnas como en Content Explorer (clic derecho en el encabezado): anclar una columna a la izquierda o a la derecha, ajustar una columna o todas a su contenido y borrar el orden. El título queda anclado a la izquierda al desplazarte en horizontal.",
   "26.12.19 010/thumbnail": "Columna Miniatura con la vista previa de cada objeto, como en Content Explorer.",

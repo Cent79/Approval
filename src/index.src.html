@@ -138,6 +138,12 @@ html,body { height:100%;margin:0 }
 .mw .info { color:var(--ds-steel) }
 .mw .log { padding:8px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline-dark) }
 .mw .log textarea { display:block;width:100%;height:145px;margin:6px 0;font:11px/15px Consolas,monospace;border:1px solid var(--ds-field);border-radius:4px }
+/* Prova dei servizi esterni: riquadro sotto la barra, come il log JSON. */
+.mw .probe { padding:8px 12px;background:var(--ds-section);border-bottom:1px solid var(--ds-outline-dark) }
+.mw .probe .actions { display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 }
+.mw .probe pre { margin:0;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-all;font:11px/15px Consolas,monospace;
+  background:white;border:1px solid var(--ds-field);border-radius:4px;padding:4px 6px }
+.mw .probe pre:empty { display:none }
 .mw .empty { color:var(--ds-gray);text-align:center;padding:40px 8px;display:flex;flex-direction:column;align-items:center;gap:6px }
 .mw .empty strong { color:var(--ds-text);font-weight:normal }
 .mw footer { margin-top:auto;border-top:1px solid var(--ds-outline-dark);background:var(--ds-header);min-height:28px;color:var(--ds-gray);font-size:11px }
@@ -759,6 +765,38 @@ function batcher(send, max, window) {
   });
 }
 const uniqueIds = items => items.map(i => i.id).filter((v, i, a) => a.indexOf(v) === i);
+// Prove di collegamento a servizi esterni, solo in lettura: non inviano dati della piattaforma.
+// direct: WAFData.request dal browser (il servizio deve consentire CORS). proxy: WAFData.proxifiedRequest,
+// cioè la chiamata parte dal server di 3DDashboard (per servizi senza CORS; il proxy concede al massimo 25 s).
+const probes = {
+  direct: { label: "httpbin.org", url: "https://httpbin.org/get?source=smart-lifecycle" },
+  proxy: { label: "Frankfurter", url: "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,GBP,CHF" }
+};
+function probe(waf, kind, now = () => Date.now()) {
+  const target = probes[kind], begin = now();
+  return new Promise(resolve => {
+    let settled = false;
+    const done = (ok, data, detail = "") => {
+      if (settled) return;
+      settled = true;
+      resolve({ kind, label: target.label, url: target.url, ok, ms: now() - begin, data, detail });
+    };
+    const options = {
+      method: "GET", type: "json", timeout: 25000, headers: { Accept: "application/json" },
+      onComplete: data => done(true, data),
+      onFailure: (error, response) => done(false, response, String(error?.message || error || t("Errore senza dettagli"))),
+      onTimeout: () => done(false, undefined, t("oltre il tempo massimo."))
+    };
+    try {
+      if (kind === "proxy") {
+        options.proxy = "ajax";
+        options.cache = -1;
+        waf.proxifiedRequest(target.url, options);
+      } else waf.request(target.url, options);
+    } catch (e) { done(false, undefined, String(e?.message || e)); }
+  });
+}
+
 function cloud(waf, service, me, searchUrl) {
   serviceBase(service.url, service, t("URL 3DSpace non valida."));
   const searchBase = searchService(service, searchUrl), trusted = trustedUrls(service, searchBase);
@@ -1111,6 +1149,7 @@ function mount(host, platform) {
     key: ["key", "M14.5 3.5a5 5 0 1 1-4.3 7.6L4 17.3V20h3v-2h2v-2h2l1.2-1.2A5 5 0 0 1 14.5 3.5Z M15.5 7.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z"],
     unlocked: ["lock-open", "M8 11V7.5a4 4 0 0 1 7.7-1.5 M5.5 11h13v9.5h-13Z"],
     help: ["help", "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5 M12 17v.5"],
+    link: ["link", "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"],
     changes: ["clock", "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z M12 7v5l3.5 2"],
     close: ["close", "M6 6l12 12 M18 6 6 18"]
   };
@@ -1154,6 +1193,8 @@ function mount(host, platform) {
       <span class="sep"></span>
       <button class="tool search" aria-pressed="false" title="${t("Cerca")}" aria-label="${t("Cerca")}">${icon("search", 22)}</button>
       <span class="sep"></span>
+      <button class="tool probes" aria-pressed="false" title="${t("Prova servizi esterni")}" aria-label="${t("Prova servizi esterni")}">${icon("link", 22)}</button>
+      <span class="sep"></span>
       <button class="tool changes" aria-pressed="false" title="${t("Novità delle versioni")}" aria-label="${t("Novità delle versioni")}">${icon("changes", 22)}</button>
       <button class="tool help" aria-pressed="false" title="${t("Guida")}" aria-label="${t("Guida")}">${glyph("help", "help", 22)}</button>
     </div>
@@ -1161,6 +1202,15 @@ function mount(host, platform) {
       <strong>${t("Log JSON")}</strong> · ${t("Se il download è bloccato, seleziona e copia il testo.")}
       <textarea readonly="readonly" aria-label="${t("Log JSON")}"></textarea>
       <button class="selectLog">${t("Seleziona tutto")}</button> <button class="closeLog">${t("Chiudi")}</button>
+    </div>
+    <div class="probe" hidden="hidden">
+      <strong>${t("Prova servizi esterni")}</strong> · ${t("Solo letture verso servizi pubblici: nessun dato della piattaforma viene inviato.")}
+      <div class="actions">
+        <button data-probe="direct">${t("Diretta (httpbin.org)")}</button>
+        <button data-probe="proxy">${t("Proxy 3DDashboard (Frankfurter)")}</button>
+        <button class="right closeProbe">${t("Chiudi")}</button>
+      </div>
+      <pre aria-live="polite"></pre>
     </div>
     <div class="confirm" hidden="hidden"><strong></strong>
       <button class="right cancel">${t("Annulla")}</button><button class="primary accept">${t("Conferma cambio di stato")}</button>
@@ -1960,6 +2010,26 @@ function mount(host, platform) {
   find(".cancel").onclick = () => { confirming = false; render(); };
   find(".accept").onclick = () => { if (confirming) perform(); };
   find(".selectLog").onclick = () => find(".log textarea").select();
+  // Prova dei servizi esterni: una richiesta alla volta, esito e risposta (al massimo 4000 caratteri) nel riquadro.
+  const probeBox = find(".probe"), probeOut = find(".probe pre"), probeTool = find(".tool.probes");
+  const probeButtons = [...probeBox.querySelectorAll("[data-probe]")];
+  const showProbes = open => { probeBox.hidden = !open; probeTool.setAttribute("aria-pressed", open ? "true" : "false"); };
+  probeTool.onclick = () => showProbes(probeBox.hidden);
+  find(".closeProbe").onclick = () => showProbes(false);
+  for (const button of probeButtons) button.onclick = async () => {
+    if (local) { probeOut.textContent = t("Prova non disponibile nella demo locale."); return; }
+    for (const b of probeButtons) b.disabled = true;
+    probeOut.textContent = t("Prova in corso…");
+    const result = await probe(platform.waf, button.dataset.probe);
+    let body = "";
+    try { body = result.data === undefined ? "" : typeof result.data === "string" ? result.data : JSON.stringify(result.data, null, 2); }
+    catch (e) { body = String(result.data); }
+    if (body.length > 4000) body = body.slice(0, 4000) + "\n…";
+    probeOut.textContent = (result.ok ? t("{0}: riuscita in {1} ms.", result.label, result.ms) :
+      t("{0}: non riuscita dopo {1} ms. {2}", result.label, result.ms, result.detail)) + "\n" + result.url + (body ? "\n\n" + body : "");
+    record({ probe: result.kind, url: result.url, ok: result.ok, ms: result.ms, detail: result.detail || undefined });
+    for (const b of probeButtons) b.disabled = false;
+  };
   find(".closeLog").onclick = () => {
     find(".log").hidden = true;
     find(".log textarea").value = "";
@@ -2162,7 +2232,7 @@ if (typeof widget !== "undefined" && widget && typeof widget.addEvent === "funct
 } else if (typeof module !== "undefined") {
   module.exports = { execute, preview, demo, parseDrop, credentials, accessFor, cloud, discover, currentPlatform, discoverSearch,
     watermarkFor, direction, setLanguage, t, stateLabel, dragContent, subjectTags, filteredIds, searchInfo, searchService,
-    approvalFor, approvalDate, release, guide: () => ({ help, changes }), selectionMessage, columnLayout, defaultPins };
+    approvalFor, approvalDate, release, probe, probes, guide: () => ({ help, changes }), selectionMessage, columnLayout, defaultPins };
 }
 }());
 //]]>

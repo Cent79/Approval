@@ -182,7 +182,15 @@
   "Sem fixação",
   "Ajustar coluna",
   "Ajustar todas as colunas",
-  "Limpar ordenação"
+  "Limpar ordenação",
+  "Testar serviços externos",
+  "Somente leituras em serviços públicos: nenhum dado da plataforma é enviado.",
+  "Direta (httpbin.org)",
+  "Proxy do 3DDashboard (Frankfurter)",
+  "{0}: concluída em {1} ms.",
+  "{0}: falhou após {1} ms. {2}",
+  "Teste em andamento…",
+  "Teste indisponível na demonstração local."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "Nas propriedades do widget, {{Contesto corrente}} define o contexto de partida; as linhas são lidas novamente com as novas funções."
   ],
   [
+   "Testar serviços externos",
+   "{{Prova servizi esterni}} abre um painel com dois testes somente leitura em serviços públicos. {{Diretta (httpbin.org)}} chama httpbin.org diretamente do navegador: funciona só se o serviço permitir CORS. {{Proxy 3DDashboard (Frankfurter)}} lê as taxas de câmbio do BCE no Frankfurter pelo proxy do 3DDashboard, o caminho para serviços sem CORS. O painel mostra resultado, tempo e resposta; o resultado também entra em {{Esporta log}}."
+  ],
+  [
    "Guia e novidades",
    "{{Guida}} abre este guia; {{Novità delle versioni}} lista as melhorias, correções e alterações incompatíveis de cada versão. A caixa de pesquisa filtra ambos. Pressione o botão novamente ou Esc para voltar à grade.",
    "Se após uma atualização o widget se comportar como antes, recarregue o dashboard: a plataforma mantém a versão anterior por muito tempo. Compare a versão do título com a mais recente das novidades."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Novo comando Testar serviços externos: verifica uma chamada direta a httpbin.org e uma chamada pelo proxy do 3DDashboard ao Frankfurter (taxas do BCE), mostrando resultado, tempo e resposta.",
   "26.12.21 001/onpremise": "O widget também funciona no 3DEXPERIENCE On Premise: aceita o 3DSpace da empresa (qualquer host e porta HTTPS) e encontra o 3DSearch pelo Compass.",
   "26.12.19 011/column-menu": "Menu das colunas como no Content Explorer (clique direito no cabeçalho): fixar uma coluna à esquerda ou à direita, ajustar uma coluna ou todas ao conteúdo e limpar a ordenação. O título fica fixado à esquerda ao deslocar na horizontal.",
   "26.12.19 010/thumbnail": "Coluna Miniatura com a pré-visualização de cada objeto, como no Content Explorer.",

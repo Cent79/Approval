@@ -182,7 +182,15 @@
   "Nicht fixieren",
   "Größe der Spalte anpassen",
   "Größe aller Spalte anpassen",
-  "Sortierung löschen"
+  "Sortierung löschen",
+  "Externe Dienste testen",
+  "Nur Lesezugriffe auf öffentliche Dienste: Es werden keine Plattformdaten gesendet.",
+  "Direkt (httpbin.org)",
+  "3DDashboard-Proxy (Frankfurter)",
+  "{0}: erfolgreich in {1} ms.",
+  "{0}: fehlgeschlagen nach {1} ms. {2}",
+  "Test läuft…",
+  "Test in der lokalen Demo nicht verfügbar."
  ],
  "help": [
   [
@@ -239,12 +247,17 @@
    "In den Widget-Eigenschaften legt {{Contesto corrente}} den Ausgangskontext fest; die Zeilen werden mit den neuen Rollen neu gelesen."
   ],
   [
+   "Externe Dienste testen",
+   "{{Prova servizi esterni}} öffnet einen Bereich mit zwei Lesetests gegen öffentliche Dienste. {{Diretta (httpbin.org)}} ruft httpbin.org direkt aus dem Browser auf: Das gelingt nur, wenn der Dienst CORS erlaubt. {{Proxy 3DDashboard (Frankfurter)}} liest EZB-Wechselkurse von Frankfurter über den 3DDashboard-Proxy, den Weg für Dienste ohne CORS. Der Bereich zeigt Ergebnis, Dauer und Antwort; das Ergebnis erscheint auch in {{Esporta log}}."
+  ],
+  [
    "Handbuch und Neuigkeiten",
    "{{Guida}} öffnet dieses Handbuch; {{Novità delle versioni}} listet Verbesserungen, Korrekturen und inkompatible Änderungen jeder Version. Das Suchfeld filtert beides. Drücken Sie die Schaltfläche erneut oder Esc, um zum Raster zurückzukehren.",
    "Verhält sich das Widget nach einem Update wie zuvor, laden Sie das Dashboard neu: Die Plattform behält die vorherige Version lange im Cache. Vergleichen Sie die Version im Titel mit der neuesten in den Neuigkeiten."
   ]
  ],
  "changes": {
+  "26.12.21 002/external-probe": "Neuer Befehl Externe Dienste testen: prüft einen direkten Aufruf von httpbin.org und einen Aufruf über den 3DDashboard-Proxy an Frankfurter (EZB-Kurse) und zeigt Ergebnis, Dauer und Antwort.",
   "26.12.21 001/onpremise": "Das Widget funktioniert auch mit 3DEXPERIENCE On Premise: Es akzeptiert das 3DSpace des Unternehmens (beliebiger HTTPS-Host und Port) und findet 3DSearch über Compass.",
   "26.12.19 011/column-menu": "Spaltenmenü wie in Content Explorer (Rechtsklick auf die Überschrift): Spalte links oder rechts fixieren, Größe einer oder aller Spalten anpassen, Sortierung löschen. Der Titel bleibt beim horizontalen Blättern links fixiert.",
   "26.12.19 010/thumbnail": "Spalte Miniaturansicht mit einer Vorschau jedes Objekts wie in Content Explorer.",
