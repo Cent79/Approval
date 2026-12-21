@@ -801,7 +801,13 @@ function cloud(waf, service, me, searchUrl) {
     const model = models[kind];
     if (!model.valid(m)) throw Error(t("Il riferimento non è un Physical Product (VPMReference)."));
     const watermark = m[model.attributes]?.[attribute];
-    if (typeof watermark !== "string") throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute));
+    if (typeof watermark !== "string") {
+      // Diagnosi (On Premise i nomi possono essere diversi): chiavi di attributi presenti nella risposta.
+      const groups = Object.keys(m).filter(k => /attributes/i.test(k) && m[k] && typeof m[k] === "object");
+      const found = groups.map(k => k + ": " + (Object.keys(m[k]).join(", ") || "—")).join(" · ");
+      throw Error(t("Attributo {0} assente o non testuale. Controlla nome DB e permessi.", attribute) +
+        " [" + (found || Object.keys(m).join(", ")).slice(0, 600) + "]");
+    }
     const state = technical(m.state);
     if (!states.includes(state)) throw Error(t("Maturity state non supportato. Verifica la policy dell’oggetto."));
     // Approvazione: solo se l'oggetto ha ApprovedBy e ApprovedDate (dseno: o dsdrw:EnterpriseAttributes).

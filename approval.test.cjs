@@ -78,6 +78,11 @@ test("On Premise: 3DSpace on the company server, 3DSearch from Compass or on the
   assert.throws(() => cloud(waf, { ...onPrem, url: "http://qas-3dspace.azienda.it/3dspace" }, me), /URL 3DSpace/);
   // Host fuori da 3dexperience.3ds.com: On Premise anche se la piattaforma ha un altro nome.
   assert.doesNotThrow(() => cloud(waf, { platformId: "QAS", url: "https://qas-3dspace.azienda.it/3dspace" }, me));
+  // Attributo assente: l'errore elenca le chiavi trovate, per riconoscere i nomi DB On Premise.
+  const other = cloud({ authenticatedRequest(url, o) {
+    o.onComplete({ member: [{ id, type: "VPMReference", state: "IN_WORK", cestamp: "1", "dseno:EnterpriseAttributes": { XP_Watermark: "" } }] });
+  } }, onPrem, me);
+  await assert.rejects(other.read(id), /MaturityWatermark.*\[dseno:EnterpriseAttributes: XP_Watermark\]/);
   // URL di 3DSearch da Compass solo On Premise, con la piattaforma corrente.
   const compass = { getServiceUrl(o) { assert.equal(o.serviceName, "3DSearch");
     o.onComplete([{ platformId: "OnPremise", url: "https://qas-3dsearch.azienda.it/federated" }]); } };
